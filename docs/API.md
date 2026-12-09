@@ -41,12 +41,13 @@
 - `POST rooms/{id}/set-status {status, reason}` — перевод в ремонт отправляет текущих жильцов в «Требует решения».
 - Удаление здания/этажа/комнаты/койки, где кто-то живёт или есть будущее заселение → 409 `{code: "in_use"}`.
 - CRUD `building-departments` — соответствие корпус → подразделения (S1).
-- `GET floors/{id}/map?date=YYYY-MM-DD` (housing):
+- `GET floors/{id}/map?date=YYYY-MM-DD` (housing). `booked` — койка сегодня свободна, но есть будущее заселение; `pending` — текущее проживание ещё не подтверждено комендантом:
   ```json
   {"floor": {"id", "number", "is_female", "building": {"id", "code", "camp_id"}},
    "date": "2026-12-12",
    "rooms": [{"id", "code", "capacity", "status", "plan_x", "plan_y", "plan_side", "shift": "DAY|NIGHT|null",
               "beds": [{"id", "code", "number", "state": "free|occupied|partner_away|guest|repair",
+                        "booked": false, "pending": false,
                         "is_assigned": true,
                         "partners": [Person, Person],
                         "stay": {"id", "status": "proposed|confirmed", "date_from", "date_to", "person": Person} | null,
@@ -122,7 +123,7 @@
 - `POST bookings/sync {items: [{client_id, session, seat_code?, created_at}]}` → `{results: [{client_id, status: "booked|rejected", booking?, rule_code?, text?}]}` (SP18).
 - `GET sessions/{id}/roster` (инструктор) → `{session, bookings: [{id, user, full_name, room_code, attendance}], interested: [...]}`; `POST sessions/{id}/attendance {items: [{booking, attendance: "attended|no_show"}], reason?}` (SP13).
 - `GET my/bed` (вахтовик/гость) → `{stay: Stay|null, next_stay: Stay|null, partner: Person|null, roommates: [Person]}`.
-- `GET my/floor` (вахтовик/гость) → карта этажа своей текущей (или ближайшей) койки в формате `floors/{id}/map`, но обезличенная: у коек только `state`, `code` и `mine`, без людей и проживаний; плюс `my_bed_id`, `my_room_id`. Нет койки → `{floor: null, rooms: [], my_bed_id: null, my_room_id: null}`.
+- `GET my/floor` (вахтовик/гость) → карта этажа своей текущей (или ближайшей) койки в формате `floors/{id}/map`, но обезличенная: у коек только `state`, `code`, `booked`, `pending` и `mine`, без людей и проживаний; плюс `my_bed_id`, `my_room_id`. Нет койки → `{floor: null, rooms: [], my_bed_id: null, my_room_id: null}`.
 
 ## Прочее
 

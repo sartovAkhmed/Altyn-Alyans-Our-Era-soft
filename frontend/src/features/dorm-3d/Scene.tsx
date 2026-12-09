@@ -12,6 +12,7 @@ import type { MapBed } from '@/features/housing-shared'
 import {
   BED_STATUS,
   CORRIDOR,
+  bedLook,
   ROOM_D,
   ROOM_H,
   ROOM_W,
@@ -156,7 +157,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
   const topY = floorY(model.floors.length - 1, true)
 
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ position: [8, 6, 9], fov: 30, near: 0.1, far: 400 }} onPointerMissed={() => props.onSelectRoom(null)}>
+    <Canvas shadows dpr={[1, 2]} camera={{ position: [8, 6, 9], fov: 30, near: 0.25, far: 200 }} onPointerMissed={() => props.onSelectRoom(null)}>
       <color attach="background" args={[colors.white]} />
       <hemisphereLight args={[colors.white, colors.gray200, 1.25]} />
       <directionalLight
@@ -174,7 +175,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
       <directionalLight position={[6, 3, -6]} intensity={0.3} color={colors.yellowSoft} />
 
       <BrandGrid size={Math.ceil(model.width * 1.5 + 6)} />
-      <ContactShadows position={[0, -0.001, 0]} opacity={0.3} scale={model.width * 1.6} blur={2.6} far={5} />
+      <ContactShadows position={[0, -0.004, 0]} frames={1} opacity={0.3} scale={model.width * 1.6} blur={2.6} far={5} />
 
       {model.floors.map((f, i) => (
         <FloorGroup key={f.id} floor={f} targetY={floorY(i, exploded)} ghost={ghostIndex >= 0 && ghostIndex !== i} focusRoom={focus?.room.room.id ?? null} {...props} />
@@ -269,15 +270,15 @@ function BrandGrid({ size }: { size: number }) {
     return g
   }, [half])
   return (
-    <group position={[0, -0.002, 0]}>
-      <mesh rotation-x={-Math.PI / 2} receiveShadow position={[0, -0.001, 0]}>
+    <group position={[0, -0.02, 0]}>
+      <mesh rotation-x={-Math.PI / 2} receiveShadow position={[0, -0.004, 0]}>
         <planeGeometry args={[half * 2, half * 2]} />
         <shadowMaterial opacity={0.1} />
       </mesh>
       <lineSegments geometry={lines}>
         <lineBasicMaterial color={colors.gray200} />
       </lineSegments>
-      <lineSegments geometry={crosses} position={[0, 0.001, 0]}>
+      <lineSegments geometry={crosses} position={[0, 0.002, 0]}>
         <lineBasicMaterial color={colors.orange} />
       </lineSegments>
     </group>
@@ -301,7 +302,7 @@ function FloorGroup({ floor, targetY, ghost, focusRoom, ...p }: FloorProps) {
     return (
       <group ref={group} position={[0, targetY, 0]}>
         <Line points={[[-hw, 0, -hd], [hw, 0, -hd], [hw, 0, hd], [-hw, 0, hd], [-hw, 0, -hd]]} color={colors.lightGray} lineWidth={1} dashed dashSize={0.12} gapSize={0.08} />
-        <mesh rotation-x={-Math.PI / 2}>
+        <mesh rotation-x={-Math.PI / 2} position={[0, 0.006, 0]}>
           <planeGeometry args={[w, d]} />
           <meshBasicMaterial color={colors.gray100} transparent opacity={0.35} depthWrite={false} />
         </mesh>
@@ -429,7 +430,7 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selected
   const side = W / 2 - winW / 2
   const cutH = 0.03 // height of a cut-away wall stub
   const nearX = nearSideX(r.side)
-  const sideH = (sx: number) => (cutaway && sx === nearX ? cutH : H)
+  const sideH = (sx: number) => (cutaway && sx === nearX ? cutH : H) + 0.003
   const corrH = cutaway ? cutH : H
   const doorW = 0.17
   const doorH = 0.26
@@ -479,7 +480,7 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selected
       {/* Close-up: brand yellow edge along the cut walls */}
       {cutaway && (
         <Line
-          points={[[-W / 2, cutH + 0.002, corrZ], [W / 2, cutH + 0.002, corrZ]].map(([x, y, z]) => [x, y, z] as [number, number, number]).concat([[nearX * (W / 2 - WALL / 2), cutH + 0.002, corrZ], [nearX * (W / 2 - WALL / 2), cutH + 0.002, outerZ]])}
+          points={[[-W / 2, cutH + 0.005, corrZ], [W / 2, cutH + 0.005, corrZ]].map(([x, y, z]) => [x, y, z] as [number, number, number]).concat([[nearX * (W / 2 - WALL / 2), cutH + 0.005, corrZ], [nearX * (W / 2 - WALL / 2), cutH + 0.005, outerZ]])}
           segments
           color={colors.yellow}
           lineWidth={3}
@@ -600,7 +601,6 @@ function Bed({ s, mode, repair, selected, mine, tag, onClick }: BedProps) {
   const bare = repair || s.bed.state === 'repair'
   const blanket = blanketColor(s.bed, mode)
   const guest = s.bed.state === 'guest'
-  const proposed = s.bed.stay?.status === 'proposed'
   const leg = 0.012
   const railY = 0.06
   const mattH = 0.058
@@ -608,13 +608,16 @@ function Bed({ s, mode, repair, selected, mine, tag, onClick }: BedProps) {
   const hz = (head * l) / 2 // headboard end
   const fz = (-head * l) / 2 // footboard end
   const hw = w / 2
-  const y0 = -0.004 // outline on the room floor (group sits at floor top)
+  const y0 = 0.008 // outline just above the status plate
 
-  const status = bare ? BED_STATUS.repair : BED_STATUS[s.bed.state]
+  const look = bare ? 'repair' : bedLook(s.bed)
+  const status = BED_STATUS[look]
+  const made = !!blanket || look === 'booked' // booked: fresh linen and a pillow, nobody under the blanket yet
+  const proposed = look === 'pending'
   return (
     <group position={[s.x, 0.012, s.z]} onClick={onClick}>
       {/* Status plate under the bed: the state is readable from any distance. */}
-      <mesh geometry={rounded(w + 0.06, 0.006, l + 0.06, 0.003)} material={mat(status, { rough: 0.7 })} position={[0, -0.003, 0]} receiveShadow />
+      <mesh geometry={rounded(w + 0.06, 0.006, l + 0.06, 0.003)} material={mat(status, { rough: 0.7 })} position={[0, 0.003, 0]} receiveShadow />
       {(selected || mine) && <Beacon w={w} l={l} mine={mine} />}
       {tag && <BedTag text={tag} dot={status} mine={mine} selected={selected} />}
       {/* Metal frame: legs, rails, head and foot boards */}
@@ -637,16 +640,17 @@ function Bed({ s, mode, repair, selected, mine, tag, onClick }: BedProps) {
         Array.from({ length: 6 }, (_, i) => <Block key={i} p={[0, railY + 0.004, -l / 2 + ((i + 0.5) * l) / 6]} s={[w - leg * 2, 0.006, l / 14]} m={M.metal()} />)
       ) : (
         <>
-          <mesh geometry={rounded(w - 0.012, mattH, l - 0.02, 0.014)} material={blanket ? M.linen() : M.bareMattress()} position={[0, mattY, 0]} castShadow receiveShadow />
+          <mesh geometry={rounded(w - 0.012, mattH, l - 0.02, 0.014)} material={made ? M.linen() : M.bareMattress()} position={[0, mattY, 0]} castShadow receiveShadow />
+          {made && (
+            <mesh geometry={rounded(w * 0.7, 0.032, 0.085, 0.015)} material={M.linen()} position={[0, mattY + mattH / 2 + 0.012, hz - head * 0.075]} castShadow />
+          )}
           {blanket && (
             <>
-              {/* Pillow at the head */}
-              <mesh geometry={rounded(w * 0.7, 0.032, 0.085, 0.015)} material={M.linen()} position={[0, mattY + mattH / 2 + 0.012, hz - head * 0.075]} castShadow />
               {/* Blanket: a band across the middle, draped over both sides */}
               <mesh
-                geometry={rounded(w + 0.014, mattH * 0.95, l * 0.34, 0.008)}
+                geometry={rounded(w + 0.014, mattH + 0.012, l * 0.34, 0.008)}
                 material={mat(blanket, { rough: 0.95 })}
-                position={[0, mattY + mattH * 0.05, fz + head * l * 0.36]}
+                position={[0, mattY + 0.002, fz + head * l * 0.36]}
                 castShadow
                 receiveShadow
               />
@@ -689,7 +693,7 @@ function Beacon({ w, l, mine }: { w: number; l: number; mine: boolean }) {
   const r = Math.max(w, l) * 0.62
   return (
     <group>
-      <mesh ref={ring} rotation-x={-Math.PI / 2} position={[0, 0.002, 0]}>
+      <mesh ref={ring} rotation-x={-Math.PI / 2} position={[0, 0.008, 0]}>
         <ringGeometry args={[r, r + 0.025, 48]} />
         <meshBasicMaterial color={mine ? colors.orange : colors.yellow} transparent opacity={0.5} depthWrite={false} />
       </mesh>

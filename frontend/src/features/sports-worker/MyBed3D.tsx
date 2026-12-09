@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Loading } from '@/brand/components'
 import { useCachedQuery } from '@/offline/useCachedQuery'
 import type { FloorMap, MapBed } from '@/features/housing-shared'
-import { BED_STATUS, buildModel, shortCode, type Room3D } from '@/features/dorm-3d/model'
+import { BED_STATUS, bedLook, buildModel, shortCode, type Room3D } from '@/features/dorm-3d/model'
 import type { SceneHandle } from '@/features/dorm-3d/Scene'
 import '@/features/dorm-3d/dorm3d.css'
 
@@ -34,7 +34,7 @@ export function MyBed3D() {
   const current = selected ?? (view === 'bed' ? myBed : null)
 
   const bedTag = useCallback(
-    (b: MapBed) => (b.mine ? t('bed3d.yours') : `${shortCode(b.code)} · ${t(`dorm3d:bedState.${b.state}`)}`),
+    (b: MapBed) => (b.mine ? t('bed3d.yours') : `${shortCode(b.code)} · ${t(`dorm3d:bedState.${bedLook(b)}`)}`),
     [t],
   )
   const onSelectBed = useCallback((id: number) => {
@@ -109,9 +109,9 @@ export function MyBed3D() {
       </div>
       {picked && !picked.mine && (
         <div className="wk3d-picked">
-          <span className="d3-legend-chip" style={{ background: BED_STATUS[picked.state] }} />
+          <span className="d3-legend-chip" style={{ background: BED_STATUS[bedLook(picked)] }} />
           <span className="grow">
-            {t('bed3d.bed', { code: picked.code })} · {t(`dorm3d:bedState.${picked.state}`)}
+            {t('bed3d.bed', { code: picked.code })} · {t(`dorm3d:bedState.${bedLook(picked)}`)}
           </span>
           <button className="btn btn-secondary" onClick={() => setSelected(myBed)}>
             {t('bed3d.back')}
@@ -123,7 +123,7 @@ export function MyBed3D() {
           <span className="wk3d-pin" aria-hidden />
           {t('bed3d.yours')}
         </span>
-        {(['free', 'occupied', 'partner_away', 'guest'] as const).map((k) => (
+        {(['free', 'booked', 'occupied', 'partner_away', 'guest'] as const).map((k) => (
           <span key={k} className="wk3d-legend-item">
             <span className="d3-legend-chip" style={{ background: BED_STATUS[k] }} />
             {t(`dorm3d:bedState.${k}`)}

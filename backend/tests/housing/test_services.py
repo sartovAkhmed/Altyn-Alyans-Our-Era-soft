@@ -429,3 +429,25 @@ def test_rules_patch_superadmin_only(api_client_for, materials_db):
     resp = admin.patch("/api/v1/rules/S1", {"is_hard": True, "weight": 50}, format="json")
     assert resp.status_code == 200 and resp.json()["is_hard"] is True
     assert AuditLog.objects.filter(action="rule.update").exists()
+
+
+def test_demo_bed_states_cover_every_state(materials_db):
+    """Demo floor for the 3D views: partner on shift, booked, pending and repair all appear on one floor."""
+    from collections import Counter
+
+    from apps.accounts.models import Role, User
+
+    actor = User.objects.create(username="demo_admin_t", role=Role.SUPERADMIN)
+    first = Stay.objects.exclude(status=StayStatus.CANCELLED).order_by("date_from").first()
+    on = first.date_from + timedelta(days=1)
+    current = Stay.objects.exclude(status=StayStatus.CANCELLED).filter(date_from__lte=on, date_to__gt=on, employee__isnull=False)
+    floor_id = Counter(current.values_list("bed__room__floor_id", flat=True)).most_common(1)[0][0]
+    floor = Floor.objects.get(pk=floor_id)
+    done = services.seed_demo_bed_states(floor, actor, on=on)
+    beds = [b for r in services.floor_map(floor, on)["rooms"] for b in r["beds"]]
+    states = {b["state"] for b in beds}
+    assert "repair" in states, done
+    assert any(b["booked"] for b in beds), done
+    assert any(b["pending"] for b in beds), done
+    assert states & {"partner_away", "free"}, done
+    assert AuditLog.objects.filter(action="stay.checkout").exists()

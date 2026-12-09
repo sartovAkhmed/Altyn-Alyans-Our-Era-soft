@@ -1030,6 +1030,10 @@ def floor_map(floor, on: date) -> dict:
                 state = "free"
             out_beds.append({
                 "id": b.id, "code": b.code, "number": b.number, "state": state, "is_assigned": b.is_assigned,
+                # Free today but someone is already booked to arrive later.
+                "booked": s is None and b.id in nxt and state != "repair",
+                # Stay proposed by the engine, not yet confirmed by the commandant.
+                "pending": s is not None and s.status == StayStatus.PROPOSED,
                 "partners": [emp_dict(p) for p in (b.partner_a, b.partner_b) if p is not None],
                 "stay": short_stay_dict(s), "next_stay": short_stay_dict(nxt.get(b.id)),
             })
@@ -1160,3 +1164,72 @@ def my_bed(user, on: date) -> dict:
         for s in _stays_on(stay_queryset().filter(bed__room_id=ref.bed.room_id), day).exclude(pk=ref.pk):
             roommates.append({**stay_person(s), "bed_code": s.bed.code})
     return {"stay": stay_dict(current), "next_stay": stay_dict(nxt), "partner": partner, "roommates": roommates}
+
+
+# ---------------------------------------------------------------------------
+# Demo: one floor with every bed state, so the 3D views can be shown on seeded data
+# ---------------------------------------------------------------------------
+def seed_demo_bed_states(floor: Floor, actor, keep_room_id: int | None = None, on: date | None = None) -> dict:
+    """Give beds of one floor different states using the regular services (each step is audited).
+
+    Rooms are taken from the end of the floor; the room `keep_room_id` (e.g. the demo worker's) is left alone.
+    Returns {state: bed code} of what was made; a step that the rules refuse is reported, not forced.
+    """
+    on = on or today()
+    rooms = [r for r in Room.objects.filter(floor=floor, status=RoomStatus.ACTIVE).order_by("-code") if r.id != keep_room_id]
+    stays = {s.bed_id: s for s in stay_queryset().filter(ACTIVE, bed__room__floor=floor, date_from__lte=on, date_to__gt=on)}
+    done: dict[str, str] = {}
+
+    def occupied_bed(room):
+        return next((b for b in room.beds.order_by("number") if b.id in stays and stays[b.id].employee_id), None)
+
+    def free_up(bed, why):
+        stay = stays.pop(bed.id)
+        until = stay.date_to  # checkout shortens the stay; the demo re-books up to the original end
+        checkout(stay, on, actor, reason=why)
+        return stay, until
+
+    steps = ["partner_away", "booked", "pending", "guest", "repair"]
+    pool = iter(rooms)
+    for state in steps:
+        # Next room that still has a resident today (rooms without one are skipped).
+        room, bed = next(((r, b) for r in pool if (b := occupied_bed(r)) is not None), (None, None))
+        if bed is None:
+            break
+        try:
+            with transaction.atomic():  # a refused step leaves the bed as it was
+                _demo_step(state, room, bed, on, actor, free_up)
+            done[state] = room.code if state == "repair" else bed.code
+        except (RuleViolation, ServiceError, IntegrityError) as e:
+            stays.update({s.bed_id: s for s in stay_queryset().filter(ACTIVE, bed=bed, date_from__lte=on, date_to__gt=on)})
+            done[state] = f"skipped: {e}"
+    return done
+
+
+def _demo_step(state, room, bed, on, actor, free_up):
+    if state == "repair":
+        from apps.camps.services import set_room_status
+
+        set_room_status(actor, room, RoomStatus.REPAIR, reason="demo")
+    elif state == "partner_away":
+        free_up(bed, "demo: partner on shift")
+    elif state == "booked":
+        old, until = free_up(bed, "demo: booked")
+        assign(PersonRef(person=employee_person(old.employee), employee=old.employee), bed,
+               on + timedelta(days=3), max(until, on + timedelta(days=10)), actor, reason="demo: booked")
+    elif state == "pending":
+        old, until = free_up(bed, "demo: pending")
+        stay = assign(PersonRef(person=employee_person(old.employee), employee=old.employee), bed,
+                      on, until, actor, reason="demo: pending")
+        before = snapshot(stay)
+        stay.status, stay.confirmed_by, stay.confirmed_at = StayStatus.PROPOSED, None, None
+        stay.save(update_fields=["status", "confirmed_by", "confirmed_at", "updated_at"])
+        log_action(actor, "stay.propose", stay, before=before, after=snapshot(stay), reason="demo",
+                   camp=camp_of_bed(bed))
+    elif state == "guest":
+        old, _until = free_up(bed, "demo: guest")
+        g = create_guest_booking({
+            "full_name": "Гость демо", "sex": old.employee.sex, "organization": "Демо",
+            "date_from": on, "date_to": on + timedelta(days=5), "camp_id": camp_of_bed(bed),
+        }, actor)
+        guest_assign(g, bed, actor, reason="demo: guest")

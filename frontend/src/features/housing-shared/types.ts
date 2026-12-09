@@ -61,6 +61,10 @@ export type MapBed = {
   partners: Person[]
   stay: MapStay | null
   next_stay: MapStay | null
+  /** Free today, but someone is booked to arrive later. */
+  booked?: boolean
+  /** Current stay is proposed and waits for the commandant's confirmation. */
+  pending?: boolean
   /** Only in GET my/floor: the current user's own bed. */
   mine?: boolean
 }

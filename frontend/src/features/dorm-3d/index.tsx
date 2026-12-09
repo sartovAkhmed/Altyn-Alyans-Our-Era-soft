@@ -18,7 +18,7 @@ import {
   type MapBed,
   type StructureValue,
 } from '@/features/housing-shared'
-import { buildModel, shortCode, type Room3D, type ViewMode } from './model'
+import { bedLook, buildModel, shortCode, type Room3D, type ViewMode } from './model'
 import { RoomPanel, BuildingPanel, Legend } from './Panels'
 import type { SceneHandle } from './Scene'
 import './dorm3d.css'
@@ -76,7 +76,7 @@ export default function Dorm3DPage() {
     setSelected(r)
     setSelectedBed(bedId)
   }, [])
-  const bedTag = useCallback((b: MapBed) => `${shortCode(b.code)} · ${t(`bedState.${b.state}`)}`, [t])
+  const bedTag = useCallback((b: MapBed) => `${shortCode(b.code)} · ${t(`bedState.${bedLook(b)}`)}`, [t])
   const resetView = () => {
     setSelectedBed(null)
     scene.current?.reset()

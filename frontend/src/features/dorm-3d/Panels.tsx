@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Badge } from '@/brand/components'
 import { colors } from '@/brand/tokens'
 import { formatDate, type MapBed } from '@/features/housing-shared'
-import { BED_STATUS, type Building3D, type Room3D, type RoomState, type ViewMode } from './model'
+import { BED_LOOKS, BED_STATUS, bedLook, type Building3D, type Room3D, type RoomState, type ViewMode } from './model'
 
 const STATE_TONE: Record<RoomState, 'norm' | 'alarm' | 'yellow' | 'orange' | undefined> = {
   free: 'norm',
@@ -87,12 +87,12 @@ function BedRow({ bed, selected, onClick }: { bed: MapBed; selected: boolean; on
   const meta = person ? [person.department ?? person.organization, person.shift ? t(`shift.${person.shift}`) : null].filter(Boolean).join(' · ') : null
   return (
     <button type="button" className={`d3-bed ${selected ? 'selected' : ''}`} onClick={onClick} title={t('zoomBed')}>
-      <span className="d3-bed-chip" style={{ background: BED_STATUS[bed.state] }} />
+      <span className="d3-bed-chip" style={{ background: BED_STATUS[bedLook(bed)] }} />
       <div className="grow" style={{ minWidth: 0 }}>
         <div className="row" style={{ gap: 8 }}>
           <span className="d3-bed-code">{bed.code}</span>
           <span className="caps" style={{ fontSize: 11 }}>
-            {t(`bedState.${bed.state}`)}
+            {t(`bedState.${bedLook(bed)}`)}
           </span>
         </div>
         {person ? (
@@ -177,13 +177,13 @@ export function BuildingPanel({ model, focusFloor, onFocus }: { model: Building3
 
 export function Legend({ mode }: { mode: ViewMode }) {
   const { t } = useTranslation('dorm3d')
-  const states = (['free', 'occupied', 'partner_away', 'guest', 'repair'] as const).map((k) => ({ key: `bedState.${k}`, fill: BED_STATUS[k] }))
+  const states = BED_LOOKS.map((k) => ({ key: `bedState.${k}`, fill: BED_STATUS[k], dashed: k === 'pending' }))
   return (
     <div className="d3-legend">
       <span className="caps" style={{ fontSize: 11 }}>{t('legend.title')}</span>
       {states.map((i) => (
         <span key={i.key} className="d3-legend-item">
-          <span className="d3-legend-chip" style={{ background: i.fill }} />
+          <span className="d3-legend-chip" style={{ background: i.fill, outline: i.dashed ? `1.5px dashed ${colors.orange}` : undefined, outlineOffset: 1 }} />
           {t(i.key)}
         </span>
       ))}
