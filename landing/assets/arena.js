@@ -190,7 +190,7 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
       mark.position.set(0, LH + .2, 0); mark.scale.setScalar(.001);
       const tick = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.05, 0, .01), new THREE.Vector3(-.01, -.04, .01), new THREE.Vector3(.06, .05, .01)]), new THREE.LineBasicMaterial({ color: 0xffffff }));
       mark.add(tick); lg.add(mark);
-      lockers.push({ g: lg, body, inner, jersey, mark, col: new THREE.Color(0xffffff), tex: null, key: '', s: 0, ts: 0, ms: 0, tms: 0, lift: 0 });
+      lockers.push({ g: lg, body, inner, jersey, mark, col: new THREE.Color(0xffffff), tex: null, key: '', s: 0, ts: 0, ms: 0, tms: 0, lift: 0, v: 1, tv: 1 });
     }
     const pick = new THREE.Mesh(new THREE.BoxGeometry(RW + .3, 1.3, RD + .3), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
     pick.position.y = .65; pick.userData = { team: t, locker: -1 }; g.add(pick); hits.push(pick);
@@ -223,7 +223,8 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, cam);
     const all = ray.intersectObjects(hits, false);
-    return all.find(h => h.object.userData.locker >= 0 && h.object.userData.team === all[0]?.object.userData.team) || all[0];
+    const vis = all.filter(h => h.object.userData.locker < 0 || rooms[h.object.userData.team].lockers[h.object.userData.locker].tv > 0);
+    return vis.find(h => h.object.userData.locker >= 0 && h.object.userData.team === vis[0]?.object.userData.team) || vis[0];
   }
   let down = null, hoverT = -1;
   canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
@@ -251,7 +252,8 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
       const R = rooms[t];
       R.lockers.forEach((L, i) => {
         const p = tm.players[i];
-        const st = i >= tm.cap ? 'closed' : tm.off ? 'off' : p ? (p.mine ? 'mine' : 'busy') : 'free';
+        L.tv = i < tm.cap ? 1 : 0;
+        const st = i >= tm.cap ? 'free' : tm.off ? 'off' : p ? (p.mine ? 'mine' : 'busy') : 'free';
         L.col.copy(C[st]);
         L.ts = p && !tm.off && i < tm.cap ? 1 : 0;
         L.tms = p && p.came && !tm.off ? 1 : 0;
@@ -286,6 +288,8 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
         L.s += (L.ts - L.s) * k; L.jersey.scale.setScalar(Math.max(.001, L.s));
         L.ms += (L.tms - L.ms) * k * 1.2; L.mark.scale.setScalar(Math.max(.001, L.ms)); L.mark.quaternion.copy(cam.quaternion);
         L.lift = Math.max(0, L.lift - dt * 1.6); L.g.position.y = .1 + Math.sin(L.lift * Math.PI) * .22;
+        L.v += (L.tv - L.v) * Math.min(1, k * 1.3); L.g.visible = L.v > .01;
+        L.g.scale.set(.6 + .4 * L.v, Math.max(.001, L.v), 1);
       });
     });
     if (!reduce) ball.position.y = .26 + Math.abs(Math.sin(t * 2.2)) * .18;

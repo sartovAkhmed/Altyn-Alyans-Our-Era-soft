@@ -1332,7 +1332,7 @@ if (gl && !still) {
 }
 </script>
 <script type="module">
-import { sportArena } from './assets/arena.js?v=5';
+import { sportArena } from './assets/arena.js?v=6';
 const $ = s => document.querySelector(s);
 const ME = { name: 'Сыдыков А.', bed: 'П1-202-1', num: '10' };
 const SUR = ['Иманова Ж.', 'Осмонов Т.', 'Кадыров А.', 'Бакиев К.', 'Токтогулов Б.', 'Жээнбеков Н.', 'Орозбеков Ж.', 'Касымов У.', 'Исаев Н.', 'Асанов Т.', 'Бекова А.', 'Турдубаев Р.', 'Мырзаканов С.', 'Абдыкадыров М.', 'Сатыбалдиев Э.', 'Алиев Д.', 'Шамшиев Р.', 'Эркинов Б.', 'Мамытов К.', 'Усенов А.'];
@@ -1395,11 +1395,11 @@ function unbook(t) {
 const TIdx = tm => D().teams.indexOf(tm);
 function setCap(t, dlt) {
   const tm = D().teams[t], n = tm.cap + dlt;
-  if (n > 8) return toast('В раздевалке 8 шкафчиков.');
+  if (n > 8) return toast('В раздевалке помещается 8 шкафчиков, это максимум.');
   if (n < tm.players.length) return toast(`Нельзя меньше записанных: <b>${tm.players.length}</b>. Записи сохраняются, сначала отмените лишние.`);
   if (n < 2) return;
-  tm.cap = n; let msg = `Лимит команды ${tm.name}: <b>${n}</b>.`;
-  while (tm.queue.length && tm.players.length < tm.cap) { const nm = tm.queue.shift(); tm.players.push(nm === ME.name ? { ...ME, mine: true, came: false } : { name: nm, bed: 'П3-104-2', num: '17', came: false }); A && A.pulse(t, tm.players.length - 1); msg = `Лимит ${n}. Из очереди записан <b>${nm}</b>, ему ушло уведомление.`; }
+  tm.cap = n; let msg = dlt > 0 ? `Добавлен шкафчик <b>${n}</b>, команда ${tm.name}: ${n} мест.` : `Шкафчик ${n + 1} убран, команда ${tm.name}: ${n} мест.`;
+  while (tm.queue.length && tm.players.length < tm.cap) { const nm = tm.queue.shift(); tm.players.push(nm === ME.name ? { ...ME, mine: true, came: false } : { name: nm, bed: 'П3-104-2', num: '17', came: false }); A && A.pulse(t, tm.players.length - 1); msg = `Добавлен шкафчик ${n}. Из очереди записан <b>${nm}</b>, ему ушло уведомление.`; }
   render(); toast(msg);
 }
 function toggleOff() {
@@ -1440,7 +1440,7 @@ function render() {
       <button class="aback" data-act="sel" data-t="-1">Все команды</button>`;
   } else if (t < 0) {
     P.innerHTML = `<div class="hd"><b>Админ спорта · ${d.title}</b><span class="chip ${d.off ? 'off' : ''}">${d.off ? 'отменено' : d.time}</span></div>
-      <div class="fl">Лимит шкафчиков по командам</div>` + d.teams.map((x, i) => `<div class="trow"><button data-act="sel" data-t="${i}" style="text-align:left"><b>${x.name}</b><small>${x.players.length} записано${x.queue.length ? ` · очередь ${x.queue.length}` : ''}</small></button><div class="step"><button data-act="cap" data-t="${i}" data-d="-1" aria-label="Меньше">−</button><span>${x.cap}</span><button data-act="cap" data-t="${i}" data-d="1" aria-label="Больше">+</button></div></div>`).join('') +
+      <div class="fl">Шкафчики по командам: + добавляет, − убирает</div>` + d.teams.map((x, i) => `<div class="trow"><button data-act="sel" data-t="${i}" style="text-align:left"><b>${x.name}</b><small>${x.players.length} записано${x.queue.length ? ` · очередь ${x.queue.length}` : ''}</small></button><div class="step"><button data-act="cap" data-t="${i}" data-d="-1" aria-label="Меньше">−</button><span>${x.cap}</span><button data-act="cap" data-t="${i}" data-d="1" aria-label="Больше">+</button></div></div>`).join('') +
       `<button class="act ${d.off ? '' : 'danger'}" data-act="off">${d.off ? 'Вернуть занятие' : 'Отменить занятие'}</button><p class="note">Отмена и изменения лимитов пишутся в журнал. Игроки получают уведомление.</p>`;
   } else {
     P.innerHTML = `<div class="hd"><b>Команда · ${tm.name}</b><div class="step"><button data-act="cap" data-t="${t}" data-d="-1" aria-label="Меньше">−</button><span>${tm.cap}</span><button data-act="cap" data-t="${t}" data-d="1" aria-label="Больше">+</button></div></div>
