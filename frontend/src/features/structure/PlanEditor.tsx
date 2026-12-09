@@ -1,12 +1,12 @@
 import { DndContext, PointerSensor, useDraggable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Card, EmptyState, ErrorBox, Loading, Select } from '@/brand/components'
+import { Button, EmptyState, ErrorBox, Loading } from '@/brand/components'
 import { colors } from '@/brand/tokens'
-import { useBuildings, useCamps, useFloors, useRoomPosition, useRooms, type Room } from './api'
+import { useRoomPosition, useRooms, type Room } from './api'
 import { CORRIDOR_H, dropPosition, layoutRooms, ROOM_H, ROOM_W, STEP, type PlacedRoom } from './planLayout'
 
-function DraggableRoom({ room, placed }: { room: Room; placed: PlacedRoom }) {
+function DraggableRoom({ room, placed, onOpen }: { room: Room; placed: PlacedRoom; onOpen?: (r: Room) => void }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: room.id })
   const top = placed.side === 'top' ? 0 : ROOM_H + CORRIDOR_H
   return (
@@ -14,6 +14,7 @@ function DraggableRoom({ room, placed }: { room: Room; placed: PlacedRoom }) {
       ref={setNodeRef}
       {...listeners}
       {...attributes}
+      onClick={() => onOpen?.(room)}
       style={{
         position: 'absolute',
         left: placed.x,
@@ -43,18 +44,10 @@ function DraggableRoom({ room, placed }: { room: Room; placed: PlacedRoom }) {
   )
 }
 
-export default function PlanEditor() {
+/** Drag editor of one floor: rooms on both sides of the corridor, a drop saves the position at once. */
+export function FloorPlan({ floorId, onOpen }: { floorId: number; onOpen?: (r: Room) => void }) {
   const { t } = useTranslation('structure')
-  const camps = useCamps()
-  const [campSel, setCamp] = useState<number | undefined>()
-  const campId = campSel ?? camps.data?.[0]?.id
-  const buildings = useBuildings(campId, !!campId)
-  const [buildingSel, setBuilding] = useState<number | undefined>()
-  const buildingId = buildingSel && buildings.data?.some((b) => b.id === buildingSel) ? buildingSel : buildings.data?.[0]?.id
-  const floors = useFloors(buildingId)
-  const [floorSel, setFloor] = useState<number | undefined>()
-  const floorId = floorSel && floors.data?.some((f) => f.id === floorSel) ? floorSel : floors.data?.[0]?.id
-  const rooms = useRooms({ floor: floorId }, !!floorId)
+  const rooms = useRooms({ floor: floorId }, true)
   const save = useRoomPosition()
   const [local, setLocal] = useState<Record<number, { x: number; side: 'top' | 'bottom' }>>({})
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
@@ -81,29 +74,16 @@ export default function PlanEditor() {
   }
 
   return (
-    <Card
-      title={t('planTitle')}
-      actions={
-        <div className="row">
-          <Select className="select" style={{ width: 'auto' }} value={campId ?? ''} onChange={(e) => setCamp(Number(e.target.value))}>
-            {camps.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </Select>
-          <Select className="select" style={{ width: 'auto' }} value={buildingId ?? ''} onChange={(e) => setBuilding(Number(e.target.value))}>
-            {buildings.data?.map((b) => <option key={b.id} value={b.id}>{b.code}</option>)}
-          </Select>
-          <Select className="select" style={{ width: 'auto' }} value={floorId ?? ''} onChange={(e) => setFloor(Number(e.target.value))}>
-            {floors.data?.map((f) => <option key={f.id} value={f.id}>{t('floorN', { n: f.number })}{f.is_female ? ` · ${t('femaleShort')}` : ''}</option>)}
-          </Select>
-          <Button size="sm" variant="secondary" onClick={() => void autoReset()} disabled={!rooms.data?.length}>{t('autoLayout')}</Button>
-        </div>
-      }
-    >
-      <div className="muted" style={{ marginBottom: 8 }}>{t('planHint')}</div>
+    <div className="col" style={{ gap: 10 }}>
+      <div className="row">
+        <span className="muted grow">{t('planHint')}</span>
+        <Button size="sm" variant="secondary" onClick={() => void autoReset()} loading={save.isPending} disabled={!rooms.data?.length}>{t('autoLayout')}</Button>
+      </div>
       <ErrorBox error={save.error ?? rooms.error} />
       {rooms.isLoading && <Loading />}
       {rooms.data?.length === 0 && <EmptyState>{t('noRooms')}</EmptyState>}
       {rooms.data && rooms.data.length > 0 && (
-        <div style={{ overflowX: 'auto', padding: 8 }}>
+        <div style={{ overflowX: 'auto', padding: 4 }}>
           <DndContext sensors={sensors} onDragEnd={onDragEnd}>
             <div style={{ position: 'relative', width, height, background: colors.surface, borderRadius: 8 }}>
               <div style={{ position: 'absolute', left: 0, right: 0, top: ROOM_H, height: CORRIDOR_H, background: colors.bedFree, textAlign: 'center', lineHeight: `${CORRIDOR_H}px`, color: colors.gray, letterSpacing: 4 }}>
@@ -111,12 +91,12 @@ export default function PlanEditor() {
               </div>
               {rooms.data.map((r) => {
                 const p = placed.find((x) => x.id === r.id)
-                return p ? <DraggableRoom key={r.id} room={r} placed={p} /> : null
+                return p ? <DraggableRoom key={r.id} room={r} placed={p} onOpen={onOpen} /> : null
               })}
             </div>
           </DndContext>
         </div>
       )}
-    </Card>
+    </div>
   )
 }

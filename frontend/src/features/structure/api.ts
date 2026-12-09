@@ -44,7 +44,7 @@ export type CrudResource = 'camps' | 'buildings' | 'floors' | 'rooms' | 'beds' |
 export function useStructureMutations(resource: CrudResource) {
   const qc = useQueryClient()
   const inv = () => {
-    for (const k of ['camps', 'buildings', 'floors', 'rooms', 'beds', 'building-departments']) void qc.invalidateQueries({ queryKey: [k] })
+    for (const k of ['camps', 'buildings', 'floors', 'rooms', 'beds', 'building-departments', 'floor-map']) void qc.invalidateQueries({ queryKey: [k] })
   }
   return {
     create: useMutation({ mutationFn: (b: Q | object) => api.post(resource, b), onSuccess: inv }),
@@ -57,7 +57,10 @@ export function useSetRoomStatus() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ id, status, reason }: { id: number; status: RoomStatus; reason: string }) => api.post(`rooms/${id}/set-status`, { status, reason }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['rooms'] }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['rooms'] })
+      void qc.invalidateQueries({ queryKey: ['floor-map'] })
+    },
   })
 }
 
@@ -65,6 +68,9 @@ export function useRoomPosition() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ id, ...b }: { id: number; plan_x: number; plan_y: number; plan_side: string }) => api.patch<Room>(`rooms/${id}/position`, b),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['rooms'] }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['rooms'] })
+      void qc.invalidateQueries({ queryKey: ['floor-map'] })
+    },
   })
 }

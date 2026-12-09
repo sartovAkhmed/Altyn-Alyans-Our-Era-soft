@@ -33,7 +33,7 @@
   "confirmDelete": "Delete? This cannot be undone.",
   "inUse": "Cannot delete: someone lives here or a future check-in exists.",
   "planTitle": "Floor plan editor",
-  "planHint": "Rooms stand on both sides of the corridor. Drag a room — its position is saved immediately.",
+  "planHint": "Drag a room along the corridor or across it; the position saves at once and updates in 3D.",
   "corridor": "CORRIDOR",
   "autoLayout": "Auto layout",
   "noRooms": "No rooms on this floor",
@@ -79,5 +79,13 @@
   "bedsMissing": "Fewer beds than places: {{count}} missing. Add beds or these places stay empty.",
   "inRepair": "Room in repair",
   "repairOnHint": "Check-in closed. Switch off to reopen.",
-  "repairOffHint": "Switch on: residents go to “Needs a decision”, new check-ins close."
+  "repairOffHint": "Switch on: residents go to “Needs a decision”, new check-ins close.",
+  "floors3d": "Floors",
+  "allFloors": "Whole building",
+  "explode": "Spread floors",
+  "assemble": "Assemble",
+  "resetView": "Reset view",
+  "hint3d": "Click a room to edit it. Pick a floor to open its plan.",
+  "floorPlanOf": "Floor plan",
+  "openPlan": "Plan"
 }

@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { Badge, Button, EmptyState, ErrorBox, Field, Loading, Modal, Toggle } from '@/brand/components'
 import { ApiError } from '@/api/client'
 import { useBeds, useBuildings, useCampFloors, useCamps, useRooms, useSetRoomStatus, useStructureMutations, type Building, type Camp, type CrudResource, type Floor, type Room } from './api'
+import { Building3DView } from './Building3DView'
 import { FormModal, type FieldSpec } from './FormModal'
+import { FloorPlan } from './PlanEditor'
 
 type Editing = { resource: CrudResource; id?: number; initial: Record<string, unknown>; fields: FieldSpec[]; title: string }
 
@@ -20,6 +22,7 @@ export default function Tree() {
   const [buildingId, setBuildingId] = useState<number | null>(null)
   const building = buildings.data?.find((b) => b.id === buildingId) ?? buildings.data?.[0]
   const [roomId, setRoomId] = useState<number | null>(null)
+  const [focusFloorSel, setFocusFloor] = useState<number | null>(null)
   const room = rooms.data?.find((r) => r.id === roomId) ?? null
 
   const [editing, setEditing] = useState<Editing | null>(null)
@@ -85,6 +88,8 @@ export default function Tree() {
   }, [floors.data, rooms.data, buildings.data])
 
   const buildingFloors = (floors.data ?? []).filter((f) => f.building === building?.id).sort((a, b) => b.number - a.number)
+  const focusFloor = buildingFloors.find((f) => f.id === focusFloorSel) ?? null
+  const addRoom = (f: Floor) => setEditing({ resource: 'rooms', initial: { floor: f.id, code: nextRoomCode(building!, f, stats.perFloor.get(f.id) ?? []), capacity: 3 }, fields: fRoom, title: t('addRoomT', { n: f.number }) })
   const loading = camps.isLoading || buildings.isLoading || floors.isLoading || rooms.isLoading
 
   return (
@@ -100,7 +105,7 @@ export default function Tree() {
         <div className="st-camp-tabs" role="tablist" aria-label={t('camp')}>
           {camps.data?.map((c) => (
             <button key={c.id} type="button" role="tab" aria-selected={c.id === camp?.id} className={c.id === camp?.id ? 'on' : ''}
-              onClick={() => { setCampId(c.id); setBuildingId(null) }}>
+              onClick={() => { setCampId(c.id); setBuildingId(null); setFocusFloor(null) }}>
               {c.name}
             </button>
           ))}
@@ -129,7 +134,7 @@ export default function Tree() {
             {buildings.data?.map((b) => {
               const s = stats.perBuilding.get(b.id)
               return (
-                <button key={b.id} type="button" className={`st-building ${b.id === building?.id ? 'on' : ''}`} onClick={() => setBuildingId(b.id)} aria-pressed={b.id === building?.id}>
+                <button key={b.id} type="button" className={`st-building ${b.id === building?.id ? 'on' : ''}`} onClick={() => { setBuildingId(b.id); setFocusFloor(null) }} aria-pressed={b.id === building?.id}>
                   <span className="st-building-code">{b.code}</span>
                   <span className="st-building-main">
                     {label(b) && <span className="st-building-name">{label(b)}</span>}
@@ -158,17 +163,39 @@ export default function Tree() {
                   <Button size="sm" variant="ghost" onClick={() => del('buildings', building.id, () => setBuildingId(null))}>{t('common:delete')}</Button>
                   <Button size="sm" onClick={() => setEditing({ resource: 'floors', initial: { building: building.id, number: (buildingFloors[0]?.number ?? 0) + 1 }, fields: fFloor, title: t('addFloorT') })}>+ {t('addFloor')}</Button>
                 </header>
-                {buildingFloors.length === 0 && <EmptyState>{t('noFloors')}</EmptyState>}
-                <div className="st-floors">
-                  {buildingFloors.map((f) => (
-                    <FloorRow key={f.id} f={f} rooms={stats.perFloor.get(f.id) ?? []}
-                      onOpen={(r) => setRoomId(r.id)}
-                      onEdit={() => setEditing({ resource: 'floors', id: f.id, initial: { ...f }, fields: fFloor, title: t('editFloor', { n: f.number }) })}
-                      onDelete={() => del('floors', f.id)}
-                      onAddRoom={() => setEditing({ resource: 'rooms', initial: { floor: f.id, code: nextRoomCode(building, f, stats.perFloor.get(f.id) ?? []), capacity: 3 }, fields: fRoom, title: t('addRoomT', { n: f.number }) })}
-                    />
-                  ))}
-                </div>
+                {buildingFloors.length === 0 ? (
+                  <EmptyState>{t('noFloors')}</EmptyState>
+                ) : (
+                  <Building3DView floors={buildingFloors} focusFloor={focusFloor?.id ?? null} onFocusFloor={setFocusFloor} selectedRoom={roomId} onSelectRoom={setRoomId} />
+                )}
+                {focusFloor ? (
+                  <div className="st-floor-edit">
+                    <div className="st-floor-edit-head">
+                      <div className="grow">
+                        <div className="caps">{t('floorPlanOf')}</div>
+                        <h3>{t('floorN', { n: focusFloor.number })}{focusFloor.is_female && <Badge tone="yellow">{t('female')}</Badge>}</h3>
+                      </div>
+                      <Button size="sm" variant="ghost" onClick={() => setEditing({ resource: 'floors', id: focusFloor.id, initial: { ...focusFloor }, fields: fFloor, title: t('editFloor', { n: focusFloor.number }) })}>{t('edit')}</Button>
+                      <Button size="sm" variant="ghost" onClick={() => del('floors', focusFloor.id, () => setFocusFloor(null))}>{t('common:delete')}</Button>
+                      <Button size="sm" onClick={() => addRoom(focusFloor)}>+ {t('addRoom')}</Button>
+                    </div>
+                    <FloorPlan floorId={focusFloor.id} onOpen={(r) => setRoomId(r.id)} />
+                  </div>
+                ) : (
+                  buildingFloors.length > 0 && (
+                    <div className="st-floors">
+                      {buildingFloors.map((f) => (
+                        <FloorRow key={f.id} f={f} rooms={stats.perFloor.get(f.id) ?? []}
+                          onOpen={(r) => setRoomId(r.id)}
+                          onFocus={() => setFocusFloor(f.id)}
+                          onEdit={() => setEditing({ resource: 'floors', id: f.id, initial: { ...f }, fields: fFloor, title: t('editFloor', { n: f.number }) })}
+                          onDelete={() => del('floors', f.id)}
+                          onAddRoom={() => addRoom(f)}
+                        />
+                      ))}
+                    </div>
+                  )
+                )}
               </>
             )}
           </section>
@@ -262,7 +289,7 @@ function CampCounters({ camp, total }: { camp: Camp; total: { buildings: number;
   )
 }
 
-function FloorRow({ f, rooms, onOpen, onEdit, onDelete, onAddRoom }: { f: Floor; rooms: Room[]; onOpen: (r: Room) => void; onEdit: () => void; onDelete: () => void; onAddRoom: () => void }) {
+function FloorRow({ f, rooms, onOpen, onFocus, onEdit, onDelete, onAddRoom }: { f: Floor; rooms: Room[]; onOpen: (r: Room) => void; onFocus: () => void; onEdit: () => void; onDelete: () => void; onAddRoom: () => void }) {
   const { t } = useTranslation('structure')
   const sorted = [...rooms].sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }))
   const beds = rooms.reduce((s, r) => s + r.beds_count, 0)
@@ -277,6 +304,7 @@ function FloorRow({ f, rooms, onOpen, onEdit, onDelete, onAddRoom }: { f: Floor;
           <span className="st-floor-meta">{t('fMeta', { rooms: rooms.length, beds })}</span>
           {f.is_female && <Badge tone="yellow">{t('female')}</Badge>}
           <span className="grow" />
+          <button type="button" className="st-link" onClick={onFocus}>{t('openPlan')}</button>
           <button type="button" className="st-link" onClick={onEdit}>{t('edit')}</button>
           <button type="button" className="st-link" onClick={onDelete}>{t('common:delete')}</button>
         </div>

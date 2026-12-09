@@ -837,3 +837,11 @@ a.bed-chip:hover { background: var(--c-dark); }
 .st-bed button:hover { background: var(--c-white); color: var(--c-alarm); }
 .st-repair { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: var(--r-md); background: var(--c-gray-100); }
 .st-repair .muted { font-size: 13px; padding-left: 56px; }
+.st3d { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 16px; }
+.st3d-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.st3d .d3-stage { flex: none; background: var(--c-surface); }
+.st3d-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: var(--c-white); font-size: 12px; color: var(--c-gray); pointer-events: none; white-space: nowrap; box-shadow: 0 1px 3px #0000001a; }
+.st-link:disabled { opacity: 0.4; cursor: default; background: none; }
+.st-floor-edit { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.st-floor-edit-head { display: flex; align-items: flex-end; gap: 8px; }
+.st-floor-edit-head h3 { margin: 4px 0 0; font-size: 24px; font-weight: 300; display: flex; align-items: center; gap: 10px; }

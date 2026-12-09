@@ -10,7 +10,6 @@ export function SettingsTabs() {
   return (
     <div className="tabs tabs-boxed">
       <NavLink end to="/structure" className={tab}>{t('tabs.tree')}</NavLink>
-      <NavLink to="/structure/plan" className={tab}>{t('tabs.plan')}</NavLink>
       <NavLink to="/structure/mapping" className={tab}>{t('tabs.mapping')}</NavLink>
       {me?.role === 'superadmin' && <NavLink to="/rules" className={tab}>{t('tabs.rules')}</NavLink>}
     </div>
