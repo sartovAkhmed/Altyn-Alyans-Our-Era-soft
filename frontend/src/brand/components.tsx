@@ -154,3 +154,4 @@ export function StatValue({ value, unit, tone = 'default' }: { value: ReactNode;
 
 export { Select } from './Select'
 export { DateInput } from './DateInput'
+export { FeedDay, groupByDay, useDayLabel } from './Feed'

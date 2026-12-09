@@ -5,10 +5,30 @@ import { Badge, Button, Card, DateInput, EmptyState, ErrorBox, Field, Loading, M
 import { useCamps } from '@/features/structure/api'
 import { BOOKING_STATUSES, useRefreshBlocking, useAssignGroup, useBooking, useBookings, useShortage, type Booking } from './api'
 import { BookingModal } from './BookingModal'
+import { BedChip, Who } from '@/features/housing-shared'
 import { canGroup, shortageSummary, todayIso } from './helpers'
 
 /** 2026-12-08 -> 08.12.2026 */
 const dm = (iso: string) => iso.split('-').reverse().join('.')
+const DAY = 86_400_000
+const dayNo = (iso: string) => Math.round(Date.parse(iso + 'T00:00:00Z') / DAY)
+
+/** Stay on a 5-week ruler: a week back, four ahead; the orange tick is today. */
+function SpanBar({ from, to, status }: { from: string; to: string; status: string }) {
+  const start = dayNo(todayIso()) - 7
+  const len = 35
+  const a = Math.max(0, dayNo(from) - start)
+  const b = Math.min(len, dayNo(to) - start)
+  return (
+    <div className="span">
+      <span className="span-dates">{dm(from).slice(0, 5)} → {dm(to)}</span>
+      <span className="span-track" aria-hidden>
+        {b > a && <i className={status} style={{ left: `${(a / len) * 100}%`, width: `${((b - a) / len) * 100}%` }} />}
+        <em style={{ left: `${(7 / len) * 100}%` }} />
+      </span>
+    </div>
+  )
+}
 
 export default function GuestsPage() {
   const { t } = useTranslation('guests')
@@ -21,7 +41,8 @@ export default function GuestsPage() {
   const [groupOpen, setGroupOpen] = useState(false)
   const [groupCamp, setGroupCamp] = useState<number | undefined>()
   const camps = useCamps()
-  const list = useBookings({ status, date, organization: org })
+  const all = useBookings({ date, organization: org })
+  const list = { ...all, data: all.data?.filter((b) => !status || b.status === status) }
   const shortage = useShortage(todayIso(), todayIso(30))
   const group = useAssignGroup()
   const refresh = useRefreshBlocking()
@@ -60,16 +81,21 @@ export default function GuestsPage() {
           {sum.femaleShort && <div>{t('femaleShortage')}</div>}
         </div>
       )}
+      <div className="counters" role="group" aria-label={t('status')}>
+        {(['', ...BOOKING_STATUSES] as string[]).map((k) => {
+          const n = (all.data ?? []).filter((b) => !k || b.status === k).length
+          return (
+            <button key={k || 'all'} type="button" aria-pressed={status === k} className={`counter ${status === k ? 'on' : ''} ${k === 'blocked' && n > 0 ? 'alarm' : ''}`} onClick={() => setStatus(k)}>
+              <b>{all.data ? n : '—'}</b>
+              <span>{k && <i style={{ background: k === 'assigned' ? 'var(--c-norm)' : k === 'blocked' ? 'var(--c-alarm)' : k === 'pending' ? 'var(--c-yellow)' : undefined }} />}{k ? t(`statuses.${k}`) : t('allBookings')}</span>
+            </button>
+          )
+        })}
+      </div>
       <div className="toolbar">
-          <Field label={t('status')}>
-            <Select className="select" value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="">{t('common:all')}</option>
-              {BOOKING_STATUSES.map((s) => <option key={s} value={s}>{t(`statuses.${s}`)}</option>)}
-            </Select>
-          </Field>
-          <Field label={t('onDate')}><DateInput value={date} onChange={(e) => setDate(e.target.value)} /></Field>
-          <Field label={t('organization')}><input className="input" value={org} onChange={(e) => setOrg(e.target.value)} /></Field>
-        </div>
+        <Field label={t('onDate')}><DateInput value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+        <Field label={t('organization')}><input className="input" value={org} onChange={(e) => setOrg(e.target.value)} /></Field>
+      </div>
       {refresh.data && <div className="alert alert-norm" style={{ marginBottom: 8 }}>{t('refreshResult', { blocked: refresh.data.blocked, unblocked: refresh.data.unblocked })}</div>}
       <ErrorBox error={list.error ?? group.error ?? refresh.error} />
       {list.isLoading && <Loading />}
@@ -78,21 +104,19 @@ export default function GuestsPage() {
         <Card>
           <table className="table">
             <thead>
-              <tr><th /><th>{t('externalId')}</th><th>{t('fullName')}</th><th>{t('organization')}</th><th>{t('dates')}</th><th>{t('status')}</th><th>{t('bed')}</th><th /></tr>
+              <tr><th /><th>{t('fullName')}</th><th>{t('dates')}</th><th>{t('status')}</th><th>{t('bed')}</th><th /></tr>
             </thead>
             <tbody>
               {list.data.map((b) => (
                 <tr key={b.id}>
                   <td><input type="checkbox" checked={selected.includes(b.id)} onChange={() => toggle(b)} aria-label={b.external_id} /></td>
-                  <td>{b.external_id}</td>
-                  <td>{b.full_name} <span className="muted">{b.sex}</span></td>
-                  <td>{b.organization}</td>
-                  <td style={{ whiteSpace: 'nowrap' }}>{dm(b.date_from)} → {dm(b.date_to)}</td>
+                  <td><Who guest name={b.full_name} sex={b.sex} sub={<><b>{b.external_id}</b> · {b.organization}</>} /></td>
+                  <td><SpanBar from={b.date_from} to={b.date_to} status={b.status} /></td>
                   <td>
                     <Badge tone={b.status === 'assigned' ? 'norm' : b.status === 'blocked' ? 'alarm' : b.status === 'pending' ? 'yellow' : undefined}>{t(`statuses.${b.status}`)}</Badge>
                     {b.status === 'blocked' && b.block_reason?.text && <div className="text-alarm" style={{ fontSize: 12 }}>{b.block_reason.text}</div>}
                   </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>{b.stay?.bed?.code ?? '—'}</td>
+                  <td><BedChip code={b.stay?.bed?.code} personKey={`guest:${b.id}`} /></td>
                   <td><Button size="sm" variant="secondary" onClick={() => setParams({ booking: String(b.id) })}>{t('open')}</Button></td>
                 </tr>
               ))}

@@ -125,5 +125,9 @@
   "prevMonth": "Предыдущий месяц",
   "nextMonth": "Следующий месяц",
   "today": "Сегодня",
-  "clearDate": "Очистить"
+  "clearDate": "Очистить",
+  "noBed": "без койки",
+  "showOnPlan": "Показать на плане",
+  "shownOf": "{{from}}–{{to}} из {{total}}",
+  "yesterday": "Вчера"
 }

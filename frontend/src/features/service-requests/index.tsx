@@ -1,7 +1,7 @@
 // Admin page "Заявки": the camp's service requests for the commandant and superadmin (RQ3: statuses move forward only).
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, Card, EmptyState, ErrorBox, Loading, Modal, PageHeader } from '@/brand/components'
+import { Button, ErrorBox, Loading, Modal, PageHeader } from '@/brand/components'
 import { useAuth } from '@/app/auth'
 import { formatDateTime } from '@/features/sports-worker/format'
 import { RequestPhoto } from './RequestPhoto'
@@ -9,19 +9,18 @@ import { nextStatuses } from './helpers'
 import { useRequests, useSetRequestStatus } from './hooks'
 import type { RequestStatus, ServiceRequest } from './types'
 
-const FILTERS: (RequestStatus | '')[] = ['', 'accepted', 'in_progress', 'done', 'cancelled']
-const TONE: Record<RequestStatus, 'yellow' | 'orange' | 'norm' | undefined> = { accepted: 'orange', in_progress: 'yellow', done: 'norm', cancelled: undefined }
+const COLUMNS: RequestStatus[] = ['accepted', 'in_progress', 'done']
 
 export default function ServiceRequestsPage() {
   const { t, i18n } = useTranslation('requests')
   const { me } = useAuth()
-  const [filter, setFilter] = useState<RequestStatus | ''>('')
-  const q = useRequests(filter || undefined)
+  const q = useRequests(undefined)
   const setStatus = useSetRequestStatus()
   const [action, setAction] = useState<{ r: ServiceRequest; status: RequestStatus } | null>(null)
   const [comment, setComment] = useState('')
   const [photoOf, setPhotoOf] = useState<ServiceRequest | null>(null)
   const rows = q.data ?? []
+  const cancelled = rows.filter((r) => r.status === 'cancelled')
 
   const close = () => {
     setAction(null)
@@ -32,64 +31,58 @@ export default function ServiceRequestsPage() {
   return (
     <div className="col" style={{ gap: 16 }}>
       <PageHeader title={t('admin.title')} subtitle={t('admin.subtitle')} />
-      <div className="tabs" role="tablist" style={{ alignSelf: 'flex-start', background: 'var(--c-white)', padding: 4, borderRadius: 'var(--r-md)' }}>
-        {FILTERS.map((f) => (
-          <button key={f || 'all'} type="button" className="tab" role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}>
-            {f ? t(`status.${f}`) : t('admin.all')}
-          </button>
-        ))}
-      </div>
       {q.isLoading && <Loading />}
       {q.error && !q.data && <ErrorBox error={q.error} />}
-      {q.data && rows.length === 0 && (
-        <Card>
-          <EmptyState>
-            <div style={{ color: 'var(--c-black)', fontSize: 18, marginBottom: 4 }}>{t('admin.empty')}</div>
-            {t('admin.emptyHint')}
-          </EmptyState>
-        </Card>
-      )}
-      {rows.length > 0 && (
-        <Card>
-          <table className="table">
-            <thead>
-              <tr>
-                <th>{t('admin.created')}</th>
-                <th>{t('admin.author')}</th>
-                <th>{t('admin.place')}</th>
-                <th>{t('admin.category')}</th>
-                <th>{t('admin.description')}</th>
-                <th>{t('admin.status')}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td style={{ whiteSpace: 'nowrap' }}>{formatDateTime(r.created_at, i18n.language)}</td>
-                  <td>{r.author_name}{me?.role === 'superadmin' && r.camp_name && <div className="muted" style={{ fontSize: 13 }}>{r.camp_name}</div>}</td>
-                  <td>{r.location}</td>
-                  <td>{t(`category.${r.category}`)}</td>
-                  <td style={{ maxWidth: 360, overflowWrap: 'anywhere' }}>
-                    {r.description}
-                    {r.resolution_comment && <div className="muted" style={{ fontSize: 13 }}>{r.resolution_comment}</div>}
-                  </td>
-                  <td><Badge tone={TONE[r.status]}>{t(`status.${r.status}`)}</Badge></td>
-                  <td>
-                    <div className="row wrap" style={{ justifyContent: 'flex-end' }}>
-                      {r.has_photo && <Button size="sm" variant="secondary" onClick={() => setPhotoOf(r)}>{t('admin.photo')}</Button>}
-                      {nextStatuses(r.status).map((s) => (
-                        <Button key={s} size="sm" variant={s === 'done' ? 'primary' : 'secondary'} onClick={() => setAction({ r, status: s })}>
-                          {t(`admin.to.${s}`)}
-                        </Button>
-                      ))}
+      {q.data && (
+        <div className="board">
+          {COLUMNS.map((col) => {
+            const items = rows.filter((r) => r.status === col)
+            return (
+              <section key={col} className={`board-col ${col}`} aria-label={t(`status.${col}`)}>
+                <header className="board-head">
+                  <i aria-hidden />
+                  <span>{t(`status.${col}`)}</span>
+                  <b>{items.length}</b>
+                </header>
+                {items.length === 0 && <p className="board-empty">{t(`admin.colEmpty.${col}`)}</p>}
+                {items.map((r) => (
+                  <article key={r.id} className="req">
+                    <div className="req-top">
+                      <span className="req-cat">{t(`category.${r.category}`)}</span>
+                      <span className="req-time">{formatDateTime(r.created_at, i18n.language)}</span>
                     </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
+                    <p className="req-text">{r.description}</p>
+                    {r.resolution_comment && <p className="req-note">{r.resolution_comment}</p>}
+                    <div className="req-meta">
+                      <span className="bed-chip">{r.location}</span>
+                      <span className="muted">{r.author_name}{me?.role === 'superadmin' && r.camp_name ? ` · ${r.camp_name}` : ''}</span>
+                    </div>
+                    {(r.has_photo || nextStatuses(r.status).length > 0) && (
+                      <div className="req-actions">
+                        {r.has_photo && <Button size="sm" variant="secondary" onClick={() => setPhotoOf(r)}>{t('admin.photo')}</Button>}
+                        {nextStatuses(r.status).map((st) => (
+                          <Button key={st} size="sm" variant={st === 'cancelled' ? 'secondary' : 'primary'} onClick={() => setAction({ r, status: st })}>
+                            {t(`admin.to.${st}`)}
+                          </Button>
+                        ))}
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </section>
+            )
+          })}
+        </div>
+      )}
+      {cancelled.length > 0 && (
+        <details className="board-cancelled">
+          <summary>{t('admin.cancelledN', { count: cancelled.length })}</summary>
+          <ul>
+            {cancelled.map((r) => (
+              <li key={r.id}><span className="bed-chip none">{r.location}</span> {r.description} <span className="muted">· {r.author_name}</span></li>
+            ))}
+          </ul>
+        </details>
       )}
       <Modal
         open={!!action}

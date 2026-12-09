@@ -125,5 +125,9 @@
   "prevMonth": "Previous month",
   "nextMonth": "Next month",
   "today": "Today",
-  "clearDate": "Clear"
+  "clearDate": "Clear",
+  "noBed": "no bed",
+  "showOnPlan": "Show on plan",
+  "shownOf": "{{from}}–{{to}} of {{total}}",
+  "yesterday": "Yesterday"
 }

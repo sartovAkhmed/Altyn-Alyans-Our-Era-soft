@@ -125,5 +125,9 @@
   "prevMonth": "Мурунку ай",
   "nextMonth": "Кийинки ай",
   "today": "Бүгүн",
-  "clearDate": "Тазалоо"
+  "clearDate": "Тазалоо",
+  "noBed": "керебетсиз",
+  "showOnPlan": "Пландан көрсөтүү",
+  "shownOf": "{{total}} ичинен {{from}}–{{to}}",
+  "yesterday": "Кечээ"
 }

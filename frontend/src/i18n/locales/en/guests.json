@@ -40,5 +40,8 @@
   "refreshResult": "Blocked: {{blocked}}, unblocked: {{unblocked}}",
   "subtitle": "Bookings for visitors. The system finds a bed for all dates; if there is none, the booking is blocked and goes to “Needs decision”.",
   "groupDisabledHint": "Tick bookings of one organization to place them together",
-  "refreshHint": "Re-check blocked bookings in case beds became free"
+  "refreshHint": "Re-check blocked bookings in case beds became free",
+  "allBookings": "All bookings",
+  "dayToday": "today",
+  "nights": "{{count}} nights"
 }

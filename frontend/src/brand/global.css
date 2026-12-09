@@ -583,3 +583,107 @@ button.select { padding-top: 0; padding-bottom: 0; }
 /* Filters in page headers match the toolbar height. */
 .page-head .select, .page-head .input, .toolbar .date-in { min-height: 44px; height: 44px; }
 .page-head .select { width: auto; min-width: 180px; }
+
+/* Filter bar (as on «Общежитие»): label sits inside the control — «Лагерь  Все ▾» — one compact row, no captions above. */
+.page-head { margin-bottom: 20px; align-items: center; }
+.page-head h1 { font-size: 34px; letter-spacing: -0.03em; }
+.page-sub { margin-top: 6px; font-size: 14px; max-width: 110ch; }
+.toolbar { align-items: center; gap: 8px; margin-bottom: 14px; }
+.toolbar .field, .page-head .field { flex-direction: row; align-items: center; gap: 0; min-width: 0; height: 40px; padding-left: 12px; border: 1px solid var(--c-gray-200); border-radius: var(--r-md); background: var(--c-white); transition: border-color .15s; }
+.toolbar .field:hover, .page-head .field:hover { border-color: var(--c-gray-400); }
+.toolbar .field:focus-within, .page-head .field:focus-within { border-color: var(--c-black); }
+.toolbar .field > label, .page-head .field > label { font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--c-gray); white-space: nowrap; }
+.toolbar .field .input, .toolbar .field .select, .toolbar .field .date-in,
+.page-head .field .input, .page-head .field .select, .page-head .field .date-in { border: 0; background-color: transparent; box-shadow: none; min-height: 38px; height: 38px; font-size: 14px; font-weight: 500; padding-left: 8px; width: auto; min-width: 0; }
+.toolbar .field .select, .page-head .field .select { padding-right: 32px; max-width: 240px; background-position: right 10px center; }
+.toolbar .field .input, .page-head .field .input { width: 170px; font-weight: 400; padding-right: 12px; }
+.toolbar .field .date-in, .page-head .field .date-in { padding-right: 12px; }
+.toolbar .field .date-in.is-empty .date-in-value { font-weight: 400; }
+.toolbar > .btn, .toolbar > button { height: 40px; min-height: 40px; }
+
+/* People in lists: initials + name + one quiet line, instead of three columns. */
+.who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.avatar { flex: none; width: 36px; height: 36px; border-radius: 999px; background: var(--c-gray-100); color: var(--c-dark); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; letter-spacing: 0.02em; }
+.avatar.f { box-shadow: inset 0 0 0 2px var(--c-orange); }
+.avatar.guest { background: var(--c-white); box-shadow: inset 0 0 0 1px var(--c-gray-300); }
+.who-name { font-weight: 500; line-height: 1.3; }
+.who-sub { font-size: 12px; color: var(--c-gray); line-height: 1.4; margin-top: 1px; }
+.who-sub b { font-weight: 500; color: var(--c-dark); }
+.bed-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; background: var(--c-black); color: var(--c-white); font-size: 13px; font-weight: 500; white-space: nowrap; text-decoration: none; }
+.bed-chip::before { content: ''; width: 6px; height: 6px; border-radius: 2px; background: var(--c-yellow); }
+a.bed-chip:hover { background: var(--c-dark); }
+.bed-chip.none { background: transparent; color: var(--c-gray); box-shadow: inset 0 0 0 1px var(--c-gray-300); border: 0; }
+.bed-chip.none::before { background: var(--c-gray-300); }
+.shift-ic { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.shift-ic svg { color: var(--c-gray); }
+.shift-ic.day svg { color: var(--c-orange); }
+
+/* Status counters that double as the filter: «Все 24 · Без койки 18 · Заселён 3». */
+.counters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.counter { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 120px; padding: 12px 16px; border-radius: var(--r-md); border: 1px solid var(--c-gray-200); background: var(--c-white); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.counter:hover { border-color: var(--c-gray-400); }
+.counter b { font-size: 26px; font-weight: 300; letter-spacing: -0.02em; line-height: 1.1; }
+.counter span { font-size: 12px; color: var(--c-gray); display: inline-flex; align-items: center; gap: 6px; }
+.counter span i { width: 8px; height: 8px; border-radius: 2px; background: var(--c-gray-300); }
+.counter.on { background: var(--c-black); border-color: var(--c-black); color: var(--c-white); }
+.counter.on span { color: var(--c-light); }
+.counter.alarm b { color: var(--c-alarm); }
+.counter.on.alarm b { color: var(--c-orange); }
+
+/* Stay span on a 5-week ruler centred near today. */
+.span { display: flex; flex-direction: column; gap: 5px; min-width: 150px; }
+.span-dates { font-size: 13px; white-space: nowrap; }
+.span-track { position: relative; height: 6px; border-radius: 3px; background: var(--c-gray-100); }
+.span-track i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--c-dark); }
+.span-track i.blocked { background: var(--c-alarm); }
+.span-track i.pending { background: var(--c-yellow); }
+.span-track em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--c-orange); border-radius: 1px; }
+
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; margin-top: 4px; border-top: 1px solid var(--c-gray-200); font-size: 13px; color: var(--c-gray); }
+.pager .row { gap: 6px; }
+
+/* Requests board: the way a request moves — accepted → in progress → done. */
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+@media (max-width: 900px) { .board { grid-template-columns: 1fr; } }
+.board-col { background: var(--c-gray-100); border-radius: var(--r-lg); padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 180px; }
+.board-head { display: flex; align-items: center; gap: 8px; padding: 4px 6px 2px; font-size: 13px; font-weight: 500; }
+.board-head i { width: 8px; height: 8px; border-radius: 2px; background: var(--c-orange); }
+.board-col.in_progress .board-head i { background: var(--c-yellow); }
+.board-col.done .board-head i { background: var(--c-norm); }
+.board-head b { margin-left: auto; font-weight: 400; color: var(--c-gray); }
+.board-empty { margin: 0; padding: 18px 14px; border: 1px dashed var(--c-gray-300); border-radius: var(--r-md); color: var(--c-gray); font-size: 13px; line-height: 1.5; }
+.req { background: var(--c-white); border-radius: var(--r-md); padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px #0000000d; }
+.req-top { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; }
+.req-cat { font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-dark); }
+.req-time { color: var(--c-gray); white-space: nowrap; }
+.req-text { margin: 0; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.req-note { margin: 0; font-size: 13px; color: var(--c-gray); padding-left: 10px; border-left: 2px solid var(--c-gray-200); }
+.req-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.req-actions { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--c-gray-200); }
+.board-cancelled { margin-top: 4px; font-size: 13px; color: var(--c-gray); }
+.board-cancelled summary { cursor: pointer; }
+.board-cancelled ul { list-style: none; padding: 8px 0 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+
+/* Day-grouped feed («Журнал», «Уведомления»). */
+.feed-day + .feed-day { margin-top: 18px; }
+.feed-day-title { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-gray); }
+.feed-day-title::first-letter { text-transform: uppercase; }
+.feed-day-title span { font-weight: 400; color: var(--c-light); letter-spacing: 0; }
+.feed-list { display: flex; flex-direction: column; }
+.feed-row { display: grid; grid-template-columns: 48px auto minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--c-gray-100); }
+.feed-row:last-child { border-bottom: 0; }
+.feed-row .avatar { width: 30px; height: 30px; font-size: 11px; }
+.feed-time { font-size: 13px; color: var(--c-gray); padding-top: 5px; font-variant-numeric: tabular-nums; }
+.feed-body { min-width: 0; padding-top: 3px; }
+.feed-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: 15px; line-height: 1.4; }
+.feed-line b { font-weight: 500; }
+.feed-obj { font-size: 13px; color: var(--c-dark); background: var(--c-gray-100); border-radius: 6px; padding: 1px 8px; white-space: nowrap; }
+.feed-sub { font-size: 13px; color: var(--c-gray); margin-top: 3px; }
+.feed-sub q { color: var(--c-dark); }
+.feed-diff { margin-top: 10px; }
+.feed-toggle { border: 1px solid var(--c-gray-200); background: var(--c-white); border-radius: var(--r-pill); font: inherit; font-size: 12px; font-weight: 500; padding: 5px 12px; color: var(--c-black); cursor: pointer; text-decoration: none; white-space: nowrap; }
+.feed-toggle:hover, .feed-toggle[aria-expanded='true'] { border-color: var(--c-black); }
+.feed-dot { width: 8px; height: 8px; border-radius: 999px; margin-top: 9px; background: transparent; }
+.feed-row.unread .feed-dot { background: var(--c-orange); }
+.feed-row.unread .feed-line { font-weight: 500; }
+.feed-row.read .feed-line { color: var(--c-dark); }

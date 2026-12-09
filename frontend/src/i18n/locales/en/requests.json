@@ -64,7 +64,13 @@
       "done": "Mark as done"
     },
     "subtitle": "Requests from the rooms of your camp. Status only moves forward: accepted → in progress → done.",
-    "emptyHint": "New requests from shift workers appear here and in notifications."
+    "emptyHint": "New requests from shift workers appear here and in notifications.",
+    "colEmpty": {
+      "accepted": "No new requests. Workers send them from their phones.",
+      "in_progress": "Requests being worked on move here.",
+      "done": "Completed requests appear here."
+    },
+    "cancelledN": "Cancelled: {{count}}"
   },
   "emptyHint": "If something in your room is broken or needs cleaning, send a request — the commandant sees it right away.",
   "placeRoom": "Room {{code}}",

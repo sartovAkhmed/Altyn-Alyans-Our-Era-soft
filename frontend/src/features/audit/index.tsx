@@ -1,6 +1,7 @@
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Card, DateInput, EmptyState, ErrorBox, Field, Loading, PageHeader, Select } from '@/brand/components'
+import { Button, Card, DateInput, EmptyState, ErrorBox, FeedDay, Field, groupByDay, Loading, PageHeader, Select, useDayLabel } from '@/brand/components'
+import { initials } from '@/features/housing-shared'
 import { PAGE_SIZE, useAudit } from './api'
 import { AUDIT_ACTIONS, AUDIT_OBJECTS, actionLabel, objectLabel } from './codes'
 import { diffSnapshots, formatDiffValue } from './diff'
@@ -15,6 +16,7 @@ export default function AuditPage() {
     setF({ ...f, [k]: v })
     setPage(1)
   }
+  const dayLabel = useDayLabel()
   const pages = Math.max(1, Math.ceil((q.data?.count ?? 0) / PAGE_SIZE))
 
   return (
@@ -39,36 +41,35 @@ export default function AuditPage() {
       {q.data?.results.length === 0 && <EmptyState>{t('common:empty')}</EmptyState>}
       {q.data && q.data.results.length > 0 && (
         <Card>
-          <table className="table">
-            <thead>
-              <tr><th>{t('when')}</th><th>{t('who')}</th><th>{t('action')}</th><th>{t('object')}</th><th>{t('common:reason')}</th><th /></tr>
-            </thead>
-            <tbody>
-              {q.data.results.map((e) => (
-                <Fragment key={e.id}>
-                  <tr>
-                    <td style={{ whiteSpace: 'nowrap' }}>{new Date(e.at).toLocaleString(i18n.language, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
-                    <td>{e.actor_name ?? t('system')}</td>
-                    <td><span title={e.action}>{actionLabel(e.action)}</span></td>
-                    <td className="muted" style={{ whiteSpace: 'nowrap' }}>{objectLabel(e.object_type, e.object_id)}</td>
-                    <td>{e.reason}</td>
-                    <td><Button size="sm" variant="secondary" onClick={() => setOpen(open === e.id ? null : e.id)}>{t('diff')}</Button></td>
-                  </tr>
-                  {open === e.id && (
-                    <tr>
-                      <td colSpan={6}>
-                        <DiffView before={e.before} after={e.after} />
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
+          {groupByDay(q.data.results, (e) => e.at).map((g) => (
+            <FeedDay key={g.key} label={dayLabel(g.date)} count={g.items.length}>
+              {g.items.map((e) => (
+                <div key={e.id} className={`feed-row ${open === e.id ? 'open' : ''}`}>
+                  <time className="feed-time">{new Date(e.at).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })}</time>
+                  <span className="avatar" aria-hidden>{e.actor_name ? initials(e.actor_name) : '⚙'}</span>
+                  <div className="feed-body">
+                    <div className="feed-line">
+                      <b>{actionLabel(e.action)}</b>
+                      <span className="feed-obj">{objectLabel(e.object_type, e.object_id)}</span>
+                    </div>
+                    <div className="feed-sub">
+                      {e.actor_name ?? t('system')}
+                      {e.reason && <> · <q>{e.reason}</q></>}
+                    </div>
+                    {open === e.id && <div className="feed-diff"><DiffView before={e.before} after={e.after} /></div>}
+                  </div>
+                  <button type="button" className="feed-toggle" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? null : e.id)}>{t('diff')}</button>
+                </div>
               ))}
-            </tbody>
-          </table>
-          <div className="row" style={{ justifyContent: 'center', marginTop: 12 }}>
-            <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>←</Button>
-            <span>{page} / {pages}</span>
-            <Button size="sm" variant="secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>→</Button>
+            </FeedDay>
+          ))}
+          <div className="pager">
+            <span>{t('common:shownOf', { from: (page - 1) * PAGE_SIZE + 1, to: Math.min(page * PAGE_SIZE, q.data.count), total: q.data.count })}</span>
+            <div className="row">
+              <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="←">←</Button>
+              <span>{page} / {pages}</span>
+              <Button size="sm" variant="secondary" disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label="→">→</Button>
+            </div>
           </div>
         </Card>
       )}

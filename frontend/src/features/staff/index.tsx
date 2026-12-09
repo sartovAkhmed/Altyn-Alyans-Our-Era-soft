@@ -4,6 +4,7 @@ import { Badge, Button, Card, EmptyState, ErrorBox, Field, Loading, PageHeader, 
 import { useCamps, useDepartments } from '@/features/structure/api'
 import { PAGE_SIZE, useEmployees, type Employee } from './api'
 import { EmployeeModal } from './EmployeeModal'
+import { BedChip, ShiftIcon, Who } from '@/features/housing-shared'
 import { overriddenFields, pageCount } from './helpers'
 
 export default function StaffPage() {
@@ -74,30 +75,38 @@ export default function StaffPage() {
         <Card>
           <table className="table">
             <thead>
-              <tr><th>{t('tabNumber')}</th><th>{t('fullName')}</th><th>{t('department')}</th><th>{t('shift')}</th><th>{t('rotationGroup')}</th><th>{t('bed')}</th><th /></tr>
+              <tr><th>{t('fullName')}</th><th>{t('department')}</th><th>{t('shift')}</th><th>{t('rotationGroup')}</th><th>{t('bed')}</th><th /></tr>
             </thead>
             <tbody>
               {q.data.results.map((e) => (
                 <tr key={e.id} style={{ cursor: 'pointer', opacity: e.is_active ? 1 : 0.55 }} onClick={() => setOpen(e)}>
-                  <td>{e.tab_number}</td>
                   <td>
-                    {e.full_name} <span className="muted">{e.sex}</span>
-                    {overriddenFields(e).length > 0 && <> <Badge tone="yellow">{t('manualOverrides')}</Badge></>}
-                    {!e.is_active && <> <Badge tone="alarm">{t('inactiveShort')}</Badge></>}
+                    <Who
+                      name={e.full_name}
+                      sex={e.sex}
+                      sub={<><b>№ {e.tab_number}</b>{e.position ? <> · {e.position}</> : null}</>}
+                      after={<>
+                        {overriddenFields(e).length > 0 && <> <Badge tone="yellow">{t('manualOverrides')}</Badge></>}
+                        {!e.is_active && <> <Badge tone="alarm">{t('inactiveShort')}</Badge></>}
+                      </>}
+                    />
                   </td>
-                  <td>{e.department}</td>
-                  <td>{t(`common:shift.${e.shift}`)}</td>
-                  <td>{e.rotation_group}</td>
-                  <td>{e.bed_code ?? '—'}</td>
+                  <td>{e.department ?? '—'}</td>
+                  <td><ShiftIcon shift={e.shift} /></td>
+                  <td>{e.rotation_group || '—'}</td>
+                  <td><BedChip code={e.bed_code} personKey={`employee:${e.id}`} /></td>
                   <td><Button size="sm" variant="secondary">{t('common:edit')}</Button></td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <div className="row" style={{ justifyContent: 'center', marginTop: 12 }}>
-            <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>←</Button>
-            <span>{page} / {pages}</span>
-            <Button size="sm" variant="secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>→</Button>
+          <div className="pager">
+            <span>{t('common:shownOf', { from: (page - 1) * PAGE_SIZE + 1, to: Math.min(page * PAGE_SIZE, q.data.count), total: q.data.count })}</span>
+            <div className="row">
+              <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="←">←</Button>
+              <span>{page} / {pages}</span>
+              <Button size="sm" variant="secondary" disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label="→">→</Button>
+            </div>
           </div>
         </Card>
       )}
