@@ -20,8 +20,7 @@ export default function AuditPage() {
   return (
     <>
       <PageHeader title={t('title')} subtitle={<>{t('subtitle')}{q.data ? <> · {t('total', { n: q.data.count })}</> : null}</>} />
-      <Card>
-        <div className="row wrap" style={{ alignItems: 'flex-end' }}>
+      <div className="toolbar">
           <Field label={t('objectType')}><select className="select" value={f.object_type} onChange={(e) => set('object_type', e.target.value)}>
             <option value="">{t('objectTypeAll')}</option>
             {AUDIT_OBJECTS.map((o) => <option key={o} value={o}>{objectLabel(o, null)}</option>)}
@@ -35,8 +34,6 @@ export default function AuditPage() {
           <Field label={t('common:to')}><input className="input" type="date" value={f.to} onChange={(e) => set('to', e.target.value)} /></Field>
           <Field label={t('reasonSearch')}><input className="input" value={f.q} onChange={(e) => set('q', e.target.value)} /></Field>
         </div>
-      </Card>
-      <div style={{ height: 16 }} />
       <ErrorBox error={q.error} />
       {q.isLoading && <Loading />}
       {q.data?.results.length === 0 && <EmptyState>{t('common:empty')}</EmptyState>}

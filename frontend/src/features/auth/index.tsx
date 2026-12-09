@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { Button, Card, ErrorBox, Field, Loading, Logo } from '@/brand/components'
+import { Button, ErrorBox, Field, Loading, Logo } from '@/brand/components'
 import { LangSwitcher } from '@/app/LangSwitcher'
 import { homeFor, useAuth, type LoginResponse } from '@/app/auth'
 import { useAuthConfig, useDemoLogin, useDemoUsers, useGoogleLogin, useGuestLogin } from './api'
 import { GoogleButton } from './GoogleButton'
+
+// Decorative dormitory facade for the brand panel: a fixed pattern of lit and dark windows.
+const WINDOWS = '1101110111011101111011010111110110111011101101111011101101110111011110110111011'
 
 export default function AuthPage() {
   const { t } = useTranslation('auth')
@@ -28,79 +31,78 @@ export default function AuthPage() {
   }
 
   return (
-    <div style={{ minHeight: '100%', background: 'var(--c-surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 24, gap: 24 }}>
-      <div className="row" style={{ width: '100%', maxWidth: 880 }}>
-        <Logo variant="onLight" height={56} />
-        <div className="grow" />
-        <LangSwitcher />
-      </div>
-      <div style={{ width: '100%', maxWidth: 880 }}>
-        <div className="label-accent" style={{ marginBottom: 12 }}>{t('common:appName')}</div>
-        <h1 style={{ fontSize: 48 }}>{t('title')}</h1>
-        <div className="muted">{t('subtitle')}</div>
-      </div>
+    <div className="login">
+      <aside className="login-brand">
+        <Logo variant="onDark" height={52} />
+        <div className="login-facade" aria-hidden>
+          {WINDOWS.split('').map((c, i) => <i key={i} className={c === '1' ? 'on' : ''} />)}
+        </div>
+        <div>
+          <p className="login-line">{t('subtitle')}</p>
+          <p className="login-sub">{t('brandLine')}</p>
+        </div>
+      </aside>
 
-      <div className="col" style={{ width: '100%', maxWidth: 880, gap: 16 }}>
-        {config.isLoading && <Loading />}
-        {config.error && <ErrorBox error={config.error} />}
+      <main className="login-main">
+        <div className="login-top">
+          <LangSwitcher />
+        </div>
+        <div className="login-body">
+          <h1 className="login-title">{t('title')}</h1>
+          {config.isLoading && <Loading />}
+          {config.error && <ErrorBox error={config.error} />}
 
-        {config.data?.demo_login && (
-          <Card title={t('demoTitle')}>
-            {demoUsers.isLoading && <Loading />}
-            <ErrorBox error={demoUsers.error ?? demo.error} />
-            <div className="grid-cards">
-              {demoUsers.data?.map((u) => (
-                <button
-                  key={u.username}
-                  className="card card-link"
-                  style={{ textAlign: 'left', borderColor: 'var(--c-light)', font: 'inherit' }}
-                  disabled={demo.isPending}
-                  onClick={() => demo.mutate(u.username, { onSuccess: done })}
-                >
-                  <div className="caps">{t(`common:roles.${u.role}`)}</div>
-                  <div style={{ fontWeight: 500, fontSize: 17 }}>{u.full_name}</div>
-                  {u.camp_name && <div className="muted">{u.camp_name}</div>}
-                </button>
-              ))}
-            </div>
-          </Card>
-        )}
+          {config.data?.demo_login && (
+            <section className="login-section">
+              <div className="login-section-head">
+                <h2>{t('demoTitle')}</h2>
+                <span>{t('demoHint')}</span>
+              </div>
+              {demoUsers.isLoading && <Loading />}
+              <ErrorBox error={demoUsers.error ?? demo.error} />
+              <div className="role-list">
+                {demoUsers.data?.map((u) => (
+                  <button key={u.username} type="button" className="role-item" disabled={demo.isPending} onClick={() => demo.mutate(u.username, { onSuccess: done })}>
+                    <span className="role-item-role">{t(`common:roles.${u.role}`)}</span>
+                    <span className="role-item-name">{u.full_name}</span>
+                    <span className="role-item-camp">{u.camp_name && !u.full_name.includes(u.camp_name) ? u.camp_name : ''}</span>
+                    <span className="role-item-go" aria-hidden>→</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
-        {config.data?.google_client_id && (
-          <Card title={t('googleTitle')}>
-            <div className="col">
+          {config.data?.google_client_id && (
+            <section className="login-section">
+              <div className="login-section-head"><h2>{t('googleTitle')}</h2><span>{t('googleHint')}</span></div>
               <GoogleButton clientId={config.data.google_client_id} onCredential={(c) => google.mutate(c, { onSuccess: done })} onFail={() => setGFail(true)} />
               {gFail && <div className="alert">{t('googleUnavailable')}</div>}
               <ErrorBox error={google.error} />
-              <div className="muted">{t('googleHint')}</div>
-            </div>
-          </Card>
-        )}
+            </section>
+          )}
 
-        <Card title={t('guestTitle')}>
-          <form
-            className="row wrap"
-            style={{ alignItems: 'flex-end' }}
-            onSubmit={(e) => {
-              e.preventDefault()
-              guest.mutate({ booking_id: bookingId.trim(), code: code.trim() }, { onSuccess: done })
-            }}
-          >
-            <Field label={t('bookingNumber')}>
-              <input className="input" value={bookingId} placeholder="Г-003" onChange={(e) => setBookingId(e.target.value)} required />
-            </Field>
-            <Field label={t('code')}>
-              <input className="input" value={code} inputMode="numeric" maxLength={6} pattern="\d{6}" placeholder="000000" onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} required />
-            </Field>
-            <Button type="submit" loading={guest.isPending}>
-              {t('signIn')}
-            </Button>
-          </form>
-          <div style={{ marginTop: 8 }}>
+          <section className="login-section">
+            <div className="login-section-head"><h2>{t('guestTitle')}</h2></div>
+            <form
+              className="login-guest"
+              onSubmit={(e) => {
+                e.preventDefault()
+                guest.mutate({ booking_id: bookingId.trim(), code: code.trim() }, { onSuccess: done })
+              }}
+            >
+              <Field label={t('bookingNumber')}>
+                <input className="input" value={bookingId} placeholder="Г-003" onChange={(e) => setBookingId(e.target.value)} required />
+              </Field>
+              <Field label={t('code')}>
+                <input className="input" value={code} inputMode="numeric" maxLength={6} pattern="\d{6}" placeholder="000000" onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} required />
+              </Field>
+              <Button type="submit" loading={guest.isPending}>{t('signIn')}</Button>
+            </form>
             <ErrorBox error={guest.error} />
-          </div>
-        </Card>
-      </div>
+          </section>
+        </div>
+      </main>
     </div>
   )
 }

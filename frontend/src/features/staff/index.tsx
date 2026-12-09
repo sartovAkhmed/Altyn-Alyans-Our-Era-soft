@@ -24,8 +24,7 @@ export default function StaffPage() {
   return (
     <>
       <PageHeader title={t('title')} subtitle={<>{t('hint')}{q.data ? <> · {t('total', { n: q.data.count })}</> : null}</>} actions={<Button onClick={() => setOpen('new')}>{t('newEmployee')}</Button>} />
-      <Card>
-        <div className="row wrap" style={{ alignItems: 'flex-end' }}>
+      <div className="toolbar">
           <Field label={t('common:search')}><input className="input" value={search} placeholder={t('searchHint')} onChange={(e) => { setSearch(e.target.value); setPage(1) }} /></Field>
           <Field label={t('common:camp')}>
             <select className="select" value={filters.camp ?? ''} onChange={(e) => setF('camp', e.target.value)}>
@@ -68,8 +67,6 @@ export default function StaffPage() {
             </select>
           </Field>
         </div>
-      </Card>
-      <div style={{ height: 16 }} />
       <ErrorBox error={q.error} />
       {q.isLoading && <Loading />}
       {q.data?.results.length === 0 && <EmptyState>{t('common:empty')}</EmptyState>}

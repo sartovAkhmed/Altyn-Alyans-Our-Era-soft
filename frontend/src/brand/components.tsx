@@ -23,7 +23,7 @@ export function Card({ title, children, onClick, className = '', actions }: { ti
   return (
     <div className={`card ${onClick ? 'card-link' : ''} ${className}`} onClick={onClick} role={onClick ? 'button' : undefined}>
       {(title || actions) && (
-        <div className="row" style={{ marginBottom: 8 }}>
+        <div className="row card-head">
           {title && <div className="caps grow">{title}</div>}
           {actions}
         </div>
@@ -110,10 +110,10 @@ export function Field({ label, children }: { label: ReactNode; children: ReactNo
 
 export function PageHeader({ title, actions, subtitle }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="row wrap" style={{ marginBottom: 16 }}>
+    <div className="page-head">
       <div className="grow">
-        <h1 style={{ marginBottom: 4 }}>{title}</h1>
-        {subtitle && <div className="muted">{subtitle}</div>}
+        <h1>{title}</h1>
+        {subtitle && <p className="page-sub">{subtitle}</p>}
       </div>
       {actions}
     </div>
@@ -121,7 +121,12 @@ export function PageHeader({ title, actions, subtitle }: { title: ReactNode; sub
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {
-  return <div className="muted" style={{ padding: 24, textAlign: 'center' }}>{children}</div>
+  return (
+    <div className="empty">
+      <span className="cross" aria-hidden />
+      <div>{children}</div>
+    </div>
+  )
 }
 
 const LOGOS = {

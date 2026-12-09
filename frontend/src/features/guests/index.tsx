@@ -60,8 +60,7 @@ export default function GuestsPage() {
           {sum.femaleShort && <div>{t('femaleShortage')}</div>}
         </div>
       )}
-      <Card className="" >
-        <div className="row wrap" style={{ alignItems: 'flex-end' }}>
+      <div className="toolbar">
           <Field label={t('status')}>
             <select className="select" value={status} onChange={(e) => setStatus(e.target.value)}>
               <option value="">{t('common:all')}</option>
@@ -71,8 +70,6 @@ export default function GuestsPage() {
           <Field label={t('onDate')}><input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
           <Field label={t('organization')}><input className="input" value={org} onChange={(e) => setOrg(e.target.value)} /></Field>
         </div>
-      </Card>
-      <div style={{ height: 16 }} />
       {refresh.data && <div className="alert alert-norm" style={{ marginBottom: 8 }}>{t('refreshResult', { blocked: refresh.data.blocked, unblocked: refresh.data.unblocked })}</div>}
       <ErrorBox error={list.error ?? group.error ?? refresh.error} />
       {list.isLoading && <Loading />}

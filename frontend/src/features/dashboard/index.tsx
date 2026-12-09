@@ -8,16 +8,8 @@ import { useAuth } from '@/app/auth'
 import { actionLabel, objectLabel } from '@/features/audit/codes'
 import { useCamps } from '@/features/structure/api'
 import { useDashboard } from './api'
-import { funnelRows, groupByCamp, noShowShare, percent, shortDate } from './helpers'
+import { funnelRows, groupByCamp, noShowShare, shortDate } from './helpers'
 import { HowItWorks, useHowItWorks } from './HowItWorks'
-
-function Bar100({ value, tone = colors.yellow }: { value: number; tone?: string }) {
-  return (
-    <div style={{ background: colors.bedFree, borderRadius: 6, height: 10, overflow: 'hidden' }}>
-      <div style={{ width: `${Math.min(100, value)}%`, background: value >= 95 ? colors.alarm : tone, height: '100%' }} />
-    </div>
-  )
-}
 
 export default function DashboardPage() {
   const { t, i18n } = useTranslation('dashboard')
@@ -41,6 +33,11 @@ export default function DashboardPage() {
     </div>
   )
 
+  const campsRows = d ? groupByCamp(d.occupancy) : []
+  const totalBeds = campsRows.reduce((n, c) => n + c.beds, 0)
+  const totalTaken = campsRows.reduce((n, c) => n + c.occupied, 0)
+  const today = new Date().toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })
+
   return (
     <>
       <PageHeader
@@ -60,82 +57,100 @@ export default function DashboardPage() {
           </div>
         }
       />
-      {housing && !how.hidden && <div style={{ marginBottom: 16 }}><HowItWorks onHide={how.hide} /></div>}
       <ErrorBox error={q.error} />
       {q.isLoading && <Loading />}
       {d && (
         <div className="col" style={{ gap: 16 }}>
-          <div className="grid-cards" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))' }}>
-            <Card title={t('occupancy')} onClick={() => navigate('/floor-map')}>
-              {groupByCamp(d.occupancy).map((c) => (
-                <div key={c.camp} style={{ marginBottom: 12 }}>
-                  <div className="row">
-                    <b className="grow">{c.camp}</b>
-                    <span>{c.occupied} / {c.beds} ({c.percent}%)</span>
+          {/* Signature: every bed of the camp is one cell, lit when someone sleeps in it. */}
+          <section className="night" aria-label={t('occupancy')}>
+            <div className="night-top">
+              <div>
+                <div className="night-date">{today}</div>
+                <div className="night-total">
+                  <span className="night-big">{totalTaken}</span>
+                  <span className="night-of">{t('bedsTaken', { n: totalBeds })}</span>
+                </div>
+              </div>
+              <div className="night-side">
+                <div className="night-stat">
+                  <span className="night-stat-v">{totalBeds - totalTaken}</span>
+                  <span className="night-stat-k">{t('freeNow')}</span>
+                </div>
+                <button type="button" className={`night-stat night-stat-link ${d.pending.total ? 'hot' : ''}`} onClick={() => navigate('/decisions')}>
+                  <span className="night-stat-v">{d.pending.total}</span>
+                  <span className="night-stat-k">{t('toDecide')} →</span>
+                </button>
+              </div>
+            </div>
+            <div className="night-camps">
+              {campsRows.map((c) => (
+                <div key={c.camp} className="night-camp">
+                  <div className="night-camp-head">
+                    <span>{c.camp}</span>
+                    <span className="night-camp-pct">{c.percent}%</span>
                   </div>
-                  <Bar100 value={c.percent} />
                   {c.buildings.map((b) => (
-                    <div key={b.building} className="row" style={{ marginTop: 6, fontSize: 13 }}>
-                      <span style={{ width: 72 }}>{b.building}</span>
-                      <div className="grow">
-                        <Bar100 value={percent(b.occupied, b.beds)} tone={colors.orange} />
-                      </div>
-                      <span className="muted" style={{ width: 84, textAlign: 'right' }}>{t('freeN', { n: b.free })}</span>
-                    </div>
+                    <button type="button" key={b.building} className="night-row" onClick={() => navigate('/floor-map')} title={`${b.building}: ${b.occupied} / ${b.beds}`}>
+                      <span className="night-row-name">{b.building}</span>
+                      <span className="night-cells" aria-hidden>
+                        {Array.from({ length: b.beds }, (_, k) => <i key={k} className={k < b.occupied ? 'on' : ''} />)}
+                      </span>
+                      <span className={`night-row-free ${b.free <= 5 ? 'low' : ''}`}>{t('freeN', { n: b.free })}</span>
+                    </button>
                   ))}
                 </div>
               ))}
-              {d.occupancy.length === 0 && <div className="muted">{t('common:empty')}</div>}
-            </Card>
+              {d.occupancy.length === 0 && <div className="night-row-free">{t('common:empty')}</div>}
+            </div>
+            <div className="night-legend" aria-hidden>
+              <span><i className="on" />{t('legendTaken')}</span>
+              <span><i />{t('legendFree')}</span>
+            </div>
+          </section>
 
+          {housing && !how.hidden && <HowItWorks onHide={how.hide} />}
+
+          <div className="dash-grid">
             <Card title={t('needsDecision')} onClick={() => navigate('/decisions')}>
-              <div className="num" style={{ fontSize: 48, color: d.pending.total ? colors.orange : colors.norm }}>{d.pending.total}</div>
-              {d.pending.total === 0 && <div className="text-norm" style={{ marginTop: 8 }}>{t('nothingPending')}</div>}
-              {Object.entries(d.pending.by_kind).map(([k, n]) => (
-                <div key={k} className="row">
-                  <span className="grow">{t(`kinds.${k}`, { defaultValue: k })}</span>
-                  <b>{n}</b>
-                </div>
-              ))}
+              {d.pending.total === 0 && <div className="text-norm">{t('nothingPending')}</div>}
+              <div className="kv">
+                {Object.entries(d.pending.by_kind).map(([k, n]) => (
+                  <div key={k} className="kv-row">
+                    <span>{t(`kinds.${k}`, { defaultValue: k })}</span>
+                    <b>{n}</b>
+                  </div>
+                ))}
+              </div>
             </Card>
 
             <Card title={t('arrivals7d')} onClick={() => navigate('/timeline')}>
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>{t('common:date')}</th>
-                    <th>{t('arrivals')}</th>
-                    <th>{t('departures')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {d.arrivals_7d.map((r) => (
-                    <tr key={r.date}>
-                      <td>{shortDate(r.date)}</td>
-                      <td>{r.arrivals}</td>
-                      <td>{r.departures}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="kv">
+                {d.arrivals_7d.map((r) => (
+                  <div key={r.date} className="kv-row">
+                    <span className="muted">{shortDate(r.date)}</span>
+                    <span className="flow">
+                      <span className={r.arrivals ? '' : 'zero'}>{r.arrivals ? `+${r.arrivals}` : '0'}</span>
+                      <span className={r.departures ? '' : 'zero'}>{r.departures ? `−${r.departures}` : '0'}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
             </Card>
 
             <Card title={t('sportToday')} onClick={() => navigate('/sports')}>
               {d.sport_today.length === 0 && <div className="muted">{t('noSport')}</div>}
-              {d.sport_today.map((s) => (
-                <div key={s.session_id} style={{ marginBottom: 8 }}>
-                  <div className="row">
-                    <span className="grow">
-                      {new Date(s.starts_at).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })} · {s.name}
-                    </span>
+              <div className="kv">
+                {d.sport_today.slice(0, 7).map((s) => (
+                  <div key={s.session_id} className="kv-row">
+                    <span className="muted" style={{ width: 44, flex: 'none' }}>{new Date(s.starts_at).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })}</span>
+                    <span className="grow ellipsis">{s.name}</span>
                     <b>{s.booked}/{s.capacity}</b>
                   </div>
-                  <Bar100 value={percent(s.booked, s.capacity)} />
-                </div>
-              ))}
+                ))}
+              </div>
             </Card>
 
-            <Card className="span-2" title={t('recentAudit')} onClick={() => navigate('/audit')}>
+            <Card className="span-all" title={t('recentAudit')} onClick={() => navigate('/audit')}>
               {d.recent_audit.slice(0, 6).map((a, i) => (
                 <div key={i} className="row" style={{ fontSize: 14, padding: '7px 0', borderBottom: '1px solid var(--c-gray-200)', alignItems: 'baseline', gap: 12 }}>
                   <span className="muted" style={{ width: 92, flex: 'none' }}>{new Date(a.at).toLocaleString(i18n.language, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
@@ -150,17 +165,17 @@ export default function DashboardPage() {
             </Card>
           </div>
 
-          <div className="grid-cards" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(420px, 1fr))' }}>
+          <div className="dash-charts">
             <Card title={t('chartOccupancy30')} onClick={() => navigate('/timeline')}>
               <ResponsiveContainer width="100%" height={240}>
                 <AreaChart data={d.occupancy_30d.map((r) => ({ ...r, day: shortDate(r.date) }))}>
-                  <CartesianGrid stroke={colors.bedFree} />
-                  <XAxis dataKey="day" stroke={colors.gray} fontSize={11} />
-                  <YAxis stroke={colors.gray} fontSize={11} />
-                  <Tooltip />
-                  <Legend />
+                  <CartesianGrid stroke={colors.gray200} vertical={false} />
+                  <XAxis dataKey="day" stroke={colors.gray} fontSize={11} axisLine={false} tickLine={false} />
+                  <YAxis stroke={colors.gray} fontSize={11} axisLine={false} tickLine={false} />
+                  <Tooltip cursor={{ fill: colors.gray100 }} contentStyle={{ borderRadius: 12, border: `1px solid ${colors.gray200}`, boxShadow: 'none', fontSize: 13 }} />
+                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 13, paddingTop: 8 }} />
                   <Area type="monotone" dataKey="total" name={t('beds')} stroke={colors.lightGray} fill={colors.bedFree} />
-                  <Area type="monotone" dataKey="occupied" name={t('occupiedLabel')} stroke={colors.orange} fill={colors.yellow} fillOpacity={0.6} />
+                  <Area type="monotone" dataKey="occupied" name={t('occupiedLabel')} stroke={colors.orange} strokeWidth={2} fill={colors.yellow} fillOpacity={0.35} />
                 </AreaChart>
               </ResponsiveContainer>
             </Card>
@@ -168,13 +183,13 @@ export default function DashboardPage() {
             <Card title={t('chartArrivals')} onClick={() => navigate('/timeline')}>
               <ResponsiveContainer width="100%" height={240}>
                 <BarChart data={d.arrivals_7d.map((r) => ({ ...r, day: shortDate(r.date) }))}>
-                  <CartesianGrid stroke={colors.bedFree} />
-                  <XAxis dataKey="day" stroke={colors.gray} fontSize={11} />
-                  <YAxis stroke={colors.gray} fontSize={11} />
-                  <Tooltip />
-                  <Legend />
-                  <Bar dataKey="arrivals" name={t('arrivals')} fill={colors.yellow} />
-                  <Bar dataKey="departures" name={t('departures')} fill={colors.darkGray} />
+                  <CartesianGrid stroke={colors.gray200} vertical={false} />
+                  <XAxis dataKey="day" stroke={colors.gray} fontSize={11} axisLine={false} tickLine={false} />
+                  <YAxis stroke={colors.gray} fontSize={11} axisLine={false} tickLine={false} />
+                  <Tooltip cursor={{ fill: colors.gray100 }} contentStyle={{ borderRadius: 12, border: `1px solid ${colors.gray200}`, boxShadow: 'none', fontSize: 13 }} />
+                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 13, paddingTop: 8 }} />
+                  <Bar dataKey="arrivals" name={t('arrivals')} fill={colors.yellow} radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="departures" name={t('departures')} fill={colors.darkGray} radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </Card>
@@ -182,11 +197,11 @@ export default function DashboardPage() {
             <Card title={t('chartSport')} onClick={() => navigate('/sports')}>
               {sportEmpty ? empty(t('emptySport'), t('emptySportHint')) : <ResponsiveContainer width="100%" height={240}>
                 <BarChart data={d.sport_weekly.map((w) => ({ ...w, week: shortDate(w.week) }))}>
-                  <CartesianGrid stroke={colors.bedFree} />
-                  <XAxis dataKey="week" stroke={colors.gray} fontSize={11} />
-                  <YAxis stroke={colors.gray} fontSize={11} />
-                  <Tooltip />
-                  <Legend />
+                  <CartesianGrid stroke={colors.gray200} vertical={false} />
+                  <XAxis dataKey="week" stroke={colors.gray} fontSize={11} axisLine={false} tickLine={false} />
+                  <YAxis stroke={colors.gray} fontSize={11} axisLine={false} tickLine={false} />
+                  <Tooltip cursor={{ fill: colors.gray100 }} contentStyle={{ borderRadius: 12, border: `1px solid ${colors.gray200}`, boxShadow: 'none', fontSize: 13 }} />
+                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 13, paddingTop: 8 }} />
                   <Bar dataKey="attended" stackId="s" name={t('attended')} fill={colors.norm} />
                   <Bar dataKey="no_show" stackId="s" name={t('noShow')} fill={colors.alarm} />
                 </BarChart>
@@ -203,8 +218,8 @@ export default function DashboardPage() {
                         <Cell fill={colors.norm} />
                         <Cell fill={colors.alarm} />
                       </Pie>
-                      <Tooltip />
-                      <Legend />
+                      <Tooltip cursor={{ fill: colors.gray100 }} contentStyle={{ borderRadius: 12, border: `1px solid ${colors.gray200}`, boxShadow: 'none', fontSize: 13 }} />
+                      <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 13, paddingTop: 8 }} />
                     </PieChart>
                   </ResponsiveContainer>
                   <div style={{ position: 'absolute', top: 96, left: 0, right: 0, textAlign: 'center', fontSize: 28, fontFamily: 'var(--font-number)', fontWeight: 700, pointerEvents: 'none' }}>{ns.share}%</div>
@@ -216,11 +231,11 @@ export default function DashboardPage() {
             <Card title={t('chartFunnel')} onClick={() => navigate('/imports')}>
               {funnelEmpty ? empty(t('emptyFunnel'), t('emptyFunnelHint')) : <ResponsiveContainer width="100%" height={240}>
                 <BarChart layout="vertical" data={funnelRows(d.import_funnel, { uploaded: t('uploaded'), allocated: t('allocated'), pending: t('pendingLabel') })}>
-                  <CartesianGrid stroke={colors.bedFree} />
-                  <XAxis type="number" stroke={colors.gray} fontSize={11} />
-                  <YAxis type="category" dataKey="name" stroke={colors.gray} fontSize={12} width={110} />
-                  <Tooltip />
-                  <Bar dataKey="value" fill={colors.orange} />
+                  <CartesianGrid stroke={colors.gray200} vertical={false} />
+                  <XAxis type="number" stroke={colors.gray} fontSize={11} axisLine={false} tickLine={false} />
+                  <YAxis type="category" dataKey="name" stroke={colors.gray} fontSize={12} axisLine={false} tickLine={false} width={110} />
+                  <Tooltip cursor={{ fill: colors.gray100 }} contentStyle={{ borderRadius: 12, border: `1px solid ${colors.gray200}`, boxShadow: 'none', fontSize: 13 }} />
+                  <Bar dataKey="value" fill={colors.orange} radius={[0, 4, 4, 0]} barSize={18} />
                 </BarChart>
               </ResponsiveContainer>}
             </Card>

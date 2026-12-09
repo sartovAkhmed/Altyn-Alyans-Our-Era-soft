@@ -64,5 +64,10 @@
   "emptyFunnel": "No lists uploaded yet",
   "emptyFunnelHint": "Upload the HR Excel to see how many people were placed and how many need a decision.",
   "emptyAudit": "No actions yet",
-  "nothingPending": "All cases are settled"
+  "nothingPending": "All cases are settled",
+  "bedsTaken": "of {{n}} beds taken tonight",
+  "freeNow": "free",
+  "toDecide": "await a decision",
+  "legendTaken": "bed taken",
+  "legendFree": "free"
 }
