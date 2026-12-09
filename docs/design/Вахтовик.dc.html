@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: #DCDCDC; font-family: 'Onest', system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #000; }
+a { color: #000; text-decoration: underline; text-decoration-color: #FCB018; text-underline-offset: 3px; } a:hover { color: #FF760D; }
+</style>
+</helmet>
+
+<section style="padding: 64px; display: flex; flex-direction: column; gap: 28px;">
+  <div style="display: flex; flex-direction: column; gap: 6px;">
+    <div style="font-size: 13px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: #646464;">Приложение вахтовика · утверждённая версия</div>
+    <div style="font-size: 40px; font-weight: 300;">Четыре экрана</div>
+    <div style="font-size: 16px; color: #333; max-width: 860px; text-wrap: pretty;">Пропуск, спорт (расписание и записи на одном экране), профиль и QR. Общежитие в 3D — в файле «Общежитие 3D», админка — в «Админка», сотрудники — в «Сотрудники».</div>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start;">
+
+    <div style="flex-shrink: 0; width: 390px; display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-size: 16px; color: #333;"><b style="font-weight: 600;">1</b> · Пропуск</div>
+      <div style="width: 390px; height: 844px; border-radius: 44px; background: #F5F5F5; box-shadow: 0 20px 60px #00000026; overflow: hidden; display: flex; flex-direction: column; font-size: 18px;">
+        <div style="height: 44px; flex-shrink: 0; display: flex; align-items: center; padding: 0 28px; font-size: 15px; font-weight: 600;">9:41</div>
+        <div style="flex: 1; padding: 0 22px 10px; display: flex; flex-direction: column; align-items: center; overflow: hidden;">
+          <div style="width: 26px; height: 44px; background: repeating-linear-gradient(180deg, #FF760D 0 7px, #FCB018 7px 14px);"></div>
+          <div style="width: 50px; height: 14px; border-radius: 6px; border: 3px solid #A7A7A7; margin-top: -3px;"></div>
+          <div style="width: 100%; margin-top: 8px; background: #000; color: #fff; border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 16px 40px #00000040;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <img src="assets/logo-gradient.svg" alt="Альянс Алтын" style="width: 52px; height: 46px; display: block;">
+              <div style="flex: 1; display: flex; flex-direction: column; line-height: 1.2;"><span style="font-size: 16px; font-weight: 600;">Альянс Алтын</span><span style="font-size: 13px; color: #A7A7A7;">Пропуск вахтовика</span></div>
+              <span style="width: 12px; height: 12px; border-radius: 999px; background: #00948D; box-shadow: 0 0 0 4px #00948D40;"></span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 26px; font-weight: 500; line-height: 1.15;">Орозбеков Жаныбек</span><span style="font-size: 15px; color: #A7A7A7;">Таб. № 1002 · Ремонтная служба</span></div>
+            <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: #A7A7A7;">КОЙКА</span><span style="font-size: 54px; font-weight: 300; line-height: 1; color: #FCB018; white-space: nowrap;">П1-201-1</span><span style="font-size: 15px;">Корпус П1 · комната 201</span></div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #333; padding-top: 14px;">
+              <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 13px; color: #A7A7A7;">Смена</span><span style="font-size: 17px; font-weight: 500;">Дневная</span></div>
+              <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 13px; color: #A7A7A7;">Группа</span><span style="font-size: 17px; font-weight: 500;">3Б</span></div>
+              <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 13px; color: #A7A7A7;">Вахта</span><span style="font-size: 17px; font-weight: 500; white-space: nowrap;">до 20.12</span></div>
+            </div>
+          </div>
+          <div style="width: 100%; margin-top: 14px; height: 56px; border-radius: 16px; background: #FCB018; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 500;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M20 20h.01M17 17h3v3"></path></svg>Показать QR на КПП</div>
+          <div style="width: 100%; margin-top: 12px; background: #fff; border-radius: 20px; padding: 6px 16px;">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #F0F0F0;">
+              <span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 999px; background: #F5F5F5; font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: center;">БК</span>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column;"><span style="font-size: 13px; color: #646464;">Сменщик · та же койка</span><span style="font-weight: 500;">Бакиев Кубан</span></div>
+              <span style="font-size: 14px; color: #646464; white-space: nowrap;">на отдыхе</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0;">
+              <span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #F5F5F5; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600;">20:30</span>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column;"><span style="font-size: 13px; color: #646464;">Ближайшая запись</span><span style="font-weight: 500;">Фитнес-зал</span></div>
+            </div>
+          </div>
+        </div>
+        <dc-import name="WorkerTabs" tab="0" hint-size="100%,86px"></dc-import>
+      </div>
+    </div>
+
+    <div style="flex-shrink: 0; width: 390px; display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-size: 16px; color: #333;"><b style="font-weight: 600;">2</b> · Спорт: расписание и записи вместе</div>
+      <div style="width: 390px; height: 844px; border-radius: 44px; background: #F5F5F5; box-shadow: 0 20px 60px #00000026; overflow: hidden; display: flex; flex-direction: column; font-size: 18px;">
+        <div style="background: #000; color: #fff; padding: 0 20px 16px; display: flex; flex-direction: column; gap: 14px; border-radius: 0 0 28px 28px;">
+          <div style="height: 44px; display: flex; align-items: center; padding: 0 8px; font-size: 15px; font-weight: 600;">9:41</div>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <img src="assets/logo-gradient.svg" alt="Альянс Алтын" style="width: 40px; height: 35px; display: block;">
+            <h1 style="margin: 0; flex: 1; font-size: 28px; font-weight: 300;">Спорт</h1>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <sc-for list="{{ days }}" as="d" hint-placeholder-count="6">
+              <div style="flex: 1; height: 62px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: {{ d.bg }}; color: {{ d.fg }};">
+                <span style="font-size: 12px; font-weight: 500; text-transform: uppercase;">{{ d.wd }}</span><span style="font-size: 20px; font-weight: 500;">{{ d.n }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow: hidden;">
+          <sc-for list="{{ sessions }}" as="s" hint-placeholder-count="4">
+            <div style="background: #fff; border-radius: 20px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: {{ s.ring }};">
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums;">{{ s.time }}</span><span style="color: #333;">{{ s.name }}</span></div>
+              <sc-if value="{{ s.open }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;"><span style="font-size: 14px; color: #00948D; font-weight: 500;">{{ s.free }}</span><div style="height: 48px; padding: 0 20px; border-radius: 14px; background: #FCB018; display: flex; align-items: center; font-weight: 500;">Записаться</div></div></sc-if>
+              <sc-if value="{{ s.mine }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;"><span style="font-size: 14px; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: #00948D; color: #fff; white-space: nowrap;">Вы записаны</span><span style="font-size: 14px; color: #E22D00; font-weight: 500;">Отменить</span></div></sc-if>
+              <sc-if value="{{ s.full }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;"><span style="font-size: 14px; color: #E22D00; font-weight: 500;">Мест нет</span><div style="height: 48px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #FF760D; display: flex; align-items: center; font-weight: 500; white-space: nowrap;">В очередь</div></div></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <dc-import name="WorkerTabs" tab="1" hint-size="100%,86px"></dc-import>
+      </div>
+    </div>
+
+    <div style="flex-shrink: 0; width: 390px; display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-size: 16px; color: #333;"><b style="font-weight: 600;">3</b> · Профиль</div>
+      <div style="width: 390px; height: 844px; border-radius: 44px; background: #F5F5F5; box-shadow: 0 20px 60px #00000026; overflow: hidden; display: flex; flex-direction: column; font-size: 18px;">
+        <div style="background: #000; color: #fff; padding: 0 20px 22px; display: flex; flex-direction: column; gap: 16px; border-radius: 0 0 28px 28px;">
+          <div style="height: 44px; display: flex; align-items: center; padding: 0 8px; font-size: 15px; font-weight: 600;">9:41</div>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <img src="assets/logo-gradient.svg" alt="Альянс Алтын" style="width: 40px; height: 35px; display: block;">
+            <h1 style="margin: 0; flex: 1; font-size: 28px; font-weight: 300;">Профиль</h1>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <span style="width: 64px; height: 64px; border-radius: 999px; background: #FCB018; color: #000; font-size: 22px; font-weight: 500; display: flex; align-items: center; justify-content: center;">ОЖ</span>
+            <div style="flex: 1; display: flex; flex-direction: column;"><span style="font-size: 22px; font-weight: 500;">Орозбеков Жаныбек</span><span style="font-size: 15px; color: #A7A7A7;">Таб. № 1002 · Дневная · 3Б</span></div>
+          </div>
+        </div>
+        <div style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow: hidden;">
+          <div style="background: #fff; border-radius: 20px; padding: 6px 16px;">
+            <div style="display: flex; align-items: center; gap: 12px; min-height: 64px;"><span style="flex: 1;">Язык</span><div style="display: flex; background: #F5F5F5; border-radius: 12px; padding: 3px; gap: 2px; font-size: 15px; font-weight: 500;"><span style="padding: 8px 14px; border-radius: 10px; background: #000; color: #FCB018;">RU</span><span style="padding: 8px 14px;">KG</span><span style="padding: 8px 14px;">EN</span></div></div>
+          </div>
+          <div style="flex: 1;"></div>
+          <div style="height: 56px; border-radius: 16px; border: 1px solid #A7A7A7; display: flex; align-items: center; justify-content: center; font-weight: 500;">Выйти</div>
+          <div style="display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 0 6px; font-size: 13px; color: #646464;"><img src="assets/logo-mono-black.svg" alt="" style="width: 18px; height: 16px; opacity: 0.5; display: block;">Альянс Алтын · Джеруй</div>
+        </div>
+        <dc-import name="WorkerTabs" tab="2" hint-size="100%,86px"></dc-import>
+      </div>
+    </div>
+
+    <div style="flex-shrink: 0; width: 390px; display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-size: 16px; color: #333;"><b style="font-weight: 600;">4</b> · QR на КПП</div>
+      <div style="width: 390px; height: 844px; border-radius: 44px; background: #000; box-shadow: 0 20px 60px #00000026; overflow: hidden; display: flex; flex-direction: column; font-size: 18px; color: #fff;">
+        <div style="height: 44px; flex-shrink: 0; display: flex; align-items: center; padding: 0 28px; font-size: 15px; font-weight: 600;">9:41</div>
+        <div style="flex: 1; padding: 8px 22px 22px; display: flex; flex-direction: column; gap: 18px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <img src="assets/logo-gradient.svg" alt="Альянс Алтын" style="width: 48px; height: 42px; display: block;">
+            <div style="flex: 1; display: flex; flex-direction: column; line-height: 1.2;"><span style="font-size: 16px; font-weight: 600;">Альянс Алтын</span><span style="font-size: 13px; color: #A7A7A7;">Пропуск вахтовика</span></div>
+            <span style="width: 44px; height: 44px; border-radius: 999px; background: #333; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span>
+          </div>
+          <div style="background: #fff; color: #000; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 16px;">
+            <div style="width: 270px; height: 270px; border-radius: 16px; background: repeating-linear-gradient(45deg, #F5F5F5 0 8px, #E6E6E6 8px 16px); display: flex; align-items: center; justify-content: center; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #646464; text-align: center;">QR-код пропуска</div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;"><span style="font-size: 22px; font-weight: 500;">Орозбеков Жаныбек</span><span style="font-size: 15px; color: #646464;">Таб. № 1002 · П1-201-1</span></div>
+          </div>
+          <div style="flex: 1;"></div>
+          <div style="height: 56px; border-radius: 16px; background: #FCB018; color: #000; display: flex; align-items: center; justify-content: center; font-weight: 500;">Яркость на максимум</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const days = [['Ср','9',1],['Чт','10'],['Пт','11'],['Сб','12'],['Вс','13'],['Пн','14']].map(([wd, n, on]) => ({ wd, n, bg: on ? '#FCB018' : '#333333', fg: on ? '#000000' : '#FFFFFF' }));
+    const s = (time, name, st, free) => ({ time, name, free, open: st === 'open', mine: st === 'mine', full: st === 'full', ring: st === 'mine' ? 'inset 0 0 0 2px #00948D' : 'none' });
+    return { days, sessions: [
+      s('17:00–19:00', 'Фитнес-зал', 'open', 'Мест: 8'),
+      s('20:30–22:30', 'Фитнес-зал', 'mine'),
+      s('21:00–22:30', 'Волейбол', 'full'),
+      s('22:00–23:00', 'Футбол', 'open', 'Мест: 3'),
+    ] };
+  }
+}
+</script>
+</body>
+</html>

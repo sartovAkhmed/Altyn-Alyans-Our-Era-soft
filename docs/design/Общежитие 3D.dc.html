@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: #DCDCDC; font-family: 'Onest', system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #000; }
+a { color: #000; } a:hover { color: #FF760D; }
+</style>
+</helmet>
+
+<section style="padding: 48px; display: flex; flex-direction: column; gap: 16px; width: max-content;">
+  <div style="display: flex; flex-direction: column; gap: 4px;">
+    <div style="font-size: 13px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: #646464;">Админка коменданта</div>
+    <div style="font-size: 36px; font-weight: 300;">Общежитие в 3D: осмотр и брони</div>
+    <div style="font-size: 15px; color: #333;">Тяните сцену мышью, чтобы вращать. Нажмите на комнату — справа появятся койки и брони. «Разобрать» раздвигает этажи.</div>
+  </div>
+  <div style="flex-shrink: 0; width: 1440px; height: 900px; display: flex; background: #F5F5F5; box-shadow: 0 20px 60px #00000026; overflow: hidden;">
+    <nav style="width: 232px; flex-shrink: 0; background: #000; color: #fff; padding: 20px 12px; display: flex; flex-direction: column; gap: 20px;">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 0 12px;"><img src="assets/logo-gradient.svg" alt="" style="width: 32px; height: 28px; display: block;"><span style="font-weight: 500; font-size: 17px;">Альянс Алтын</span></div>
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <div style="font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #646464; padding: 0 12px 6px;">{{ g.title }}</div>
+          <sc-for list="{{ g.items }}" as="n" hint-placeholder-count="2">
+            <div style="padding: 9px 12px; border-radius: 10px; font-size: 14px; background: {{ n.bg }}; color: {{ n.color }}; box-shadow: {{ n.bar }};">{{ n.label }}</div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+      <header style="height: 56px; flex-shrink: 0; background: #fff; border-bottom: 1px solid #E6E6E6; display: flex; align-items: center; gap: 16px; padding: 0 24px;">
+        <div style="width: 340px; height: 36px; border-radius: 10px; background: #F5F5F5; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #646464; font-size: 14px;"><span style="flex: 1;">Люди, койки, комнаты, брони</span><span style="font-size: 11px; font-weight: 500; border: 1px solid #A7A7A7; border-radius: 6px; padding: 1px 6px;">Ctrl K</span></div>
+        <div style="flex: 1;"></div>
+        <div style="display: flex; align-items: center; gap: 10px;"><span style="width: 32px; height: 32px; border-radius: 999px; background: #000; color: #FCB018; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center;">ДК</span><div style="line-height: 1.25;"><div style="font-size: 14px;">Демо-комендант</div><div style="font-size: 11px; color: #646464;">Комендант · Пионерский лагерь</div></div></div>
+      </header>
+      <div style="flex: 1; min-height: 0; display: flex; gap: 20px; padding: 24px 28px;">
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: flex; align-items: center; gap: 12px; white-space: nowrap;">
+            <h1 style="margin: 0; font-size: 30px; font-weight: 300; margin-right: 8px; white-space: nowrap;">Корпус П1</h1>
+            <div style="display: flex; background: #E6E6E6; border-radius: 12px; padding: 3px; gap: 2px; font-size: 14px; font-weight: 500;">
+              <sc-for list="{{ modes }}" as="m" hint-placeholder-count="2"><span onClick="{{ m.onClick }}" style="padding: 7px 16px; border-radius: 10px; cursor: pointer; background: {{ m.bg }}; box-shadow: {{ m.sh }};">{{ m.label }}</span></sc-for>
+            </div>
+            <div style="display: flex; background: #E6E6E6; border-radius: 12px; padding: 3px; gap: 2px; font-size: 14px; font-weight: 500;">
+              <sc-for list="{{ floorTabs }}" as="m" hint-placeholder-count="4"><span onClick="{{ m.onClick }}" style="padding: 7px 14px; border-radius: 10px; cursor: pointer; background: {{ m.bg }}; box-shadow: {{ m.sh }};">{{ m.label }}</span></sc-for>
+            </div>
+            <span style="flex: 1;"></span>
+            <span onClick="{{ toggleExplode }}" style="height: 38px; padding: 0 14px; border-radius: 10px; background: {{ explodeBg }}; color: {{ explodeFg }}; border: 1px solid #A7A7A7; display: flex; align-items: center; font-size: 14px; font-weight: 500; cursor: pointer;">{{ explodeLabel }}</span>
+            <span onClick="{{ resetView }}" style="height: 38px; padding: 0 14px; border-radius: 10px; background: #fff; border: 1px solid #A7A7A7; display: flex; align-items: center; font-size: 14px; font-weight: 500; cursor: pointer;">Сбросить вид</span>
+          </div>
+          <div onPointerDown="{{ down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onWheel="{{ wheel }}" style="position: relative; flex: 1; min-height: 0; border-radius: 24px; background: #fff; border: 1px solid #0000000d; overflow: hidden; perspective: 2200px; cursor: grab; touch-action: none; user-select: none;">
+            <div style="position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: {{ sceneTf }};">
+              <sc-for list="{{ faces }}" as="f" hint-placeholder-count="0">
+                <div onClick="{{ f.onClick }}" style="position: absolute; left: {{ f.left }}; top: {{ f.top }}; width: {{ f.w }}; height: {{ f.h }}; background: {{ f.bg }}; transform-origin: {{ f.o }}; transform: {{ f.tf }}; border: {{ f.bd }}; cursor: {{ f.cur }}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: {{ f.fg }}; transition: background 0.2s;">{{ f.text }}</div>
+              </sc-for>
+            </div>
+            <div style="position: absolute; left: 16px; top: 14px; display: flex; flex-direction: column; gap: 2px; pointer-events: none;"><span style="font-size: 13px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: #646464;">{{ hudTitle }}</span><span style="font-size: 28px; font-weight: 300;">{{ hudValue }}</span></div>
+            <div style="position: absolute; left: 16px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: #333; pointer-events: none;">
+              <sc-for list="{{ legend }}" as="l" hint-placeholder-count="5"><span style="display: flex; align-items: center; gap: 7px;"><span style="width: 14px; height: 14px; border-radius: 4px; background: {{ l.bg }}; border: {{ l.bd }};"></span>{{ l.label }}</span></sc-for>
+            </div>
+            <div style="position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px;">
+              <span onClick="{{ zoomOut }}" style="width: 44px; height: 44px; border-radius: 999px; background: #F5F5F5; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer;">−</span>
+              <span onClick="{{ zoomIn }}" style="width: 44px; height: 44px; border-radius: 999px; background: #F5F5F5; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer;">+</span>
+            </div>
+          </div>
+        </div>
+        <aside style="width: 360px; flex-shrink: 0; background: #fff; border-radius: 20px; border: 1px solid #0000000d; padding: 22px; display: flex; flex-direction: column; gap: 16px; overflow: hidden;">
+          <div style="display: flex; align-items: flex-start; gap: 10px;">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: #646464;">{{ panel.kicker }}</span><span style="font-size: 30px; font-weight: 300; line-height: 1.1;">{{ panel.title }}</span><span style="font-size: 14px; color: #646464;">{{ panel.sub }}</span></div>
+            <span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: {{ panel.tagBg }}; color: {{ panel.tagFg }}; white-space: nowrap;">{{ panel.tag }}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <sc-for list="{{ panel.beds }}" as="b" hint-placeholder-count="2">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: {{ b.bg }}; color: {{ b.fg }}; border: {{ b.bd }};">
+                <span style="font-size: 13px; font-weight: 600; width: 44px;">{{ b.code }}</span>
+                <div style="flex: 1; min-width: 0; display: flex; flex-direction: column;"><span style="font-size: 15px; font-weight: 500;">{{ b.name }}</span><span style="font-size: 12px; opacity: 0.8;">{{ b.sub }}</span></div>
+                <span style="font-size: 12px; font-weight: 500; white-space: nowrap;">{{ b.state }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ panel.showBook }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <span style="font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: #646464;">Брони на комнату</span>
+              <div style="padding: 12px 14px; border-radius: 14px; border: 1.5px solid #FF760D; display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 500;">{{ panel.org }}</span><span style="font-size: 13px; color: #646464;">{{ panel.dates }}</span></div>
+            </div>
+          </sc-if>
+          <div style="flex: 1;"></div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="height: 48px; border-radius: 12px; background: #FCB018; display: flex; align-items: center; justify-content: center; font-weight: 500;">{{ panel.cta }}</div>
+            <div style="height: 48px; border-radius: 12px; border: 1px solid #A7A7A7; display: flex; align-items: center; justify-content: center; font-weight: 500;">Открыть на плоской схеме</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { rx: 58, rz: -35, zoom: 1, explode: false, mode: 'inspect', floor: 0, sel: 'П1-203' };
+  drag = null; dragged = false;
+  data() {
+    const names = ['Бакиев К.', 'Орозбеков Ж.', 'Чотонов Д.', 'Үсөнов М.', 'Сыдыков А.', 'Кадыров А.', 'Петров А.', 'Иванов С.', 'Волков Н.', 'Токтогулов С.', 'Мырзаканов С.', 'Алымкулов Н.'];
+    const orgs = ['ОсОО «ГорТехСервис»', 'Аудит Group', 'Офис Бишкек'];
+    const rooms = [];
+    for (let f = 1; f <= 3; f++) for (let i = 0; i < 8; i++) {
+      const k = (f - 1) * 8 + i, code = `П1-${f}${String(i + 1).padStart(2, '0')}`;
+      const kind = code === 'П1-304' ? 'repair' : k % 5 === 3 ? 'guest' : [0, 1, 2, 0, 1, 2, 2, 1][(k * 3) % 8] === 0 ? 'full' : k % 3 === 0 ? 'free' : 'part';
+      const occ = kind === 'full' ? 2 : kind === 'part' ? 1 : 0;
+      const beds = [0, 1].map(b => {
+        if (kind === 'repair') return { st: 'repair', name: 'На ремонте', sub: 'до 18.12' };
+        if (kind === 'guest') return { st: 'guest', name: `Гость ${names[(k + b) % 12]}`, sub: orgs[k % 3] };
+        if (b < occ) return { st: 'occ', name: names[(k + b * 3) % 12], sub: b ? 'ночная · 3Б' : 'дневная · 3А' };
+        return { st: 'free', name: 'Свободна', sub: '' };
+      });
+      rooms.push({ code, f, i, kind, beds, org: kind === 'guest' ? orgs[k % 3] : null, dates: '14.12 → 20.12' });
+    }
+    return rooms;
+  }
+  colorFor(r, mode) {
+    if (mode === 'book') return r.kind === 'guest' ? ['#FF760D', '#FFFFFF'] : r.kind === 'repair' ? ['#E22D00', '#FFFFFF'] : ['#E6E6E6', '#646464'];
+    return { full: ['#333333', '#FFFFFF'], part: ['#FCB018', '#000000'], free: ['#E6E6E6', '#646464'], guest: ['#FFFFFF', '#000000'], repair: ['#E22D00', '#FFFFFF'] }[r.kind];
+  }
+  build() {
+    const s = this.state, faces = [], rooms = this.data(), px = v => v + 'px';
+    const W = 92, D = 84, G = 8, H = 26, gap = s.explode ? 120 : 30;
+    const sh = (hex, k) => { const n = parseInt(hex.slice(1), 16); const c = q => Math.round(((n >> q) & 255) * k); return `rgb(${c(16)},${c(8)},${c(0)})`; };
+    const hexOf = c => c;
+    const add = (o) => faces.push({ bd: 'none', cur: 'default', fg: '#000', text: '', onClick: () => {}, ...o });
+    const box = (x, y, z, w, d, h, col, extra) => {
+      const base = { onClick: extra.onClick, cur: extra.cur };
+      add({ ...base, left: px(x), top: px(y), w: px(w), h: px(d), o: '50% 50%', tf: `translateZ(${z + h}px)`, bg: col, text: extra.text || '', fg: extra.fg || '#000', bd: extra.bd || 'none' });
+      add({ ...base, left: px(x), top: px(y + d), w: px(w), h: px(h), o: 'top', tf: `translateZ(${z}px) rotateX(90deg)`, bg: sh(col, 0.8) });
+      add({ ...base, left: px(x), top: px(y), w: px(w), h: px(h), o: 'top', tf: `translateZ(${z}px) rotateX(90deg)`, bg: sh(col, 0.8) });
+      add({ ...base, left: px(x + w), top: px(y), w: px(h), h: px(d), o: 'left', tf: `translateZ(${z}px) rotateY(-90deg)`, bg: sh(col, 0.65) });
+      add({ ...base, left: px(x), top: px(y), w: px(h), h: px(d), o: 'left', tf: `translateZ(${z}px) rotateY(-90deg)`, bg: sh(col, 0.65) });
+    };
+    const cols = 4, TW = cols * (W + G) + G, TD = 2 * (D + G) + 34 + G;
+    for (let f = 1; f <= 3; f++) {
+      const z = (f - 1) * (H + gap) - 60, ghost = s.floor !== 0 && s.floor !== f;
+      if (ghost) {
+        add({ left: px(-TW / 2), top: px(-TD / 2), w: px(TW), h: px(TD), o: '50% 50%', tf: `translateZ(${z}px)`, bg: 'rgba(0,0,0,0.04)', bd: '1.5px dashed #A7A7A7' });
+        continue;
+      }
+      box(-TW / 2, -TD / 2, z - 8, TW, TD, 8, '#333333', {});
+      rooms.filter(r => r.f === f).forEach(r => {
+        const col = r.i % 4, row = Math.floor(r.i / 4);
+        const x = -TW / 2 + G + col * (W + G), y = -TD / 2 + G + (row ? (D + G + 34) : 0);
+        const [bg, fg] = this.colorFor(r, s.mode), on = s.sel === r.code;
+        box(x, y, z, W, D, H + (on ? 14 : 0), on ? '#FCB018' : bg, { text: r.code.slice(3), fg: on ? '#000000' : fg, cur: 'pointer', bd: on ? '2px solid #000' : '1px solid #00000022', onClick: () => { if (!this.dragged) this.setState({ sel: r.code }); } });
+      });
+    }
+    return faces;
+  }
+  renderVals() {
+    const s = this.state, rooms = this.data();
+    const r = rooms.find(x => x.code === s.sel) || rooms[0];
+    const stateTxt = { occ: 'занята', free: 'свободна', guest: 'гость', repair: 'ремонт' };
+    const bedStyle = { occ: ['#333333', '#FFFFFF', 'none'], free: ['#E6E6E6', '#646464', 'none'], guest: ['#FFFFFF', '#000000', '1.5px solid #FF760D'], repair: ['#E22D00', '#FFFFFF', 'none'] };
+    const tag = { full: ['Занята', '#333333', '#FFFFFF'], part: ['1 койка свободна', '#FCB018', '#000000'], free: ['Свободна', '#E6E6E6', '#333333'], guest: ['Гостевая', '#FF760D', '#FFFFFF'], repair: ['Ремонт', '#E22D00', '#FFFFFF'] }[r.kind];
+    const total = rooms.length, busy = rooms.filter(x => x.kind === 'full' || x.kind === 'part' || x.kind === 'guest').length;
+    const seg = (items, cur, fn) => items.map(([k, label]) => ({ label, bg: cur === k ? '#FFFFFF' : 'transparent', sh: cur === k ? '0 1px 2px #0000001a' : 'none', onClick: () => fn(k) }));
+    const nav = (title, items) => ({ title, items: items.map(([label, on]) => ({ label, bg: on ? '#333333' : 'transparent', color: on ? '#FFFFFF' : '#A7A7A7', bar: on ? 'inset 3px 0 0 #FCB018' : 'none' })) });
+    const lg = (label, bg, bd) => ({ label, bg, bd: bd || 'none' });
+    const act = (e) => e.currentTarget;
+    return {
+      nav: [nav('Обзор', [['Дашборд'], ['Требует решения']]), nav('Расселение', [['Схема этажа'], ['Общежитие 3D', true], ['Календарь'], ['Гости']]), nav('Справочники', [['Структура'], ['Сотрудники']])],
+      faces: this.build(),
+      sceneTf: `scale(${s.zoom}) rotateX(${s.rx}deg) rotateZ(${s.rz}deg)`,
+      modes: seg([['inspect', 'Осмотр'], ['book', 'Брони']], s.mode, k => this.setState({ mode: k })),
+      floorTabs: seg([[0, 'Все этажи'], [1, '1'], [2, '2'], [3, '3']], s.floor, k => this.setState({ floor: k })),
+      toggleExplode: () => this.setState(p => ({ explode: !p.explode })),
+      explodeLabel: s.explode ? 'Собрать' : 'Разобрать', explodeBg: s.explode ? '#000000' : '#FFFFFF', explodeFg: s.explode ? '#FCB018' : '#000000',
+      resetView: () => this.setState({ rx: 58, rz: -35, zoom: 1, explode: false, floor: 0 }),
+      zoomIn: () => this.setState(p => ({ zoom: Math.min(1.8, p.zoom + 0.15) })), zoomOut: () => this.setState(p => ({ zoom: Math.max(0.5, p.zoom - 0.15) })),
+      wheel: e => { const d = e.deltaY > 0 ? -0.08 : 0.08; this.setState(p => ({ zoom: Math.max(0.5, Math.min(1.8, p.zoom + d)) })); },
+      down: e => { this.drag = { x: e.clientX, y: e.clientY, rx: s.rx, rz: s.rz }; this.dragged = false; try { act(e).setPointerCapture(e.pointerId); } catch (x) {} },
+      move: e => { const d = this.drag; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.abs(dx) + Math.abs(dy) > 4) this.dragged = true; if (this.dragged) this.setState({ rz: d.rz + dx * 0.5, rx: Math.max(20, Math.min(85, d.rx - dy * 0.4)) }); },
+      up: () => { this.drag = null; setTimeout(() => { this.dragged = false; }, 0); },
+      hudTitle: s.mode === 'inspect' ? 'Занято комнат' : 'Гостевых комнат', hudValue: s.mode === 'inspect' ? `${busy} из ${total}` : `${rooms.filter(x => x.kind === 'guest').length} из ${total}`,
+      legend: s.mode === 'inspect' ? [lg('Свободна', '#E6E6E6'), lg('1 койка свободна', '#FCB018'), lg('Занята', '#333333'), lg('Ремонт', '#E22D00'), lg('Гостевая', '#FFFFFF', '1px solid #A7A7A7')] : [lg('Есть бронь гостей', '#FF760D'), lg('Без броней', '#E6E6E6'), lg('Ремонт', '#E22D00'), lg('Выбрана', '#FCB018')],
+      panel: {
+        kicker: `Этаж ${r.f} · комната`, title: r.code, sub: r.kind === 'guest' ? 'Гостевая комната · 2 койки' : '2 койки', tag: tag[0], tagBg: tag[1], tagFg: tag[2],
+        beds: r.beds.map((b, i) => ({ code: `${r.code.slice(3)}-${i + 1}`, name: b.name, sub: b.sub, state: stateTxt[b.st], bg: bedStyle[b.st][0], fg: bedStyle[b.st][1], bd: bedStyle[b.st][2] })),
+        showBook: s.mode === 'book' && !!r.org, org: r.org || '', dates: `${r.dates} · 2 гостя`,
+        cta: s.mode === 'book' ? (r.kind === 'guest' ? 'Изменить бронь' : r.kind === 'repair' ? 'Комната недоступна' : 'Назначить гостей') : (r.kind === 'free' || r.kind === 'part' ? 'Заселить человека' : 'Переселить'),
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>
