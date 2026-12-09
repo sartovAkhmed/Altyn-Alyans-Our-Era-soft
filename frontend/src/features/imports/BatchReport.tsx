@@ -194,9 +194,10 @@ export default function BatchReport() {
                         <td>{t(`sheets.${r.sheet}`)}</td>
                         <td>{r.row_no}</td>
                         <td>
-                          {Object.values(r.raw)
+                          {/* JSONB does not keep key order: show the key columns explicitly. */}
+                          {(['tab_number', 'full_name', 'department', 'shift', 'date_from', 'date_to'] as const)
+                            .map((k) => r.raw[k])
                             .filter((v) => v != null && v !== '')
-                            .slice(0, 5)
                             .map(String)
                             .join(' · ')}
                           {r.is_newcomer && <> <Badge tone="orange">{t('newcomer')}</Badge></>}
