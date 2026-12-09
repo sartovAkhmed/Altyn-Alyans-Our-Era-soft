@@ -123,6 +123,9 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--c-orange); wid
 .modal-backdrop { position: fixed; inset: 0; background: #00000066; display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
 .modal { background: var(--c-white); border-radius: var(--r-card); padding: 32px; max-width: 640px; width: 100%; max-height: 90vh; overflow: auto; }
 
+.arena3d { position: relative; height: 340px; margin: 4px -8px 0; border-radius: var(--r-md); overflow: hidden; background: #fafafa; }
+.arena3d-hint { position: absolute; left: 12px; right: 12px; bottom: 10px; font-size: 14px; color: var(--c-gray); pointer-events: none; }
+
 .spinner { width: 24px; height: 24px; border: 3px solid var(--c-gray-200); border-top-color: var(--c-yellow); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
