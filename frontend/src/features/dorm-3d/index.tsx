@@ -15,9 +15,10 @@ import {
   todayISO,
   useFloors,
   type FloorMap,
+  type MapBed,
   type StructureValue,
 } from '@/features/housing-shared'
-import { buildModel, type Room3D, type ViewMode } from './model'
+import { buildModel, shortCode, type Room3D, type ViewMode } from './model'
 import { RoomPanel, BuildingPanel, Legend } from './Panels'
 import type { SceneHandle } from './Scene'
 import './dorm3d.css'
@@ -33,6 +34,7 @@ export default function Dorm3DPage() {
   const [exploded, setExploded] = useState(false)
   const [focusFloor, setFocusFloor] = useState<number | null>(null)
   const [selected, setSelected] = useState<Room3D | null>(null)
+  const [selectedBed, setSelectedBed] = useState<number | null>(null)
   const [hover, setHover] = useState<Room3D | null>(null)
   const scene = useRef<SceneHandle>(null)
 
@@ -65,6 +67,20 @@ export default function Dorm3DPage() {
     for (const f of model.floors) for (const r of f.rooms) if (r.room.id === selected.room.id) return r
     return null
   }, [selected, model])
+
+  const selectRoom = useCallback((r: Room3D | null) => {
+    setSelected(r)
+    setSelectedBed(null)
+  }, [])
+  const selectBed = useCallback((bedId: number, r: Room3D) => {
+    setSelected(r)
+    setSelectedBed(bedId)
+  }, [])
+  const bedTag = useCallback((b: MapBed) => `${shortCode(b.code)} · ${t(`bedState.${b.state}`)}`, [t])
+  const resetView = () => {
+    setSelectedBed(null)
+    scene.current?.reset()
+  }
 
   const floorLabel = useCallback((n: number, female: boolean) => (female ? t('floorFemale', { n }) : t('floor', { n })), [t])
   const building = model && sel.building != null ? { camp: sel.camp, building: sel.building } : null
@@ -105,7 +121,7 @@ export default function Dorm3DPage() {
         </div>
         <span className="d3-sep" />
         <div className="tabs" role="tablist" aria-label={t('floors')}>
-          <button role="tab" className="tab" aria-selected={focusFloor == null} onClick={() => setFocusFloor(null)}>
+          <button role="tab" className="tab" aria-selected={focusFloor == null} onClick={() => { setSelectedBed(null); setFocusFloor(null) }}>
             {t('allFloors')}
           </button>
           {model?.floors.map((f) => (
@@ -118,7 +134,7 @@ export default function Dorm3DPage() {
         <button className={`btn btn-sm ${exploded ? 'btn-inverted' : 'btn-secondary'}`} onClick={() => setExploded((v) => !v)} disabled={!model || focusFloor != null}>
           {exploded ? t('assemble') : t('explode')}
         </button>
-        <button className="btn btn-sm btn-secondary" onClick={() => scene.current?.reset()} disabled={!model}>
+        <button className="btn btn-sm btn-secondary" onClick={resetView} disabled={!model}>
           {t('resetView')}
         </button>
       </div>
@@ -142,8 +158,11 @@ export default function Dorm3DPage() {
                 exploded={exploded}
                 focusFloor={focusFloor}
                 selectedRoom={selectedRoom?.room.id ?? null}
+                selectedBed={selectedBed}
                 floorLabel={floorLabel}
-                onSelectRoom={setSelected}
+                bedTag={bedTag}
+                onSelectRoom={selectRoom}
+                onSelectBed={selectBed}
                 onHoverRoom={setHover}
               />
             </Suspense>
@@ -179,7 +198,14 @@ export default function Dorm3DPage() {
 
         <aside className="d3-panel">
           {selectedRoom && building ? (
-            <RoomPanel r={selectedRoom} date={date} link={building} onClose={() => setSelected(null)} />
+            <RoomPanel
+              r={selectedRoom}
+              date={date}
+              link={building}
+              selectedBed={selectedBed}
+              onSelectBed={(id) => setSelectedBed(id)}
+              onClose={() => selectRoom(null)}
+            />
           ) : model ? (
             <BuildingPanel model={model} focusFloor={focusFloor} onFocus={setFocusFloor} />
           ) : null}

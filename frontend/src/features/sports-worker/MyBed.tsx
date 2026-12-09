@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ErrorBox, Loading, Logo } from '@/brand/components'
 import { formatTime } from './format'
 import { useMyBed, useMyBookings } from './hooks'
+import { MyBed3D } from './MyBed3D'
 import type { Person } from './types'
 import { initials, shortDate } from './ui'
 
@@ -98,6 +99,8 @@ export default function MyBed() {
           {t('pass.showQr')}
         </Link>
       )}
+
+      {stay && <MyBed3D />}
 
       {(bed?.partner || (bed?.roommates.length ?? 0) > 0 || nextBooking || bed?.next_stay) && (
         <div className="worker-list">

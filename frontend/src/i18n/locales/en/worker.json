@@ -31,7 +31,11 @@
     "noLayout": "Layout unavailable",
     "seat": "Seat",
     "team": "Team {{n}}",
-    "title": { "seats": "Choose a seat", "teams": "Choose a team and position", "gym": "Choose a machine" }
+    "title": {
+      "seats": "Choose a seat",
+      "teams": "Choose a team and position",
+      "gym": "Choose a machine"
+    }
   },
   "bed": {
     "title": "My bed",
@@ -101,5 +105,15 @@
   },
   "qr": { "title": "Gate QR", "hint": "Show this code to security at the gate", "close": "Close", "noPass": "The QR appears once a bed is assigned" },
   "shiftName": { "DAY": "Day", "NIGHT": "Night" },
-  "sport": { "title": "Sport", "myBookings": "My bookings", "queue": "Join the queue", "cancel": "Cancel", "noSeats": "Full", "emptyDay": "No sessions this day" }
+  "sport": { "title": "Sport", "myBookings": "My bookings", "queue": "Join the queue", "cancel": "Cancel", "noSeats": "Full", "emptyDay": "No sessions this day" },
+  "bed3d": {
+    "kicker": "Floor {{n}}",
+    "title": "Your bed in 3D",
+    "myBed": "My bed",
+    "floor": "Whole floor",
+    "yours": "Your bed",
+    "bed": "Bed {{code}}",
+    "back": "Back to my bed",
+    "hint": "Tap any bed to zoom to it. Use two fingers to rotate and zoom the floor."
+  }
 }

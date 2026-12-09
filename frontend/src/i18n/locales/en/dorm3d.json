@@ -35,11 +35,11 @@
     "repair": "Repair"
   },
   "bedState": {
-    "free": "free",
-    "occupied": "occupied",
-    "partner_away": "partner on shift",
-    "guest": "guest",
-    "repair": "repair"
+    "free": "Free",
+    "occupied": "Occupied",
+    "partner_away": "Partner on shift",
+    "guest": "Guest",
+    "repair": "Repair"
   },
   "shift": {
     "DAY": "day shift",
@@ -61,13 +61,11 @@
   },
   "floorLine": "{{busy}} of {{total}} · {{free}} free",
   "female": "female",
-  "hint": "Click a room to see beds and residents. Mouse wheel zooms, right button pans.",
+  "hint": "Click a bed to zoom to it, or a room to see residents. Mouse wheel zooms, right button pans.",
   "selected": "Selected room",
   "legend": {
-    "free": "Free bed",
-    "occupied": "Occupied",
-    "partnerAway": "Partner on shift",
-    "guest": "Guest",
-    "repair": "Repair"
-  }
+    "title": "Color under the bed",
+    "shiftHint": "Blanket: yellow is the day shift, graphite is the night shift"
+  },
+  "zoomBed": "Click to zoom to the bed"
 }

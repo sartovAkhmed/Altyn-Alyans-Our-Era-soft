@@ -27,4 +27,5 @@ urlpatterns = [
     re_path(r"^candidates/?$", views.CandidatesView.as_view(), name="candidates"),
     re_path(r"^timeline/?$", views.TimelineView.as_view(), name="timeline"),
     re_path(r"^my/bed/?$", views.MyBedView.as_view(), name="my-bed"),
+    re_path(r"^my/floor/?$", views.MyFloorView.as_view(), name="my-floor"),
 ] + router.urls

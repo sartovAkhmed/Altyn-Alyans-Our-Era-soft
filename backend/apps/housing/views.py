@@ -422,3 +422,14 @@ class MyBedView(APIView):
     def get(self, request):
         on = _date_param(request, "date", services.today())
         return Response(services.my_bed(request.user, on))
+
+
+class MyFloorView(APIView):
+    """Anonymized floor of the current user's bed (3D "My bed")."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        on = _date_param(request, "date", services.today())
+        data = services.my_floor(request.user, on)
+        return Response(data if data is not None else {"floor": None, "rooms": [], "my_bed_id": None, "my_room_id": None})

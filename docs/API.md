@@ -122,6 +122,7 @@
 - `POST bookings/sync {items: [{client_id, session, seat_code?, created_at}]}` → `{results: [{client_id, status: "booked|rejected", booking?, rule_code?, text?}]}` (SP18).
 - `GET sessions/{id}/roster` (инструктор) → `{session, bookings: [{id, user, full_name, room_code, attendance}], interested: [...]}`; `POST sessions/{id}/attendance {items: [{booking, attendance: "attended|no_show"}], reason?}` (SP13).
 - `GET my/bed` (вахтовик/гость) → `{stay: Stay|null, next_stay: Stay|null, partner: Person|null, roommates: [Person]}`.
+- `GET my/floor` (вахтовик/гость) → карта этажа своей текущей (или ближайшей) койки в формате `floors/{id}/map`, но обезличенная: у коек только `state`, `code` и `mine`, без людей и проживаний; плюс `my_bed_id`, `my_room_id`. Нет койки → `{floor: null, rooms: [], my_bed_id: null, my_room_id: null}`.
 
 ## Прочее
 

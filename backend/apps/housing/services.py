@@ -19,7 +19,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.audit.services import log_action, snapshot
-from apps.camps.models import Bed, Building, BuildingDepartment, Camp, Room, RoomStatus
+from apps.camps.models import Bed, Building, BuildingDepartment, Camp, Floor, Room, RoomStatus
 from apps.core.exceptions import RuleViolation, ServiceError
 from apps.staff.models import Employee
 
@@ -1102,6 +1102,37 @@ def timeline(camp_ids, d_from: date, d_to: date, building_id=None) -> dict:
                    "kind": "employee" if s.employee_id else "guest"} for s in stays],
         "shortages": shortages,
     }
+
+
+def my_floor(user, on: date) -> dict | None:
+    """The worker's (or guest's) own floor for the 3D "My bed" view.
+
+    Same shape as floor_map, but anonymized: only bed states and which bed is the user's.
+    No names, partners or stays of other people leave the server.
+    """
+    if user.employee_id:
+        filt = Q(employee_id=user.employee_id)
+    elif user.guest_booking_id:
+        filt = Q(guest_booking_id=user.guest_booking_id)
+    else:
+        return None
+    stays = stay_queryset().filter(filt).filter(ACTIVE, date_to__gt=on).order_by("date_from")
+    current = next((s for s in stays if s.date_from <= on), None)
+    ref = current or next((s for s in stays if s.date_from > on), None)
+    if ref is None:
+        return None
+    floor = Floor.objects.select_related("building").get(pk=ref.bed.room.floor_id)
+    data = floor_map(floor, on if current else ref.date_from)
+    for room in data["rooms"]:
+        room["shift"] = None
+        for bed in room["beds"]:
+            bed["mine"] = bed["id"] == ref.bed_id
+            bed["partners"] = []
+            bed["stay"] = None
+            bed["next_stay"] = None
+    data["my_bed_id"] = ref.bed_id
+    data["my_room_id"] = ref.bed.room_id
+    return data
 
 
 def my_bed(user, on: date) -> dict:

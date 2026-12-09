@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { FloorMap, MapBed, MapRoom } from '@/features/housing-shared'
-import { buildModel, roomFurniture, roomState, shortCode, ROOM_D, ROOM_W } from './model'
+import { buildModel, locateBed, roomFurniture, roomState, shortCode, ROOM_D, ROOM_W } from './model'
 
 const bed = (id: number, state: MapBed['state']): MapBed => ({ id, code: `B${id}`, number: id, state, is_assigned: false, partners: [], stay: null, next_stay: null })
 const room = (id: number, code: string, beds: MapBed[], status: MapRoom['status'] = 'active'): MapRoom => ({
@@ -84,4 +84,17 @@ describe('roomFurniture', () => {
 test('shortCode keeps the room number', () => {
   expect(shortCode('П1-203')).toBe('203')
   expect(shortCode('Л2-12A')).toBe('12A')
+})
+
+test('locateBed finds the bed inside its room on its floor', () => {
+  const model = buildModel([
+    floor(10, 1, [room(1, 'A-101', [bed(1, 'occupied'), bed(2, 'free')])]),
+    floor(20, 2, [room(3, 'A-201', [bed(5, 'free'), bed(6, 'free')])]),
+  ])
+  const loc = locateBed(model, 6, false)!
+  expect(loc.floorIndex).toBe(1)
+  expect(loc.room.room.code).toBe('A-201')
+  expect(Math.abs(loc.position[0] - loc.room.x)).toBeLessThan(ROOM_W / 2)
+  expect(Math.abs(loc.position[2] - loc.room.z)).toBeLessThan(ROOM_D / 2)
+  expect(locateBed(model, 999, false)).toBeNull()
 })
