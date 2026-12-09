@@ -9,6 +9,7 @@ import { errorText, useBook, useInterest, useSessionDetail } from './hooks'
 import { SeatPicker } from './SeatPicker'
 import { Arena3D } from './Arena3D'
 import { Gym3D } from './Gym3D'
+import { Seats3D } from './Seats3D'
 import type { SessionItem } from './types'
 
 /** Confirm sheet. Tap 1 (card button) opens it; tap 2 ("Записаться") confirms. */
@@ -70,6 +71,9 @@ export function BookSheet({ session, onClose }: { session: SessionItem; onClose:
             {detail.error && <ErrorBox error={detail.error} />}
             {detail.data && tpl === 'teams' && (
               <Arena3D sport={sportOf(detail.data.layout)} seats={detail.data.seats ?? []} taken={detail.data.taken_seats ?? []} mine={session.my_booking?.seat_code ?? null} value={seat} onChange={(code) => dispatch({ type: 'pick', seat: code })} />
+            )}
+            {detail.data && tpl === 'seats' && (
+              <Seats3D seats={detail.data.seats ?? []} cols={detail.data.layout?.cols} taken={detail.data.taken_seats ?? []} mine={session.my_booking?.seat_code ?? null} value={seat} onChange={(code) => dispatch({ type: 'pick', seat: code })} />
             )}
             {detail.data && tpl === 'gym' && (
               <Gym3D machines={gymMachines(detail.data.layout, detail.data.seats, (k) => t(`common:machineKinds.${k}`))} taken={detail.data.taken_seats ?? []} mine={session.my_booking?.seat_code ?? null} value={seat} onChange={(code) => dispatch({ type: 'pick', seat: code })} />

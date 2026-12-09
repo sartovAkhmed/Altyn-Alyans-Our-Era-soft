@@ -89,3 +89,11 @@ describe('sport scene choice', () => {
     expect(nextMachineCode([{ code: 'M2' }])).toBe('M3')
   })
 })
+
+describe('seats 3D grid', () => {
+  it('reads row and column from r<row>c<col> codes, lays out other codes by index', async () => {
+    const { seatGrid } = await import('./seatsArena')
+    expect(seatGrid(['r1c1', 'r2c3'])).toEqual([{ code: 'r1c1', row: 1, col: 1 }, { code: 'r2c3', row: 2, col: 3 }])
+    expect(seatGrid(['A', 'B', 'C'], 2)).toEqual([{ code: 'A', row: 1, col: 1 }, { code: 'B', row: 1, col: 2 }, { code: 'C', row: 2, col: 1 }])
+  })
+})

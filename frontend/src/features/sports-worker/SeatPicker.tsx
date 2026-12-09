@@ -54,7 +54,7 @@ export function SeatPicker({ template, layout, seats = [], taken = [], value, on
 
   return (
     <div role="group" aria-label={t('picker.seat')} style={{ display: 'grid', gridTemplateColumns: layout?.cols ? `repeat(${layout.cols}, minmax(56px, 1fr))` : 'repeat(auto-fill, minmax(56px, 1fr))', gap: 8 }}>
-      {seats.map((c) => btn(c, c.replace(/^r(d+)c(d+)$/, '$1-$2')))}
+      {seats.map((c) => btn(c, c.replace(/^r(\d+)c(\d+)$/, '$1-$2')))}
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { LayoutEditor } from './LayoutEditor'
 import { gymMachines, seatCodes, sportOf } from '../sports-worker/helpers'
 
 const Arena3D = lazy(() => import('../sports-worker/Arena3D').then((m) => ({ default: m.Arena3D })))
+const Seats3D = lazy(() => import('../sports-worker/Seats3D').then((m) => ({ default: m.Seats3D })))
 const Gym3D = lazy(() => import('../sports-worker/Gym3D').then((m) => ({ default: m.Gym3D })))
 const noop = () => {}
 import { useDeleteResource, useResource, useSaveResource, type Camp, type SportObject } from './api'
@@ -87,6 +88,15 @@ export default function Objects() {
                   <Arena3D sport={sportOf(draft.layout)} seats={seatCodes('teams', draft.layout)} taken={[]} mine={null} value={null} onChange={noop} />
                 </Suspense>
                 <div className="muted" style={{ fontSize: 13 }}>{t('objects.preview3dHint')}</div>
+              </div>
+            )}
+            {draft.layout_template === 'seats' && seatCodes('seats', draft.layout).length > 0 && (
+              <div className="sheet-section">
+                <div className="sheet-section-title">{t('objects.preview3dSeats')}</div>
+                <Suspense fallback={<Loading />}>
+                  <Seats3D seats={seatCodes('seats', draft.layout)} cols={draft.layout?.cols} taken={[]} mine={null} value={null} onChange={noop} />
+                </Suspense>
+                <div className="muted" style={{ fontSize: 13 }}>{t('objects.preview3dSeatsHint')}</div>
               </div>
             )}
             {draft.layout_template === 'gym' && seatCodes('gym', draft.layout).length > 0 && (

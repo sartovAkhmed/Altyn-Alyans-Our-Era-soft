@@ -47,7 +47,9 @@
     "preview3d": "How the worker will see it",
     "preview3dHint": "Locker rooms and lockers come from the teams above. Change a number and the scene updates.",
     "preview3dGym": "How the worker sees the gym",
-    "preview3dGymHint": "The 3D model follows the chosen type. Unnamed machines are labelled by type."
+    "preview3dGymHint": "The 3D model follows the chosen type. Unnamed machines are labelled by type.",
+    "preview3dSeats": "How the worker sees the hall",
+    "preview3dSeatsHint": "Rows rise towards the back; the stage is in front of row 1."
   },
   "templates": {
     "cards": "Cards",

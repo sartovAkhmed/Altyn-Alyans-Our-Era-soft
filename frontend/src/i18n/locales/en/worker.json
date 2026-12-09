@@ -39,7 +39,9 @@
       "gym": "Choose a machine"
     },
     "gym3d": "Gym in 3D",
-    "hintGym3d": "Tap a machine on a white mat. Red is taken. You can rotate."
+    "hintGym3d": "Tap a machine on a white mat. Red is taken. You can rotate.",
+    "seats3d": "Hall with rows of seats in 3D",
+    "hintSeats3d": "Tap a white chair. Red is taken. Numbers on the left are rows."
   },
   "bed": {
     "title": "My bed",
