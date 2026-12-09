@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, ErrorBox, Field, Loading, Modal, PageHeader } from '@/brand/components'
+import { Badge, Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader } from '@/brand/components'
 import { addDays, formatDateTime, isoToLocalInput, localInputToIso, todayKey } from '../sports-worker/format'
 import { useAdminCancelBooking, usePatchSession, useResource, useRoster, type AdminSession, type Section } from './api'
 
@@ -30,15 +30,18 @@ export default function Sessions() {
   return (
     <>
       <PageHeader title={t('sessions.title')} />
-      <div className="row" style={{ marginBottom: 12, maxWidth: 420 }}>
-        <select className="select" value={sectionId ?? ''} onChange={(e) => setSectionId(e.target.value ? Number(e.target.value) : null)}>
-          <option value="">{t('templates.pickSection')}</option>
-          {sections.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select>
+      <div className="toolbar">
+        <Field label={t('templates.section')}>
+          <select className="select" style={{ minWidth: 320 }} value={sectionId ?? ''} onChange={(e) => setSectionId(e.target.value ? Number(e.target.value) : null)}>
+            <option value="">{t('templates.pickSection')}</option>
+            {sections.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+        </Field>
       </div>
+      {!sectionId && <EmptyState>{t('templates.pickSectionHint')}</EmptyState>}
       <ErrorBox error={list.error} />
       {list.isLoading && sectionId && <Loading />}
-      <div className="card" style={{ padding: '8px 16px' }}><table className="table">
+      {!!sectionId && <div className="card" style={{ padding: '8px 16px' }}><table className="table">
         <thead><tr><th>{t('sessions.when')}</th><th>{t('sessions.occupancy')}</th><th /></tr></thead>
         <tbody>
           {list.data?.map((s) => (
@@ -52,7 +55,7 @@ export default function Sessions() {
             </tr>
           ))}
         </tbody>
-      </table></div>
+      </table></div>}
 
       <Modal open={!!edit} onClose={closeEdit} title={t('sessions.edit')}
         footer={<><Button variant="secondary" onClick={closeEdit}>{t('cancel')}</Button><Button loading={patch.isPending} onClick={apply}>{t('save')}</Button></>}>

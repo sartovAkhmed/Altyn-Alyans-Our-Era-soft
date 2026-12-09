@@ -1,17 +1,39 @@
 {
   "title": "Exports",
-  "subtitle": "Build a report: choose fields, filters and format",
+  "subtitle": "Build a file in four steps: report, columns, filters, format. The right side shows the result.",
   "builder": "Builder",
   "report": "Report",
   "fields": "Fields",
   "selectAll": "Select all",
   "clear": "Clear",
   "filtersTitle": "Filters",
-  "filters": { "date": "On date", "from": "From", "to": "To", "date_from": "From", "date_to": "To", "camp": "Camp", "building": "Building", "female_only": "Female floor only", "kind": "Kind", "resolved": "Resolved", "section": "Section", "status": "Status" },
+  "filters": {
+    "date": "On date",
+    "from": "From",
+    "to": "To",
+    "date_from": "From",
+    "date_to": "To",
+    "camp": "Camp",
+    "building": "Building",
+    "female_only": "Female floor only",
+    "kind": "Kind",
+    "resolved": "Resolved",
+    "section": "Section",
+    "status": "Status"
+  },
   "format": "Format",
   "download": "Download",
   "templates": "Templates",
   "templateName": "Template name",
   "noTemplates": "No saved templates",
-  "load": "Load"
+  "load": "Load",
+  "preview": "What you get",
+  "columnsN": "Columns in the file: {{n}}",
+  "pickFields": "Pick at least one field — a file needs columns.",
+  "noTemplatesHint": "Build a report you need every week and save it under a clear name.",
+  "formatHint": {
+    "xlsx": "for Excel",
+    "csv": "for other systems",
+    "pdf": "for printing"
+  }
 }

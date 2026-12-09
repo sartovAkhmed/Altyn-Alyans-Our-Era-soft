@@ -49,7 +49,9 @@
     "weekday": "Weekday",
     "start": "Start",
     "end": "End",
-    "edit": "Schedule template"
+    "edit": "Schedule template",
+    "section": "Section",
+    "pickSectionHint": "Pick a section to see its schedule."
   },
   "types": {
     "title": "Activity types",
@@ -94,5 +96,13 @@
     "affectedItem": "Booking of user #{{id}}, seat {{seat}}"
   },
   "setupOrderTitle": "Setup order:",
-  "setupOrder": "facility (gym, field) → activity type → section with an instructor → schedule. Daily sessions are created from the schedule automatically."
+  "setupOrder": "Setup goes step by step, left to right. Daily sessions are created from the schedule automatically; you only edit them.",
+  "pageTitle": "Sport",
+  "tabHints": {
+    "objects": "halls and pitches",
+    "types": "football, fitness…",
+    "sections": "group and coach",
+    "schedule": "weekdays and time",
+    "sessions": "created automatically"
+  }
 }

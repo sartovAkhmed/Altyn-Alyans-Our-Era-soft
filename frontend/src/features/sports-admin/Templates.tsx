@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, ErrorBox, Field, Loading, Modal, PageHeader } from '@/brand/components'
+import { Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader } from '@/brand/components'
 import { weekdayName } from '../sports-worker/format'
 import { WEEKDAYS } from '../sports-worker/helpers'
 import { useDeleteResource, useGenerate, useResource, useSaveResource, type ScheduleTemplate, type Section } from './api'
@@ -30,15 +30,18 @@ export default function Templates() {
           </>
         }
       />
-      <div className="row" style={{ marginBottom: 12, maxWidth: 420 }}>
-        <select className="select" value={sectionId ?? ''} onChange={(e) => setSectionId(e.target.value ? Number(e.target.value) : null)}>
-          <option value="">{t('templates.pickSection')}</option>
-          {sections.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select>
+      <div className="toolbar">
+        <Field label={t('templates.section')}>
+          <select className="select" style={{ minWidth: 320 }} value={sectionId ?? ''} onChange={(e) => setSectionId(e.target.value ? Number(e.target.value) : null)}>
+            <option value="">{t('templates.pickSection')}</option>
+            {sections.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+        </Field>
       </div>
+      {!sectionId && <EmptyState>{t('templates.pickSectionHint')}</EmptyState>}
       {gen.isSuccess && <div className="alert alert-norm" style={{ marginBottom: 12 }}>{t('templates.generated')}</div>}
       <ErrorBox error={list.error ?? gen.error ?? del.error} />
-      <div className="card" style={{ padding: '8px 16px' }}><table className="table">
+      {!!sectionId && <div className="card" style={{ padding: '8px 16px' }}><table className="table">
         <thead><tr><th>{t('templates.weekday')}</th><th>{t('templates.start')}</th><th>{t('templates.end')}</th><th /></tr></thead>
         <tbody>
           {shown.map((x) => (
@@ -51,7 +54,7 @@ export default function Templates() {
             </tr>
           ))}
         </tbody>
-      </table></div>
+      </table></div>}
       <Modal open={!!draft} onClose={close} title={t('templates.edit')}
         footer={<><Button variant="secondary" onClick={close}>{t('cancel')}</Button><Button loading={save.isPending} disabled={!draft?.section || !draft.start || !draft.end || draft.end <= draft.start} onClick={() => draft && save.mutate({ id: draft.id, body: { section: draft.section!, weekday: draft.weekday, start: draft.start, end: draft.end } }, { onSuccess: close })}>{t('save')}</Button></>}>
         {draft && (

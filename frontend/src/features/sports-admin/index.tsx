@@ -1,6 +1,7 @@
 // Sports admin (desktop) mounted at /sports/*: objects, activity types, sections, schedule templates, sessions.
 import { useTranslation } from 'react-i18next'
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import { PageHeader } from '@/brand/components'
 import ActivityTypes from './ActivityTypes'
 import Objects from './Objects'
 import Sections from './Sections'
@@ -12,18 +13,20 @@ const TABS = ['objects', 'types', 'sections', 'schedule', 'sessions'] as const
 export default function SportsAdminPage() {
   const { t } = useTranslation('sportsAdmin')
   return (
-    <div>
-      <div className="row wrap" style={{ marginBottom: 16, borderBottom: '1px solid var(--c-bed-free)' }}>
-        {TABS.map((k) => (
-          <NavLink key={k} to={k} style={({ isActive }) => ({ padding: '10px 14px', textDecoration: 'none', fontWeight: 500, color: isActive ? 'var(--c-black)' : 'var(--c-gray)', borderBottom: `3px solid ${isActive ? 'var(--c-yellow)' : 'transparent'}` })}>
-            {t(`tabs.${k}`)}
+    <div className="sa">
+      <PageHeader title={t('pageTitle')} subtitle={t('setupOrder')} />
+      {/* Setup is a real sequence: each tab needs the one before it. */}
+      <nav className="sa-steps" aria-label={t('setupOrderTitle')}>
+        {TABS.map((k, i) => (
+          <NavLink key={k} to={k} className="sa-step">
+            <span className="sa-step-n">{i + 1}</span>
+            <span className="sa-step-text">
+              <span className="sa-step-name">{t(`tabs.${k}`)}</span>
+              <span className="sa-step-hint">{t(`tabHints.${k}`)}</span>
+            </span>
           </NavLink>
         ))}
-      </div>
-      <div className="alert" style={{ marginBottom: 20, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'baseline' }}>
-        <b>{t('setupOrderTitle')}</b>
-        <span>{t('setupOrder')}</span>
-      </div>
+      </nav>
       <Routes>
         <Route index element={<Navigate to="objects" replace />} />
         <Route path="objects" element={<Objects />} />
