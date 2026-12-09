@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Вахта без хаоса. Альянс Алтын</title>
 <meta name="description" content="Расселение и спортзал для вахтовых лагерей «Альянс Алтын»: комендант подтверждает, система расселяет по правилам за секунду.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#FCB018">
 <meta property="og:title" content="Вахта без хаоса. Альянс Алтын">
-<meta property="og:description" content="137 человек. 1 секунда. 0 ошибок. Расселение и спортзал вахтового лагеря.">
-<meta property="og:image" content="https://aa.kuma.codes/assets/og.jpg">
+<meta property="og:description" content="137 человек на заезд, койки готовы. Расселение и спортзал вахтового лагеря.">
+<meta property="og:image" content="https://aa.kuma.codes/assets/og.jpg?v=3">
 <meta property="og:type" content="website">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <link rel="modulepreload" href="vendor/three.module.min.js">
@@ -43,28 +43,53 @@ b,strong{font-weight:500}
 .top{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px var(--pad);transition:background .3s,backdrop-filter .3s}
 .top.solid{background:rgba(8,8,8,.94);box-shadow:0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .top img{height:34px;width:auto}
+.top .lw{display:none}
+.top.solid .lw{display:block}
+.top.solid .lb{display:none}
+.top:not(.solid) a.cta{background:#000;color:var(--y)}
 .top a.cta{font-size:14px;font-weight:500;color:#000;background:var(--y);padding:9px 16px;border-radius:99px;text-decoration:none}
 
-/* ---------- hero ---------- */
-.hero{position:relative;min-height:100svh;min-height:100dvh;background:#050505;color:#fff;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:96px 0 48px}
-.camp{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;animation:fade 1.6s .2s forwards}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,5,5,.92) 0%,rgba(5,5,5,.65) 32%,rgba(5,5,5,0) 58%),linear-gradient(0deg,rgba(5,5,5,.9),rgba(5,5,5,0) 30%)}
-.orb{position:absolute;width:120vmax;height:120vmax;left:50%;top:62%;transform:translate(-50%,-50%);border-radius:50%;
-  background:radial-gradient(circle at 50% 50%,rgba(255,118,13,.95) 0%,rgba(252,176,24,.55) 18%,rgba(255,118,13,.18) 36%,transparent 58%);
-  filter:blur(10px);animation:breathe 7s ease-in-out infinite}
-@keyframes breathe{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-52%) scale(1.08)}}
-.hero .wrap{position:relative;z-index:2;width:100%;pointer-events:none}
-.hero .wrap > *{pointer-events:auto;max-width:620px}
-.kick{font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--y);margin-bottom:18px}
-.hero h1{font-weight:300;font-size:clamp(56px,10vw,132px);line-height:.95;letter-spacing:-.035em}
-.hero h1 .w{display:inline-block;opacity:0;transform:translateY(40px);filter:blur(12px);animation:wIn 1s cubic-bezier(.2,.7,.2,1) forwards}
-@keyframes wIn{to{opacity:1;transform:none;filter:none}}
-.hero .lead{max-width:560px;margin-top:26px;font-size:clamp(18px,2.4vw,24px);color:rgba(255,255,255,.78);opacity:0;animation:fade 1s .9s forwards}
+/* ---------- hero: shift-change board ---------- */
+.hero{position:relative;min-height:100svh;min-height:100dvh;background:var(--y);color:#000;overflow:hidden;display:flex;align-items:center;padding:104px 0 56px}
+.hero .wrap{max-width:1320px;width:100%;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(32px,5vw,72px);align-items:center}
+.hero h1{font-weight:500;font-size:clamp(42px,4.9vw,76px);line-height:1;letter-spacing:-.045em}
+.hero h1 span{display:block}
+.hero h1 .dim{color:rgba(0,0,0,.42)}
+.hero .lead{max-width:470px;margin-top:24px;font-size:clamp(17px,1.7vw,20px);line-height:1.45;color:rgba(0,0,0,.72);font-weight:400}
+.hero .in{opacity:0;transform:translateY(18px);animation:heroIn .9s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes heroIn{to{opacity:1;transform:none}}
 @keyframes fade{to{opacity:1}}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px;opacity:0;animation:fade 1s 1.2s forwards}
-.stats div{border-top:1px solid rgba(255,255,255,.25);padding-top:14px}
-.stats b{display:block;font-weight:300;font-size:clamp(40px,6.4vw,80px);line-height:1;letter-spacing:-.03em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.stats div>span{font-size:14px;color:rgba(255,255,255,.7)}
+
+.board{background:#121212;color:#f3efe6;border-radius:20px;padding:18px 18px 16px;box-shadow:0 40px 80px -40px rgba(80,40,0,.55),inset 0 0 0 1px rgba(255,255,255,.04);font-weight:500}
+.board .bh{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8d877b;padding:0 2px 12px;border-bottom:1px solid #262626}
+.board .bh b{color:var(--y);font-weight:500}
+.board .bh i{width:8px;height:8px;border-radius:50%;background:var(--n);display:inline-block;margin-right:8px;box-shadow:0 0 0 0 rgba(0,148,141,.6);animation:live 1.8s infinite}
+@keyframes live{70%{box-shadow:0 0 0 7px rgba(0,148,141,0)}100%{box-shadow:0 0 0 0 rgba(0,148,141,0)}}
+.cols,.brow{display:grid;grid-template-columns:auto auto 1fr;gap:clamp(8px,1.2vw,16px);align-items:center}
+.cols{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#5f5a52;padding:12px 2px 6px}
+.cols span:last-child{text-align:right}
+.brow{padding:4px 0}
+.brow .c3{justify-self:end}
+.cells{display:flex;gap:2px}
+.t{position:relative;width:var(--tw);height:calc(var(--tw) * 1.42);border-radius:3px;background:#1f1f1f;display:grid;place-items:center;font-size:calc(var(--tw) * .82);line-height:1;color:#f3efe6;overflow:hidden;font-variant-numeric:tabular-nums}
+.t::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.65)}
+.t.f{animation:flap .09s linear}
+@keyframes flap{0%{transform:scaleY(1)}50%{transform:scaleY(.15);background:#2a2a2a}100%{transform:scaleY(1)}}
+.c3 .t{color:var(--y)}
+.c2 .t{color:#bdb6a8}
+.brow.ok .c3 .t{background:#2a2108}
+.bf{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px;padding:12px 2px 0;border-top:1px solid #262626;font-size:13px;color:#8d877b}
+.bf b{font-size:clamp(26px,2.6vw,34px);font-weight:400;color:#f3efe6;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bf b small{font-size:.5em;color:#8d877b}
+.bf .ok{color:#3fd9cf}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 22px;border-radius:99px;font-weight:500;font-size:16px;text-decoration:none;white-space:nowrap;transition:transform .25s cubic-bezier(.16,1,.3,1),background .25s,color .25s,box-shadow .25s}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:3px solid #000;outline-offset:3px}
+.btn.p{background:#000;color:var(--y)}
+.btn.p:hover{transform:translateY(-2px)}
+.btn.g{color:#000;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.8)}
+.btn.g:hover{background:#000;color:var(--y)}
 
 /* ---------- sections ---------- */
 section.s{padding:clamp(72px,12vw,140px) 0}
@@ -298,13 +323,17 @@ h2 + p.sub{margin-top:22px;max-width:620px;font-size:clamp(17px,2.1vw,22px);colo
 
 
 /* ---------- gallery ---------- */
-.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px var(--pad) 24px;margin:40px calc(var(--pad) * -1) 0;scrollbar-width:none}
-.gal::-webkit-scrollbar{display:none}
-.gal{align-items:flex-start}
-.gal figure{flex:0 0 auto;scroll-snap-align:center;background:#fff;border-radius:var(--rad);padding:12px;box-shadow:0 20px 50px -30px rgba(0,0,0,.4)}
-.gal figure.wide{width:min(820px,86vw)}
-.gal figure.ph{width:min(300px,66vw)}
-.gal img{border-radius:14px;width:100%}
+.gal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:40px;align-items:start}
+.gal figure{background:#fff;border-radius:var(--rad);padding:12px;box-shadow:0 20px 50px -30px rgba(0,0,0,.4)}
+.gal figure.wide{grid-column:span 3}
+.gal figure.ph{grid-column:span 2}
+.gal figure.ph img{max-width:300px;margin:0 auto}
+.gal img{border-radius:14px;width:100%;cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:90;background:rgba(8,8,8,.96);display:grid;place-items:center;padding:clamp(12px,4vw,48px);opacity:0;pointer-events:none;transition:opacity .25s;cursor:zoom-out}
+.zoom.on{opacity:1;pointer-events:auto}
+.zoom img{max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.5);transform:scale(.96);transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.zoom.on img{transform:none}
+.zoom button{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;background:#fff;color:#000;font-size:22px;line-height:1}
 .gal figcaption{font-size:14px;color:var(--g6);padding:12px 6px 4px}
 .gal figcaption b{color:var(--k)}
 
@@ -327,13 +356,7 @@ footer img{height:26px;opacity:.8}
 /* burst */
 .spark{position:fixed;z-index:85;width:8px;height:8px;border-radius:2px;pointer-events:none}
 
-.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;opacity:0;animation:fade 1s 1.05s forwards}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 22px;border-radius:99px;font-weight:500;font-size:16px;text-decoration:none;white-space:nowrap;transition:transform .25s cubic-bezier(.16,1,.3,1),background .25s,color .25s}
-.btn:active{transform:scale(.97)}
-.btn.p{background:var(--y);color:#000}
-.btn.p:hover{transform:translateY(-2px)}
-.btn.g{color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.btn.g:hover{box-shadow:inset 0 0 0 1px var(--y);color:var(--y)}
+
 
 /* ---------- story: 137 from chaos to order ---------- */
 .story{position:relative;height:320vh;background:#050505;color:#fff}
@@ -381,7 +404,7 @@ footer img{height:26px;opacity:.8}
 .info3 .leg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:7px;vertical-align:-2px}
 
 /* still frame for the social preview (?og) */
-.still .w,.still .lead,.still .stats,.still .ctas,.still .camp{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+.still .in{animation:none!important;opacity:1!important;transform:none!important}
 .still .top a.cta{display:none}
 
 /* ---------- responsive ---------- */
@@ -394,8 +417,9 @@ footer img{height:26px;opacity:.8}
   .rules{grid-template-columns:1fr 1fr}
   .phone{max-width:400px;margin:0 auto;width:100%}
   .info3{order:2}
-  .hero{justify-content:flex-end}
-  .hero::after{background:linear-gradient(0deg,rgba(5,5,5,.96) 0%,rgba(5,5,5,.75) 42%,rgba(5,5,5,0) 70%)}
+  .hero{padding:92px 0 40px}
+  .hero .wrap{grid-template-columns:1fr;gap:28px}
+  .ctas{margin-top:24px}
   .ctr3{gap:6px}.ctr3 button{padding:8px 12px;font-size:13px}.ctr3 .sep{display:none}
   .stage3{height:min(560px,118vw)}
   .story .meter{bottom:auto;top:84px}
@@ -409,11 +433,22 @@ footer img{height:26px;opacity:.8}
   .bed{min-height:62px}
   .plan{padding:14px}
   .stamp{font-size:10px;padding:3px 5px}
-  .stats b{font-size:clamp(40px,12vw,64px)}
+  .board{padding:14px 12px 12px;border-radius:16px}
+  .c2,.cols span:nth-child(2){display:none}
+  .board .bh{font-size:11px;letter-spacing:.08em}
+  .board .bh b{display:none}
+  .hero h1{font-size:clamp(40px,11.5vw,54px)}
+  .hero .lead{font-size:16px;margin-top:16px}
+  .cols,.brow{grid-template-columns:auto 1fr}
   .top img{height:28px}
-  .gal figure.wide{width:88vw}
-  .gal figure.wide img{aspect-ratio:1/1;object-fit:cover;object-position:62% 55%}
-  .gal figure.ph{width:62vw}
+  .gal{grid-template-columns:1fr 1fr;gap:10px}
+  .gal figure{padding:8px;border-radius:18px}
+  .gal figure.wide,.gal figure.ph{grid-column:span 1}
+  .gal figure:first-child{grid-column:span 2}
+  .gal figure:first-child img{aspect-ratio:4/3;object-fit:cover;object-position:62% 55%}
+  .gal figure.cal{order:5}
+  .gal figure.cal img{aspect-ratio:700/1312;object-fit:cover;object-position:42% 50%}
+  .gal figcaption{font-size:12px;padding:8px 4px 2px}
   .step{display:grid;grid-template-columns:44px 1fr;column-gap:16px;align-items:center;padding:20px}
   .step svg{margin:0;grid-row:span 2}
 }
@@ -426,26 +461,26 @@ footer img{height:26px;opacity:.8}
 <body>
 
 <header class="top" id="top">
-  <img src="assets/logo-white.svg" alt="Альянс Алтын">
+  <img class="lb" src="assets/logo-ink.svg" alt="Альянс Алтын"><img class="lw" src="assets/logo-white.svg" alt="">
   <a class="cta" href="#floor">Попробовать</a>
 </header>
 
 <!-- HERO -->
 <section class="hero" id="hero">
-  <div class="orb"></div>
-  <canvas class="camp" id="camp" aria-label="Вахтовый лагерь в 3D: три корпуса и спортзал"></canvas>
   <div class="wrap">
-    <p class="kick">Расселение и спортзал вахтового лагеря</p>
-    <h1><span class="w" style="animation-delay:.05s">Вахта</span> <span class="w" style="animation-delay:.18s">без</span><br><span class="w" style="animation-delay:.32s">хаоса.</span></h1>
-    <p class="lead">Система расселяет по правилам за секунду. Комендант только подтверждает.</p>
-    <div class="stats">
-      <div><b data-count="137" id="litN">0</b><span>человек расселено</span></div>
-      <div><b><span data-count="1">0</span> с</b><span>на всех</span></div>
-      <div><b data-count="0" data-from="27">27</b><span>нарушенных правил</span></div>
+    <div>
+      <h1><span class="in" style="animation-delay:.05s">137 человек</span><span class="in" style="animation-delay:.15s">на заезд.</span><span class="in dim" style="animation-delay:.25s">Койки готовы.</span></h1>
+      <p class="lead in" style="animation-delay:.4s">Система раскладывает смену по правилам вахтового лагеря за секунду. Комендант проверяет и подтверждает.</p>
+      <div class="ctas in" style="animation-delay:.5s"><a class="btn p" href="#floor">Попробовать</a><a class="btn g" href="#dorm">Корпус в 3D</a></div>
     </div>
-    <div class="ctas"><a class="btn p" href="#floor">Попробовать</a><a class="btn g" href="#dorm">Корпус в 3D</a></div>
+    <div class="board in" style="animation-delay:.2s" aria-label="Табло заезда: сотрудники и их койки">
+      <div class="bh"><span><i></i>Заезд 12.12 · Пионерский лагерь</span><b>Джеруй</b></div>
+      <div class="cols"><span>Сотрудник</span><span>Смена</span><span>Койка</span></div>
+      <div id="rows"></div>
+      <div class="bf"><span>Расселено <b id="bn">0<small> / 137</small></b></span><span class="ok" id="bk">проверка правил…</span></div>
+    </div>
   </div>
-</section>
+</section></section>
 
 <!-- STORY -->
 <section class="story" id="story">
@@ -625,12 +660,13 @@ footer img{height:26px;opacity:.8}
 <section class="s white">
   <div class="wrap">
         <h2 class="rv">Уже работает. <span class="or">Экраны прототипа.</span></h2>
+    <p class="sub rv">Сняты с рабочей версии. Нажмите на экран, чтобы открыть крупно.</p>
     <div class="gal">
       <figure class="wide"><img src="assets/mk-dorm.jpg?v=2" alt="Общежитие в 3D" loading="lazy"><figcaption><b>Комендант.</b> Корпус в 3D на живых данных: кто где спит, сколько свободно.</figcaption></figure>
+      <figure class="wide cal"><img src="assets/mk-admin.jpg?v=2" alt="Календарь занятости" loading="lazy"><figcaption><b>Комендант.</b> Календарь коек: заезды, брони гостей, предложения системы.</figcaption></figure>
       <figure class="ph"><img src="assets/mk-pass.jpg?v=2" alt="Пропуск вахтовика" loading="lazy"><figcaption><b>Вахтовик.</b> Пропуск, койка и сменщик.</figcaption></figure>
       <figure class="ph"><img src="assets/mk-qr.jpg?v=2" alt="QR-код для КПП" loading="lazy"><figcaption><b>Вахтовик.</b> QR для охраны на КПП.</figcaption></figure>
       <figure class="ph"><img src="assets/mk-sport.jpg?v=2" alt="Запись в спортзал" loading="lazy"><figcaption><b>Вахтовик.</b> Запись в зал с подсказкой по смене.</figcaption></figure>
-      <figure class="wide"><img src="assets/mk-admin.jpg?v=2" alt="Календарь занятости" loading="lazy"><figcaption><b>Комендант.</b> Календарь коек: заезды, брони гостей, предложения системы.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -649,11 +685,12 @@ footer img{height:26px;opacity:.8}
 <footer><img src="assets/logo-white.svg" alt="Альянс Алтын"><span>Кейс-чемпионат «Альянс Алтын» · 2026</span></footer>
 
 <div class="toast" id="toast"></div>
+<div class="zoom" id="zoom" role="dialog" aria-label="Скриншот"><img alt=""><button aria-label="Закрыть">×</button></div>
 
 <script>
 (() => {
 const $ = (s, r = document) => r.querySelector(s);
-if (location.search.includes('og')) { document.documentElement.classList.add('still'); document.querySelectorAll('.stats [data-count]').forEach(e => e.textContent = e.dataset.count); }
+if (location.search.includes('og')) document.documentElement.classList.add('still');
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vib = ms => { try { navigator.userActivation && navigator.userActivation.hasBeenActive && navigator.vibrate && navigator.vibrate(ms) } catch (e) {} };
@@ -684,8 +721,67 @@ function countUp(el) {
   const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-if (!document.documentElement.classList.contains('still')) setTimeout(() => $$('.stats [data-count]').filter(e => e.id !== 'litN' || !window.__glOK).forEach(countUp), 1300);
-window.__lit = n => { const e = $('#litN'); if (e) e.textContent = n; };
+/* ---------------- HERO BOARD: names flip into bed numbers ---------------- */
+(() => {
+  const CREW = [
+    ['СЫДЫКОВ А.', 'день', 'П1-202-1'], ['ИМАНОВА Ж.', 'день', 'П3-104-2'], ['ОСМОНОВ Т.', 'ночь', 'П1-209-2'],
+    ['КАДЫРОВ А.', 'день', 'П1-202-2'], ['ТОКТОГУЛОВ Б.', 'ночь', 'П2-311-1'], ['БЕКОВА А.', 'ночь', 'П3-207-1'],
+    ['ЖЭЭНБЕКОВ Н.', 'день', 'П2-105-2'], ['АСАНОВ Т.', 'ночь', 'П1-212-2'], ['ОРОЗБЕКОВ Ж.', 'день', 'П1-201-1'],
+    ['КАСЫМОВ У.', 'ночь', 'П2-308-1'], ['ТУРДУБАЕВ Р.', 'день', 'П2-112-2'], ['ЖОЛДОШЕВА А.', 'день', 'П3-204-2'],
+    ['САТЫБАЛДИЕВ Э.', 'день', 'П1-202-1'], ['АБДЫКАДЫРОВ М.', 'ночь', 'П2-302-2'], ['МЫРЗАКАНОВ С.', 'день', 'П1-312-1'],
+  ];
+  const AB = 'АБВГДЕЖЗИКЛМНОПРСТУЫЭЯ0123456789-';
+  const small = matchMedia('(max-width:640px)').matches;
+  const NW = small ? 13 : 14, ROWS = small ? 6 : 8;
+  const box = $('#rows');
+  const tw = () => { const w = box.clientWidth, n = NW + 8 + (small ? 0 : 4); return Math.max(11, Math.min(22, Math.floor((w - (small ? 16 : 40) - n * 2) / n))); };
+  const mk = n => { const d = document.createElement('div'); d.className = 'cells'; for (let i = 0; i < n; i++) { const t = document.createElement('span'); t.className = 't'; d.appendChild(t); } return d; };
+  const rows = [];
+  for (let r = 0; r < ROWS; r++) {
+    const el = document.createElement('div'); el.className = 'brow';
+    const c1 = mk(NW), c2 = mk(4), c3 = mk(8); c1.classList.add('c1'); c2.classList.add('c2'); c3.classList.add('c3');
+    el.append(c1, c2, c3); box.appendChild(el); rows.push({ el, cells: [c1, c2, c3] });
+  }
+  const size = () => box.closest('.board').style.setProperty('--tw', tw() + 'px');
+  size(); addEventListener('resize', size);
+  const fit = (str, n) => { str = str.length > n ? str.slice(0, n - 2).trimEnd() + '.' : str; return str.padEnd(n, ' '); };
+  // every tile owns a target char and a number of random flips left
+  const tiles = [];
+  function setRow(r, p, delay) {
+    const vals = [fit(p[0], NW), p[1].toUpperCase(), p[2]];
+    rows[r].el.classList.remove('ok');
+    rows[r].cells.forEach((c, ci) => [...c.children].forEach((t, i) => tiles.push({ t, ch: vals[ci][i] || ' ', at: delay + ci * 120 + i * 28, n: 4 + ((i * 7 + r * 3) % 6), row: r, last: ci === 2 && i === 7 })));
+  }
+  const still = document.documentElement.classList.contains('still');
+  if (still || reduce) {
+    rows.forEach((r, i) => { const p = CREW[i], v = [fit(p[0], NW), p[1].toUpperCase(), p[2]]; r.cells.forEach((c, ci) => [...c.children].forEach((t, k) => t.textContent = v[ci][k] || ' ')); r.el.classList.add('ok'); });
+    $('#bn').innerHTML = '137<small> / 137</small>'; $('#bk').textContent = 'нарушений правил: 0';
+    return;
+  }
+  let next = ROWS, t0 = performance.now() + 500, done = 0;
+  rows.forEach((_, r) => setRow(r, CREW[r], r * 260));
+  const N = 137, DUR = ROWS * 260 + 900;
+  function tick(now) {
+    const el = now - t0;
+    for (let i = tiles.length - 1; i >= 0; i--) {
+      const x = tiles[i]; if (el < x.at) continue;
+      if (x.n > 0 && x.ch !== ' ') { x.t.textContent = AB[(Math.random() * AB.length) | 0]; x.n--; x.at = el + 55; }
+      else { x.t.textContent = x.ch; if (x.last) rows[x.row].el.classList.add('ok'); tiles.splice(i, 1); }
+      x.t.classList.remove('f'); void x.t.offsetWidth; x.t.classList.add('f');
+    }
+    if (done < N) {
+      const k = Math.min(1, el / DUR); const n = Math.round((1 - Math.pow(1 - k, 2)) * N);
+      if (n !== done) { done = n; $('#bn').innerHTML = n + '<small> / 137</small>'; if (n === N) $('#bk').textContent = 'нарушений правил: 0'; }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  // afterwards the board keeps living: one row re-flips to the next person every few seconds
+  setInterval(() => {
+    if (document.hidden || tiles.length) return;
+    const r = (next) % ROWS; setRow(r, CREW[next % CREW.length], performance.now() - t0); next++;
+  }, 2600);
+})();
 
 /* reveal */
 const io = new IntersectionObserver(es => es.forEach(e => {
@@ -910,6 +1006,15 @@ $('#confirm').addEventListener('click', e => {
 });
 resetFloor();
 
+/* ---------------- GALLERY: open a screen full size ---------------- */
+(() => {
+  const lb = $('#zoom'), im = lb.querySelector('img');
+  const close = () => lb.classList.remove('on');
+  $$('.gal img').forEach(i => i.addEventListener('click', () => { im.src = i.currentSrc || i.src; im.alt = i.alt; lb.classList.add('on'); }));
+  lb.addEventListener('click', close);
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();
+
 /* ---------------- PASS ---------------- */
 const card = $('#card');
 function flip(e) { if (e) e.stopPropagation(); card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); card.classList.toggle('flip'); vib(10); $('#qrbtn span').textContent = card.classList.contains('flip') ? 'Скрыть QR' : 'Показать QR на КПП'; }
@@ -1079,13 +1184,11 @@ $('#go').addEventListener('click', () => {
 </script>
 
 <script type="module">
-import { heroCamp, dormModel } from './assets/scene.js?v=4';
+import { dormModel } from './assets/scene.js?v=4';
 const $ = s => document.querySelector(s);
 const gl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
 const still = document.documentElement.classList.contains('still');
 if (gl && !still) {
-  window.__glOK = true;
-  heroCamp($('#camp'), { onProgress: n => window.__lit && window.__lit(n) });
 
   const ST = { free: ['Свободна', '#d9efed', '#000'], half: ['1 койка свободна', '#FCB018', '#000'], occ: ['Занята', '#111', '#fff'], rep: ['Ремонт', '#E22D00', '#fff'] };
   const info = room => {
