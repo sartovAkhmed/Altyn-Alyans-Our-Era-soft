@@ -152,6 +152,87 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
   const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(.13, 1), WHITE); ball.position.set(0, .26, 0); ball.castShadow = true;
   ball.add(new THREE.LineSegments(new THREE.EdgesGeometry(ball.geometry), EDGE)); field.add(ball);
 
+  // players: two sides, red (left rooms) and black (right rooms)
+  const SKIN = new THREE.MeshStandardMaterial({ color: 0xe0b48f, roughness: .8 });
+  const SHIRT = [new THREE.MeshStandardMaterial({ color: RED, roughness: .7 }), new THREE.MeshStandardMaterial({ color: 0x1d1d1d, roughness: .8 })];
+  const SHORTS = new THREE.MeshStandardMaterial({ color: 0xf4f4f4, roughness: .8 });
+  const LEGG = new THREE.BoxGeometry(.07, .26, .07), BODYG = new THREE.CapsuleGeometry(.11, .2, 4, 10), HEADG = new THREE.SphereGeometry(.085, 14, 10);
+  const people = [];
+  function person(side) {
+    const g = new THREE.Group(), legs = [];
+    for (const lx of [-.055, .055]) { const pv = new THREE.Group(); pv.position.set(lx, .28, 0); const l = new THREE.Mesh(LEGG, SHORTS); l.position.y = -.13; l.castShadow = true; pv.add(l); g.add(pv); legs.push(pv); }
+    const b = new THREE.Mesh(BODYG, SHIRT[side]); b.position.y = .44; b.castShadow = true; g.add(b);
+    const h = new THREE.Mesh(HEADG, SKIN); h.position.y = .68; h.castShadow = true; g.add(h);
+    g.position.y = .12; g.scale.setScalar(1.5); field.add(g);
+    return { g, legs, side, x: 0, z: 0, hx: 0, hz: 0, ph: Math.random() * 6, jump: 0, sp: 0 };
+  }
+  let pSport = 'football', pOff = false;
+  const B = { from: new THREE.Vector3(), to: new THREE.Vector3(), t: 1, dur: 1, h: .4, holder: null, hold: 0 };
+  function homes() {
+    const bySide = [people.filter(p => p.side === 0), people.filter(p => p.side === 1)];
+    bySide.forEach((arr, side) => arr.forEach((p, i) => {
+      const n = arr.length, d = side ? 1 : -1;
+      if (pSport === 'volleyball') { const cols = Math.ceil(n / 2), c = Math.floor(i / 2), r = i % 2; p.hx = d * (1.2 + (cols > 1 ? c * 2.6 / (cols - 1) : 1.3)); p.hz = (r ? 1 : -1) * 1.3 * (n === 1 ? 0 : 1); }
+      else { const lanes = [0, -2.2, 2.2, -1.1, 1.1, -3, 3][i % 7]; p.hx = d * (1.2 + (i % 3) * 1.6); p.hz = lanes; }
+      if (!p.x && !p.z) { p.x = p.hx; p.z = p.hz; }
+    }));
+  }
+  function setPlayers(nL, nR, off, sport) {
+    pOff = off; pSport = sport;
+    const want = [Math.min(nL, 7), Math.min(nR, 7)];
+    for (const side of [0, 1]) {
+      let have = people.filter(p => p.side === side);
+      while (have.length < want[side]) { const p = person(side); p.x = (side ? 1 : -1) * (FW / 2 + 1); p.z = 4.6; people.push(p); have.push(p); }
+      while (have.length > want[side]) { const p = have.pop(); field.remove(p.g); people.splice(people.indexOf(p), 1); if (B.holder === p) B.holder = null; }
+    }
+    homes();
+    if (reduce) people.forEach(p => { p.x = p.hx; p.z = p.hz; p.g.position.set(p.x, .12, p.z); p.g.visible = !off; });
+  }
+  function passTo(target, now) {
+    B.from.copy(ball.position); B.holder = null;
+    B.to.set(target.x, .26, target.z);
+    const d = B.from.distanceTo(B.to); B.dur = pSport === 'volleyball' ? 1.3 : Math.max(.5, d / 7); B.h = pSport === 'volleyball' ? 2.2 : Math.min(.9, d * .08); B.t = 0; B.target = target;
+  }
+  function simPeople(dt, t) {
+    const vis = !pOff && people.length > 0;
+    people.forEach(p => p.g.visible = !pOff);
+    if (!vis) { ball.position.set(0, .26, 0); return; }
+    // ball
+    if (B.t < 1) {
+      B.t = Math.min(1, B.t + dt / B.dur);
+      ball.position.lerpVectors(B.from, B.to, B.t); ball.position.y = .26 + Math.sin(B.t * Math.PI) * B.h;
+      if (B.target) { B.to.x += (B.target.x - B.to.x) * .1; B.to.z += (B.target.z - B.to.z) * .1; }
+      if (B.t >= 1) { B.holder = B.target; B.hold = pSport === 'volleyball' ? .05 : .5 + Math.random() * .7; if (pSport === 'volleyball' && B.holder) B.holder.jump = 1; }
+    } else if (B.holder) {
+      const h = B.holder; B.hold -= dt;
+      const dir = h.side ? -1 : 1;
+      ball.position.set(h.x + dir * .2, .26, h.z); ball.rotation.z -= dt * 6;
+      if (B.hold <= 0) {
+        const pool = pSport === 'volleyball' ? people.filter(p => p.side !== h.side) : people.filter(p => p !== h && (p.side === h.side ? Math.random() < .7 : Math.random() < .35));
+        const pick = pool.length ? pool[Math.floor(Math.random() * pool.length)] : people.find(p => p !== h);
+        if (pick) passTo(pick, t); else B.hold = 1;
+      }
+    } else { const p = people[Math.floor(Math.random() * people.length)]; passTo(p, t); }
+    // players
+    people.forEach(p => {
+      let tx = p.hx + Math.sin(t * .7 + p.ph) * .5, tz = p.hz + Math.cos(t * .6 + p.ph) * .5;
+      if (pSport === 'football') {
+        if (B.holder === p) { tx = p.x + (p.side ? -1 : 1) * 1.2; tz = p.z + Math.sin(t + p.ph) * .6; }
+        else if (B.target === p && B.t < 1) { tx = B.to.x; tz = B.to.z; }
+        else { tx = lerpN(tx, ball.position.x, .25); tz = lerpN(tz, ball.position.z, .25); }
+        tx = Math.max(-FW / 2 + .5, Math.min(FW / 2 - .5, tx)); tz = Math.max(-FD / 2 + .5, Math.min(FD / 2 - .5, tz));
+      } else { tx = p.hx + Math.sin(t * .9 + p.ph) * .25; tz = p.hz + Math.cos(t * .8 + p.ph) * .25; if (B.target === p && B.t < 1) { tx = B.to.x; tz = B.to.z; } }
+      const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz), sp = Math.min(d * 2.2, pSport === 'football' ? 2.4 : 1.6);
+      if (d > .01) { p.x += dx / d * sp * dt; p.z += dz / d * sp * dt; p.g.rotation.y += ((Math.atan2(dx, dz) - p.g.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 8); }
+      p.sp += (sp - p.sp) * Math.min(1, dt * 6); p.ph += dt * (4 + p.sp * 5);
+      const sw = Math.sin(p.ph) * Math.min(.8, p.sp * .45);
+      p.legs[0].rotation.x = sw; p.legs[1].rotation.x = -sw;
+      p.jump = Math.max(0, p.jump - dt * 2.2);
+      p.g.position.set(p.x, .12 + Math.sin(p.jump * Math.PI) * .45 + Math.abs(Math.sin(p.ph)) * .03 * p.sp, p.z);
+    });
+  }
+  const lerpN = (a, b, k) => a + (b - a) * k;
+
   // locker rooms
   const rooms = [], hits = [];
   ROOM_POS.forEach(([x, z], t) => {
@@ -248,6 +329,8 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
 
   // state from the page: [{name, cap, players:[{num, mine, came}], off}]
   function update(teams, sel, lk = -1) {
+    const off = teams.some(x => x.off);
+    setPlayers((teams[0]?.players.length || 0) + (teams[2]?.players.length || 0), (teams[1]?.players.length || 0) + (teams[3]?.players.length || 0), off, pSport);
     teams.forEach((tm, t) => {
       const R = rooms[t];
       R.lockers.forEach((L, i) => {
@@ -294,7 +377,7 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
         L.g.scale.set(.6 + .4 * L.v, Math.max(.001, L.v), 1);
       });
     });
-    if (!reduce) ball.position.y = .26 + Math.abs(Math.sin(t * 2.2)) * .18;
+    if (!reduce) simPeople(dt, t);
     renderer.render(scene, cam);
   }
   let on = false, raf = 0, last = performance.now();
@@ -305,6 +388,6 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
   }, { rootMargin: '100px' }).observe(canvas);
   frame(1, 0);
 
-  function setSport(k) { turfM.map = TEX[k]; turfM.needsUpdate = true; goals.visible = k === 'football'; net.visible = k === 'volleyball'; ball.position.x = k === 'volleyball' ? -2.2 : 0; }
+  function setSport(k) { pSport = k; homes(); B.t = 1; B.holder = null; turfM.map = TEX[k]; turfM.needsUpdate = true; goals.visible = k === 'football'; net.visible = k === 'volleyball'; ball.position.x = k === 'volleyball' ? -2.2 : 0; }
   return { update, pulse, setFocus, setSport };
 }
