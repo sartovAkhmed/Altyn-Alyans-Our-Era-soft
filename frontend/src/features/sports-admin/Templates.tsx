@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader } from '@/brand/components'
+import { Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
 import { weekdayName } from '../sports-worker/format'
 import { WEEKDAYS } from '../sports-worker/helpers'
 import { useDeleteResource, useGenerate, useResource, useSaveResource, type ScheduleTemplate, type Section } from './api'
@@ -32,10 +32,10 @@ export default function Templates() {
       />
       <div className="toolbar">
         <Field label={t('templates.section')}>
-          <select className="select" style={{ minWidth: 320 }} value={sectionId ?? ''} onChange={(e) => setSectionId(e.target.value ? Number(e.target.value) : null)}>
+          <Select className="select" style={{ minWidth: 320 }} value={sectionId ?? ''} onChange={(e) => setSectionId(e.target.value ? Number(e.target.value) : null)}>
             <option value="">{t('templates.pickSection')}</option>
             {sections.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
+          </Select>
         </Field>
       </div>
       {!sectionId && <EmptyState>{t('templates.pickSectionHint')}</EmptyState>}
@@ -60,9 +60,9 @@ export default function Templates() {
         {draft && (
           <div className="col" style={{ gap: 12 }}>
             <Field label={t('templates.weekday')}>
-              <select className="select" value={draft.weekday} onChange={(e) => setDraft({ ...draft, weekday: Number(e.target.value) })}>
+              <Select className="select" value={draft.weekday} onChange={(e) => setDraft({ ...draft, weekday: Number(e.target.value) })}>
                 {WEEKDAYS.map((d) => <option key={d} value={d}>{weekdayName(d, i18n.language)}</option>)}
-              </select>
+              </Select>
             </Field>
             <div className="row">
               <Field label={t('templates.start')}><input className="input" type="time" value={draft.start} onChange={(e) => setDraft({ ...draft, start: e.target.value })} /></Field>

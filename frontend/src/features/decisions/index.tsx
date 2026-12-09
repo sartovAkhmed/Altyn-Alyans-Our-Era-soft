@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Badge, Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader } from '@/brand/components'
+import { Badge, Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
 import {
   PersonCard,
   StructureSelect,
@@ -107,26 +107,26 @@ function DecisionsTab({ camp }: { camp: number | null }) {
 
   return (
     <div className="col" style={{ gap: 16 }}>
-      <div className="row wrap" style={{ alignItems: 'flex-end' }}>
+      <div className="toolbar">
         <Field label={t('filters.kind')}>
-          <select className="select" value={kind} onChange={(e) => setKind(e.target.value)}>
+          <Select className="select" value={kind} onChange={(e) => setKind(e.target.value)}>
             <option value="">{t('common:all')}</option>
             {kinds.map((k) => (
               <option key={k} value={k}>
                 {t(`housing:decisionKind.${k}`, { defaultValue: k })}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field label={t('filters.rule')}>
-          <select className="select" value={rule} onChange={(e) => setRule(e.target.value)}>
+          <Select className="select" value={rule} onChange={(e) => setRule(e.target.value)}>
             <option value="">{t('common:all')}</option>
             {rules.map((r) => (
               <option key={r} value={r}>
                 {r} — {ruleText(r)}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field label={t('filters.search')}>
           <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('filters.searchPlaceholder')} />
@@ -215,7 +215,7 @@ function ProposalsTab({ camp }: { camp: number | null }) {
 
   return (
     <div className="col" style={{ gap: 16 }}>
-      <div className="row wrap" style={{ alignItems: 'flex-end' }}>
+      <div className="toolbar">
         <Field label={t('filters.search')}>
           <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('filters.searchPlaceholder')} />
         </Field>

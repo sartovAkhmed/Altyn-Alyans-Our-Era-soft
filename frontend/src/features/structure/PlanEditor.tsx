@@ -1,7 +1,7 @@
 import { DndContext, PointerSensor, useDraggable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Card, EmptyState, ErrorBox, Loading } from '@/brand/components'
+import { Button, Card, EmptyState, ErrorBox, Loading, Select } from '@/brand/components'
 import { colors } from '@/brand/tokens'
 import { useBuildings, useCamps, useFloors, useRoomPosition, useRooms, type Room } from './api'
 import { CORRIDOR_H, dropPosition, layoutRooms, ROOM_H, ROOM_W, STEP, type PlacedRoom } from './planLayout'
@@ -85,15 +85,15 @@ export default function PlanEditor() {
       title={t('planTitle')}
       actions={
         <div className="row">
-          <select className="select" style={{ width: 'auto' }} value={campId ?? ''} onChange={(e) => setCamp(Number(e.target.value))}>
+          <Select className="select" style={{ width: 'auto' }} value={campId ?? ''} onChange={(e) => setCamp(Number(e.target.value))}>
             {camps.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-          <select className="select" style={{ width: 'auto' }} value={buildingId ?? ''} onChange={(e) => setBuilding(Number(e.target.value))}>
+          </Select>
+          <Select className="select" style={{ width: 'auto' }} value={buildingId ?? ''} onChange={(e) => setBuilding(Number(e.target.value))}>
             {buildings.data?.map((b) => <option key={b.id} value={b.id}>{b.code}</option>)}
-          </select>
-          <select className="select" style={{ width: 'auto' }} value={floorId ?? ''} onChange={(e) => setFloor(Number(e.target.value))}>
+          </Select>
+          <Select className="select" style={{ width: 'auto' }} value={floorId ?? ''} onChange={(e) => setFloor(Number(e.target.value))}>
             {floors.data?.map((f) => <option key={f.id} value={f.id}>{t('floorN', { n: f.number })}{f.is_female ? ` · ${t('femaleShort')}` : ''}</option>)}
-          </select>
+          </Select>
           <Button size="sm" variant="secondary" onClick={() => void autoReset()} disabled={!rooms.data?.length}>{t('autoLayout')}</Button>
         </div>
       }

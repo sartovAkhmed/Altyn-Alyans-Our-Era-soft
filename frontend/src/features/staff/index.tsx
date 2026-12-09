@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, Card, EmptyState, ErrorBox, Field, Loading, PageHeader } from '@/brand/components'
+import { Badge, Button, Card, EmptyState, ErrorBox, Field, Loading, PageHeader, Select } from '@/brand/components'
 import { useCamps, useDepartments } from '@/features/structure/api'
 import { PAGE_SIZE, useEmployees, type Employee } from './api'
 import { EmployeeModal } from './EmployeeModal'
@@ -27,44 +27,44 @@ export default function StaffPage() {
       <div className="toolbar">
           <Field label={t('common:search')}><input className="input" value={search} placeholder={t('searchHint')} onChange={(e) => { setSearch(e.target.value); setPage(1) }} /></Field>
           <Field label={t('common:camp')}>
-            <select className="select" value={filters.camp ?? ''} onChange={(e) => setF('camp', e.target.value)}>
+            <Select className="select" value={filters.camp ?? ''} onChange={(e) => setF('camp', e.target.value)}>
               <option value="">{t('common:all')}</option>
               {camps.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label={t('department')}>
-            <select className="select" value={filters.department ?? ''} onChange={(e) => setF('department', e.target.value)}>
+            <Select className="select" value={filters.department ?? ''} onChange={(e) => setF('department', e.target.value)}>
               <option value="">{t('common:all')}</option>
               {departments.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label={t('shift')}>
-            <select className="select" value={filters.shift ?? ''} onChange={(e) => setF('shift', e.target.value)}>
+            <Select className="select" value={filters.shift ?? ''} onChange={(e) => setF('shift', e.target.value)}>
               <option value="">{t('common:all')}</option>
               <option value="DAY">{t('common:shift.DAY')}</option>
               <option value="NIGHT">{t('common:shift.NIGHT')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={t('sex')}>
-            <select className="select" value={filters.sex ?? ''} onChange={(e) => setF('sex', e.target.value)}>
+            <Select className="select" value={filters.sex ?? ''} onChange={(e) => setF('sex', e.target.value)}>
               <option value="">{t('common:all')}</option>
               <option value="M">{t('common:sex.M')}</option>
               <option value="F">{t('common:sex.F')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={t('category')}>
-            <select className="select" value={filters.category ?? ''} onChange={(e) => setF('category', e.target.value)}>
+            <Select className="select" value={filters.category ?? ''} onChange={(e) => setF('category', e.target.value)}>
               <option value="">{t('common:all')}</option>
               <option value="ITR">{t('common:category.ITR')}</option>
               <option value="WORKER">{t('common:category.WORKER')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={t('active')}>
-            <select className="select" value={filters.is_active ?? ''} onChange={(e) => setF('is_active', e.target.value)}>
+            <Select className="select" value={filters.is_active ?? ''} onChange={(e) => setF('is_active', e.target.value)}>
               <option value="">{t('common:all')}</option>
               <option value="true">{t('common:yes')}</option>
               <option value="false">{t('common:no')}</option>
-            </select>
+            </Select>
           </Field>
         </div>
       <ErrorBox error={q.error} />

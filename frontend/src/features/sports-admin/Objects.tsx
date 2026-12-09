@@ -1,7 +1,7 @@
 import { Suspense, lazy, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/app/auth'
-import { Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader } from '@/brand/components'
+import { Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
 import { LayoutEditor } from './LayoutEditor'
 import { seatCodes } from '../sports-worker/helpers'
 
@@ -62,15 +62,15 @@ export default function Objects() {
           <div className="col" style={{ gap: 12 }}>
             <Field label={t('objects.name')}><input className="input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
             <Field label={t('camp')}>
-              <select className="select" value={draft.camp ?? ''} onChange={(e) => setDraft({ ...draft, camp: Number(e.target.value) || null })}>
+              <Select className="select" value={draft.camp ?? ''} onChange={(e) => setDraft({ ...draft, camp: Number(e.target.value) || null })}>
                 <option value="">—</option>
                 {camps.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
+              </Select>
             </Field>
             <Field label={t('objects.template')}>
-              <select className="select" value={draft.layout_template} onChange={(e) => setDraft({ ...draft, layout_template: e.target.value as LayoutTemplate, layout: null, capacity: 0 })}>
+              <Select className="select" value={draft.layout_template} onChange={(e) => setDraft({ ...draft, layout_template: e.target.value as LayoutTemplate, layout: null, capacity: 0 })}>
                 {TEMPLATES.map((x) => <option key={x} value={x}>{t(`templates.${x}`)}</option>)}
-              </select>
+              </Select>
             </Field>
             {original && original !== draft.layout_template && <div className="alert">SP16: {t('objects.sp16')}</div>}
             <LayoutEditor template={draft.layout_template} layout={draft.layout} capacity={draft.capacity} onChange={(layout, capacity) => setDraft({ ...draft, layout, capacity })} />

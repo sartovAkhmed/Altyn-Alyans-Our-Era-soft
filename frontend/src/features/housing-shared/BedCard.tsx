@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, EmptyState, ErrorBox, Field, Loading } from '@/brand/components'
+import { Badge, Button, DateInput, EmptyState, ErrorBox, Field, Loading } from '@/brand/components'
 import { useBedCard, useCancelStay, useCheckoutStay, useConfirmStay, useExtendStay } from './api'
 import { formatDate, formatRange, todayISO } from './dates'
 import { PersonCard } from './PersonCard'
@@ -75,9 +75,7 @@ function StayActions({ stay, onMove }: { stay: Stay; onMove?: (stay: Stay) => vo
           <div className="caps">{t(`bedCard.actions.${action}`)}</div>
           {action !== 'cancel' && (
             <Field label={action === 'checkout' ? t('bedCard.checkoutDate') : t('bedCard.extendTo')}>
-              <input
-                className="input"
-                type="date"
+              <DateInput
                 value={date}
                 min={action === 'checkout' ? stay.date_from : stay.date_to}
                 max={action === 'checkout' ? stay.date_to : undefined}

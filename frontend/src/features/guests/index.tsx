@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
-import { Badge, Button, Card, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader } from '@/brand/components'
+import { Badge, Button, Card, DateInput, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
 import { useCamps } from '@/features/structure/api'
 import { BOOKING_STATUSES, useRefreshBlocking, useAssignGroup, useBooking, useBookings, useShortage, type Booking } from './api'
 import { BookingModal } from './BookingModal'
@@ -62,12 +62,12 @@ export default function GuestsPage() {
       )}
       <div className="toolbar">
           <Field label={t('status')}>
-            <select className="select" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <Select className="select" value={status} onChange={(e) => setStatus(e.target.value)}>
               <option value="">{t('common:all')}</option>
               {BOOKING_STATUSES.map((s) => <option key={s} value={s}>{t(`statuses.${s}`)}</option>)}
-            </select>
+            </Select>
           </Field>
-          <Field label={t('onDate')}><input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+          <Field label={t('onDate')}><DateInput value={date} onChange={(e) => setDate(e.target.value)} /></Field>
           <Field label={t('organization')}><input className="input" value={org} onChange={(e) => setOrg(e.target.value)} /></Field>
         </div>
       {refresh.data && <div className="alert alert-norm" style={{ marginBottom: 8 }}>{t('refreshResult', { blocked: refresh.data.blocked, unblocked: refresh.data.unblocked })}</div>}
@@ -120,9 +120,9 @@ export default function GuestsPage() {
       >
         <p>{t('groupHint', { n: chosen.length, org: chosen[0]?.organization })}</p>
         <Field label={t('common:camp')}>
-          <select className="select" value={groupCamp ?? camps.data?.[0]?.id ?? ''} onChange={(e) => setGroupCamp(Number(e.target.value))}>
+          <Select className="select" value={groupCamp ?? camps.data?.[0]?.id ?? ''} onChange={(e) => setGroupCamp(Number(e.target.value))}>
             {camps.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </Select>
         </Field>
         <ErrorBox error={group.error} />
       </Modal>

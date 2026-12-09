@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Card, EmptyState, ErrorBox, Field, Loading, PageHeader } from '@/brand/components'
+import { Button, Card, DateInput, EmptyState, ErrorBox, Field, Loading, PageHeader, Select } from '@/brand/components'
 import { PAGE_SIZE, useAudit } from './api'
 import { AUDIT_ACTIONS, AUDIT_OBJECTS, actionLabel, objectLabel } from './codes'
 import { diffSnapshots, formatDiffValue } from './diff'
@@ -21,17 +21,17 @@ export default function AuditPage() {
     <>
       <PageHeader title={t('title')} subtitle={<>{t('subtitle')}{q.data ? <> · {t('total', { n: q.data.count })}</> : null}</>} />
       <div className="toolbar">
-          <Field label={t('objectType')}><select className="select" value={f.object_type} onChange={(e) => set('object_type', e.target.value)}>
+          <Field label={t('objectType')}><Select className="select" value={f.object_type} onChange={(e) => set('object_type', e.target.value)}>
             <option value="">{t('objectTypeAll')}</option>
             {AUDIT_OBJECTS.map((o) => <option key={o} value={o}>{objectLabel(o, null)}</option>)}
-          </select></Field>
+          </Select></Field>
           <Field label={t('objectId')}><input className="input" value={f.object_id} placeholder={t('objectIdHint')} style={{ maxWidth: 140 }} onChange={(e) => set('object_id', e.target.value)} /></Field>
-          <Field label={t('action')}><select className="select" value={f.action} onChange={(e) => set('action', e.target.value)}>
+          <Field label={t('action')}><Select className="select" value={f.action} onChange={(e) => set('action', e.target.value)}>
             <option value="">{t('actionAll')}</option>
             {[...AUDIT_ACTIONS].sort((a, b) => actionLabel(a).localeCompare(actionLabel(b), i18n.language)).map((a) => <option key={a} value={a}>{actionLabel(a)}</option>)}
-          </select></Field>
-          <Field label={t('common:from')}><input className="input" type="date" value={f.from} onChange={(e) => set('from', e.target.value)} /></Field>
-          <Field label={t('common:to')}><input className="input" type="date" value={f.to} onChange={(e) => set('to', e.target.value)} /></Field>
+          </Select></Field>
+          <Field label={t('common:from')}><DateInput value={f.from} onChange={(e) => set('from', e.target.value)} /></Field>
+          <Field label={t('common:to')}><DateInput value={f.to} onChange={(e) => set('to', e.target.value)} /></Field>
           <Field label={t('reasonSearch')}><input className="input" value={f.q} onChange={(e) => set('q', e.target.value)} /></Field>
         </div>
       <ErrorBox error={q.error} />

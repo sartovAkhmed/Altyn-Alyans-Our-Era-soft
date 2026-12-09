@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/api/client'
-import { Button, ErrorBox, Field, Modal } from '@/brand/components'
+import { Button, DateInput, ErrorBox, Field, Modal } from '@/brand/components'
 import {
   PersonCard,
   RuleCheckView,
@@ -81,7 +81,7 @@ export function PlacementModal({ placement, onClose, onDone }: { placement: Plac
         <PersonCard person={placement.person} />
         <div className="row wrap" style={{ alignItems: 'flex-end' }}>
           <Field label={isMove ? t('placement.moveFrom') : t('housing:dates.from')}>
-            <input className="input" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+            <DateInput value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
           </Field>
           {isMove ? (
             <div className="muted" style={{ paddingBottom: 10 }}>
@@ -89,7 +89,7 @@ export function PlacementModal({ placement, onClose, onDone }: { placement: Plac
             </div>
           ) : (
             <Field label={t('housing:dates.to')}>
-              <input className="input" type="date" value={dateTo} min={dateFrom} onChange={(e) => setDateTo(e.target.value)} />
+              <DateInput value={dateTo} min={dateFrom} onChange={(e) => setDateTo(e.target.value)} />
             </Field>
           )}
         </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Card, EmptyState, ErrorBox, Field, Loading } from '@/brand/components'
+import { Button, Card, EmptyState, ErrorBox, Field, Loading, Select } from '@/brand/components'
 import { useBuildingDepartments, useBuildings, useDepartments, useStructureMutations, type BuildingDepartment } from './api'
 
 type Draft = { building: number | ''; department: number | ''; category: string; shift: string; sex: string; is_guest: boolean }
@@ -51,37 +51,37 @@ export default function Mapping() {
         }}
       >
         <Field label={t('common:building')}>
-          <select className="select" required value={d.building} onChange={(e) => setD({ ...d, building: e.target.value ? Number(e.target.value) : '' })}>
+          <Select className="select" required value={d.building} onChange={(e) => setD({ ...d, building: e.target.value ? Number(e.target.value) : '' })}>
             <option value="" />
             {buildings.data?.map((b) => <option key={b.id} value={b.id}>{b.code}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label={t('department')}>
-          <select className="select" value={d.department} onChange={(e) => setD({ ...d, department: e.target.value ? Number(e.target.value) : '' })}>
+          <Select className="select" value={d.department} onChange={(e) => setD({ ...d, department: e.target.value ? Number(e.target.value) : '' })}>
             <option value="">{t('anyValue')}</option>
             {departments.data?.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label={t('categoryL')}>
-          <select className="select" value={d.category} onChange={(e) => setD({ ...d, category: e.target.value })}>
+          <Select className="select" value={d.category} onChange={(e) => setD({ ...d, category: e.target.value })}>
             <option value="">{t('anyValue')}</option>
             <option value="ITR">{t('common:category.ITR')}</option>
             <option value="WORKER">{t('common:category.WORKER')}</option>
-          </select>
+          </Select>
         </Field>
         <Field label={t('shiftL')}>
-          <select className="select" value={d.shift} onChange={(e) => setD({ ...d, shift: e.target.value })}>
+          <Select className="select" value={d.shift} onChange={(e) => setD({ ...d, shift: e.target.value })}>
             <option value="">{t('anyValue')}</option>
             <option value="DAY">{t('common:shift.DAY')}</option>
             <option value="NIGHT">{t('common:shift.NIGHT')}</option>
-          </select>
+          </Select>
         </Field>
         <Field label={t('sexL')}>
-          <select className="select" value={d.sex} onChange={(e) => setD({ ...d, sex: e.target.value })}>
+          <Select className="select" value={d.sex} onChange={(e) => setD({ ...d, sex: e.target.value })}>
             <option value="">{t('anyValue')}</option>
             <option value="M">{t('common:sex.M')}</option>
             <option value="F">{t('common:sex.F')}</option>
-          </select>
+          </Select>
         </Field>
         <label className="row"><input type="checkbox" checked={d.is_guest} onChange={(e) => setD({ ...d, is_guest: e.target.checked })} /> {t('guests')}</label>
         <Button type="submit" loading={create.isPending}>{t('common:create')}</Button>

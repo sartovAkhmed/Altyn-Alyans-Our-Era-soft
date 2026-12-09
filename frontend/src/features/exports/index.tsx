@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, ErrorBox, Field, Loading, PageHeader } from '@/brand/components'
+import { Button, DateInput, ErrorBox, Field, Loading, PageHeader, Select } from '@/brand/components'
 import { useBuildings, useCamps } from '@/features/structure/api'
 import { useDeleteTemplate, useReports, useRunExport, useSaveTemplate, useTemplates, type ExportFormat, type ExportTemplate } from './api'
 import { cleanFilters, validFields } from './helpers'
@@ -45,23 +45,23 @@ export default function ExportsPage() {
   const labelOf = (k: string) => report?.fields.find((f) => f.key === k)?.label ?? k
   const filterInput = (k: string) => {
     const label = t(`filters.${k}`, { defaultValue: k })
-    if (DATE_KEYS.includes(k)) return <Field key={k} label={label}><input className="input" type="date" value={(filters[k] as string) ?? ''} onChange={(e) => setF(k, e.target.value)} /></Field>
+    if (DATE_KEYS.includes(k)) return <Field key={k} label={label}><DateInput value={(filters[k] as string) ?? ''} onChange={(e) => setF(k, e.target.value)} /></Field>
     if (k === 'camp')
       return (
         <Field key={k} label={label}>
-          <select className="select" value={(filters[k] as string) ?? ''} onChange={(e) => setF(k, e.target.value)}>
+          <Select className="select" value={(filters[k] as string) ?? ''} onChange={(e) => setF(k, e.target.value)}>
             <option value="">{t('common:all')}</option>
             {camps.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </Select>
         </Field>
       )
     if (k === 'building')
       return (
         <Field key={k} label={label}>
-          <select className="select" value={(filters[k] as string) ?? ''} onChange={(e) => setF(k, e.target.value)}>
+          <Select className="select" value={(filters[k] as string) ?? ''} onChange={(e) => setF(k, e.target.value)}>
             <option value="">{t('common:all')}</option>
             {buildings.data?.map((b) => <option key={b.id} value={b.id}>{b.code}</option>)}
-          </select>
+          </Select>
         </Field>
       )
     if (k === 'female_only') return <label key={k} className="row" style={{ minHeight: 44 }}><input type="checkbox" checked={!!filters[k]} onChange={(e) => setF(k, e.target.checked)} /> {label}</label>
@@ -79,9 +79,9 @@ export default function ExportsPage() {
           <ol className="ex-steps">
             <li className="ex-step">
               <div className="ex-step-head"><span className="ex-n">1</span><h2>{t('report')}</h2></div>
-              <select className="select" value={report.code} onChange={(e) => { setReport(e.target.value); setFilters({}) }} aria-label={t('report')}>
+              <Select className="select" value={report.code} onChange={(e) => { setReport(e.target.value); setFilters({}) }} aria-label={t('report')}>
                 {reports.data?.map((r) => <option key={r.code} value={r.code}>{r.title}</option>)}
-              </select>
+              </Select>
             </li>
             <li className="ex-step">
               <div className="ex-step-head">

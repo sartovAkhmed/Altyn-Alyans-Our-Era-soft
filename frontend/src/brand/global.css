@@ -523,3 +523,63 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--c-orange); wid
 .seg-sm button:hover { color: var(--c-black); }
 .seg-sm button[aria-pressed='true'] { background: var(--c-white); color: var(--c-black); box-shadow: 0 1px 2px #0000001f; }
 .addr-select { field-sizing: content; min-width: 2ch; }
+
+/* Select and date field: our own trigger + list/calendar, identical in every browser. */
+.sel { display: inline-flex; align-items: center; text-align: left; font: inherit; font-size: 15px; color: var(--c-black); cursor: pointer; min-width: 0; }
+button.select { padding-top: 0; padding-bottom: 0; }
+.sel-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sel[aria-expanded='true'] { border-color: var(--c-black); }
+.select.sel:disabled { background-color: var(--c-gray-200); color: var(--c-gray); cursor: not-allowed; }
+.sel-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.floating { z-index: 300; background: var(--c-white); border: 1px solid var(--c-gray-200); border-radius: var(--r-md); box-shadow: 0 12px 32px #0000001f, 0 2px 6px #00000014; overflow-y: auto; outline: none; }
+@media (prefers-reduced-motion: no-preference) { .floating { animation: float-in .12s ease-out; } }
+@keyframes float-in { from { opacity: 0; transform: translateY(-4px); } }
+.floating.above { animation-name: none; }
+.sel-list { padding: 6px; max-width: min(420px, calc(100vw - 16px)); }
+.sel-opt { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 8px 12px; border-radius: 8px; font-size: 14px; cursor: pointer; user-select: none; }
+.sel-opt-label { flex: 1; min-width: 0; }
+.sel-opt.active { background: var(--c-gray-100); }
+.sel-opt[aria-selected='true'] { font-weight: 500; }
+.sel-opt[aria-selected='true'] svg { color: var(--c-orange); flex: none; }
+.sel-opt[aria-disabled='true'] { color: var(--c-light); cursor: not-allowed; }
+
+.date-in { display: inline-flex; align-items: center; gap: 10px; text-align: left; font: inherit; font-size: 15px; color: var(--c-black); cursor: pointer; padding-top: 0; padding-bottom: 0; }
+.date-in-value { flex: 1; white-space: nowrap; }
+.date-in.is-empty .date-in-value { color: var(--c-gray); }
+.date-in-ico { flex: none; color: var(--c-gray); }
+.date-in:hover .date-in-ico, .date-in[aria-expanded='true'] .date-in-ico { color: var(--c-black); }
+.date-in[aria-expanded='true'] { border-color: var(--c-black); }
+.toolbar .date-in { min-height: 44px; }
+.cal { width: 300px; padding: 14px; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cal-title { font-size: 15px; font-weight: 500; }
+.cal-nav { width: 32px; height: 32px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: var(--c-black); }
+.cal-nav:hover { background: var(--c-gray-100); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal-wd { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: var(--c-gray); text-align: center; padding: 4px 0 6px; }
+.cal-wd.we { color: var(--c-light); }
+.cal-day { height: 36px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-size: 14px; color: var(--c-black); cursor: pointer; position: relative; }
+.cal-day:hover:not(:disabled) { background: var(--c-gray-100); }
+.cal-day.out { color: var(--c-light); }
+.cal-day.today { box-shadow: inset 0 0 0 1px var(--c-gray-400); }
+.cal-day.sel { background: var(--c-black); color: var(--c-white); box-shadow: none; }
+.cal-day.sel:hover { background: var(--c-black); }
+.cal-day:disabled { color: var(--c-gray-300); cursor: not-allowed; text-decoration: line-through; }
+.cal-day:focus-visible { outline: 2px solid var(--c-orange); outline-offset: 1px; }
+.cal-foot { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--c-gray-200); }
+.cal-link { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: var(--c-black); cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+.cal-link:hover:not(:disabled) { background: var(--c-gray-100); }
+.cal-link.muted { color: var(--c-gray); }
+.cal-link:disabled { color: var(--c-light); cursor: not-allowed; }
+
+/* Address line: selects as large text, date as a pill. */
+.addr-select.sel { display: inline-flex; padding-right: 26px; }
+.addr-date { padding: 0 4px 0 12px; }
+.addr-date .date-in.addr-date-in { min-height: 32px; height: 32px; border: 0; padding: 0 8px; background: transparent; font-size: 14px; border-radius: var(--r-pill); }
+.addr-date .date-in.addr-date-in:hover { background: var(--c-gray-100); }
+.sel.fm-lens-select { min-height: 38px; height: 38px; padding: 0 34px 0 12px; font-size: 13px; width: auto; }
+.addr-select.sel { font-size: 34px; font-weight: 300; }
+@media (max-width: 640px) { .addr-select.sel { font-size: 24px; } }
+/* Filters in page headers match the toolbar height. */
+.page-head .select, .page-head .input, .toolbar .date-in { min-height: 44px; height: 44px; }
+.page-head .select { width: auto; min-width: 180px; }

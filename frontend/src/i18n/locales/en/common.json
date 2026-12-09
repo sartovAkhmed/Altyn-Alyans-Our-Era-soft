@@ -120,5 +120,10 @@
     "instructor": "Mark who came to a session",
     "audit": "Who changed what and when",
     "settings": "Buildings, floors, plans and housing rules"
-  }
+  },
+  "pickDate": "Pick a date",
+  "prevMonth": "Previous month",
+  "nextMonth": "Next month",
+  "today": "Today",
+  "clearDate": "Clear"
 }

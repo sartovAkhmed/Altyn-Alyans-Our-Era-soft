@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ViewSwitch } from './ViewSwitch'
+import { DateInput } from '@/brand/components'
 
 export function DormBar({ where, date, onDate }: { where: ReactNode; date: string; onDate: (d: string) => void }) {
   const { t } = useTranslation('common')
@@ -13,7 +14,7 @@ export function DormBar({ where, date, onDate }: { where: ReactNode; date: strin
           {where}
           <label className="addr-date">
             <span>{t('housing:select.on')}</span>
-            <input type="date" value={date} onChange={(e) => e.target.value && onDate(e.target.value)} aria-label={t('date')} />
+            <DateInput className="addr-date-in" value={date} onChange={(e) => e.target.value && onDate(e.target.value)} aria-label={t('date')} required />
           </label>
         </div>
       </div>

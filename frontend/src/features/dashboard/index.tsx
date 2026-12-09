@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Card, ErrorBox, Loading, PageHeader } from '@/brand/components'
+import { Card, ErrorBox, Loading, PageHeader, Select } from '@/brand/components'
 import { colors } from '@/brand/tokens'
 import { useAuth } from '@/app/auth'
 import { actionLabel, objectLabel } from '@/features/audit/codes'
@@ -48,14 +48,14 @@ export default function DashboardPage() {
         actions={
           <div className="row">
           {housing && how.hidden && <button type="button" className="btn btn-secondary btn-sm" onClick={how.show}>{t('how.show')}</button>}
-          {multiCamp && <select className="select" style={{ width: 'auto' }} value={camp ?? ''} onChange={(e) => setCamp(e.target.value ? Number(e.target.value) : undefined)} aria-label={t('common:camp')}>
+          {multiCamp && <Select className="select" style={{ width: 'auto' }} value={camp ?? ''} onChange={(e) => setCamp(e.target.value ? Number(e.target.value) : undefined)} aria-label={t('common:camp')}>
             <option value="">{t('allCamps')}</option>
             {camps.data?.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
-          </select>}
+          </Select>}
           </div>
         }
       />

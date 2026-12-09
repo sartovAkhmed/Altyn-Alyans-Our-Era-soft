@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
-import { Badge, Button, EmptyState, ErrorBox, Loading, Modal } from '@/brand/components'
+import { Badge, Button, EmptyState, ErrorBox, Loading, Modal, Select } from '@/brand/components'
 import {
   BedCard,
   StructureSelect,
@@ -403,7 +403,7 @@ export default function FloorMapPage() {
                 <button key={k} type="button" aria-pressed={(filters.sex ?? '') === v} title={v ? t(`filters.${k}`) : undefined} onClick={() => setFilters((f) => ({ ...f, sex: v || undefined }))}>{t(`lens.${k}`)}</button>
               ))}
             </div>
-            <select
+            <Select
               className="fm-lens-select"
               aria-label={t('filters.department')}
               value={filters.department ?? ''}
@@ -411,7 +411,7 @@ export default function FloorMapPage() {
             >
               <option value="">{t('lens.anyDept')}</option>
               {departments.map((d) => <option key={d} value={d}>{d}</option>)}
-            </select>
+            </Select>
             {filtering && (
               <Button variant="ghost" size="sm" onClick={() => setFilters({})}>
                 {t('filters.reset')}

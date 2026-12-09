@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, ErrorBox, Field, Loading, Modal } from '@/brand/components'
+import { Badge, Button, DateInput, ErrorBox, Field, Loading, Modal, Select } from '@/brand/components'
 import { useCamps } from '@/features/structure/api'
 import { useAssign, useCancelBooking, useOptions, useReissueCode, useSaveBooking, type Booking, type BookingInput } from './api'
 import { defaultCamp, todayIso } from './helpers'
@@ -39,21 +39,21 @@ export function BookingModal({ booking, onClose }: { booking: Booking | null; on
           <Field label={t('externalId')}><input className="input" value={form.external_id ?? ''} onChange={(e) => set('external_id', e.target.value)} placeholder="Г-003" /></Field>
           <Field label={t('fullName')}><input className="input" required value={form.full_name ?? ''} onChange={(e) => set('full_name', e.target.value)} /></Field>
           <Field label={t('sex')}>
-            <select className="select" value={form.sex} onChange={(e) => set('sex', e.target.value)}>
+            <Select className="select" value={form.sex} onChange={(e) => set('sex', e.target.value)}>
               <option value="M">{t('common:sex.M')}</option>
               <option value="F">{t('common:sex.F')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={t('organization')}><input className="input" value={form.organization ?? ''} onChange={(e) => set('organization', e.target.value)} /></Field>
           <Field label={t('purpose')}><input className="input" value={form.purpose ?? ''} onChange={(e) => set('purpose', e.target.value)} /></Field>
           <Field label={t('email')}><input className="input" type="email" value={form.email ?? ''} onChange={(e) => set('email', e.target.value)} /></Field>
-          <Field label={t('dateFrom')}><input className="input" type="date" required value={form.date_from ?? ''} onChange={(e) => set('date_from', e.target.value)} /></Field>
-          <Field label={t('dateTo')}><input className="input" type="date" required value={form.date_to ?? ''} onChange={(e) => set('date_to', e.target.value)} /></Field>
+          <Field label={t('dateFrom')}><DateInput required value={form.date_from ?? ''} onChange={(e) => set('date_from', e.target.value)} /></Field>
+          <Field label={t('dateTo')}><DateInput required value={form.date_to ?? ''} onChange={(e) => set('date_to', e.target.value)} /></Field>
           <Field label={t('common:camp')}>
-            <select className="select" value={form.camp ?? ''} onChange={(e) => set('camp', e.target.value ? Number(e.target.value) : null)}>
+            <Select className="select" value={form.camp ?? ''} onChange={(e) => set('camp', e.target.value ? Number(e.target.value) : null)}>
               <option value="">—</option>
               {camps.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            </Select>
           </Field>
         </div>
         <div className="muted">{t('halfOpenHint')}</div>
@@ -72,9 +72,9 @@ export function BookingModal({ booking, onClose }: { booking: Booking | null; on
           {booking.status === 'blocked' && <div className="alert alert-alarm">{booking.block_reason?.text ?? t('blocked')}</div>}
           <div className="row">
             <span className="muted">{t('common:camp')}:</span>
-            <select className="select" style={{ width: 'auto' }} value={campId ?? ''} onChange={(e) => setCampSel(Number(e.target.value))}>
+            <Select className="select" style={{ width: 'auto' }} value={campId ?? ''} onChange={(e) => setCampSel(Number(e.target.value))}>
               {camps.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            </Select>
           </div>
           {booking.sex === 'F' && <div className="muted">{t('femaleHint')}</div>}
           {options.isLoading && <Loading />}

@@ -2,7 +2,7 @@
 import { useLayoutEffect, useMemo, useState, type UIEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { Badge, Button, EmptyState, ErrorBox, Field, Loading, PageHeader } from '@/brand/components'
+import { Badge, Button, DateInput, EmptyState, ErrorBox, Field, Loading, PageHeader } from '@/brand/components'
 import {
   StructureSelect,
   addDays,
@@ -114,13 +114,13 @@ export default function TimelinePage() {
   return (
     <div>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
-      <div className="row wrap" style={{ alignItems: 'flex-end', marginBottom: 12, gap: 12 }}>
+      <div className="toolbar">
         <StructureSelect value={structure} onChange={setStructure} levels="building" allowAllBuildings />
         <Field label={t('common:from')}>
-          <input className="input" type="date" value={from} onChange={(e) => e.target.value && setFrom(e.target.value)} />
+          <DateInput value={from} onChange={(e) => e.target.value && setFrom(e.target.value)} />
         </Field>
         <Field label={t('common:to')}>
-          <input className="input" type="date" value={to} min={addDays(from, 1)} onChange={(e) => e.target.value && setTo(e.target.value)} />
+          <DateInput value={to} min={addDays(from, 1)} onChange={(e) => e.target.value && setTo(e.target.value)} />
         </Field>
         <Field label={t('search')}>
           <input className="input" value={q} placeholder={t('searchPlaceholder')} onChange={(e) => setQ(e.target.value)} />

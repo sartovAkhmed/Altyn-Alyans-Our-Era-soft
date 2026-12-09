@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Field } from '@/brand/components'
+import { Field, Select } from '@/brand/components'
 import { useAuth } from '@/app/auth'
 import { useBuildings, useCamps, useFloors } from './api'
 import './housing.css'
@@ -75,23 +75,23 @@ export function StructureSelect({
   if (variant === 'address') {
     return (
       <div className="addr" role="group" aria-label={t('select.where')}>
-        <select className="addr-select" aria-label={t('select.camp')} value={value.camp ?? ''} onChange={(e) => onChange({ camp: num(e.target.value), building: null, floor: null })}>
+        <Select variant="address" aria-label={t('select.camp')} value={value.camp ?? ''} onChange={(e) => onChange({ camp: num(e.target.value), building: null, floor: null })}>
           {value.camp == null && <option value="">{t('select.camp')}</option>}
           {camps.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
+        </Select>
         {levels !== 'camp' && (
           <>
             <span className="addr-sep" aria-hidden>/</span>
-            <select className="addr-select" aria-label={t('select.building')} value={value.building ?? ''} onChange={(e) => onChange({ ...value, building: num(e.target.value), floor: null })}>
+            <Select variant="address" aria-label={t('select.building')} value={value.building ?? ''} onChange={(e) => onChange({ ...value, building: num(e.target.value), floor: null })}>
               <option value="">{allowAllBuildings ? t('common:all') : t('select.building')}</option>
               {buildings.data?.map((b) => <option key={b.id} value={b.id}>{b.code}</option>)}
-            </select>
+            </Select>
           </>
         )}
         {levels === 'floor' && (
           <>
             <span className="addr-sep" aria-hidden>/</span>
-            <select className="addr-select" aria-label={t('select.floor')} value={value.floor ?? ''} onChange={(e) => onChange({ ...value, floor: num(e.target.value) })}>
+            <Select variant="address" aria-label={t('select.floor')} value={value.floor ?? ''} onChange={(e) => onChange({ ...value, floor: num(e.target.value) })}>
               {value.floor == null && <option value="">{t('select.floor')}</option>}
               {floors.data?.map((f) => (
                 <option key={f.id} value={f.id}>
@@ -99,7 +99,7 @@ export function StructureSelect({
                   {f.is_female ? ` ${t('select.female')}` : ''}
                 </option>
               ))}
-            </select>
+            </Select>
           </>
         )}
       </div>
@@ -109,7 +109,7 @@ export function StructureSelect({
   return (
     <div className="hs-select-row">
       <Field label={t('select.camp')}>
-        <select
+        <Select
           className="select"
           value={value.camp ?? ''}
           onChange={(e) => onChange({ camp: num(e.target.value), building: null, floor: null })}
@@ -120,11 +120,11 @@ export function StructureSelect({
               {c.name}
             </option>
           ))}
-        </select>
+        </Select>
       </Field>
       {levels !== 'camp' && (
         <Field label={t('select.building')}>
-          <select
+          <Select
             className="select"
             value={value.building ?? ''}
             onChange={(e) => onChange({ ...value, building: num(e.target.value), floor: null })}
@@ -136,12 +136,12 @@ export function StructureSelect({
                 {b.name ? ` — ${b.name}` : ''}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       )}
       {levels === 'floor' && (
         <Field label={t('select.floor')}>
-          <select className="select" value={value.floor ?? ''} onChange={(e) => onChange({ ...value, floor: num(e.target.value) })}>
+          <Select className="select" value={value.floor ?? ''} onChange={(e) => onChange({ ...value, floor: num(e.target.value) })}>
             {value.floor == null && <option value="">{t('select.choose')}</option>}
             {floors.data?.map((f) => (
               <option key={f.id} value={f.id}>
@@ -149,7 +149,7 @@ export function StructureSelect({
                 {f.is_female ? ` ${t('select.female')}` : ''}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       )}
     </div>

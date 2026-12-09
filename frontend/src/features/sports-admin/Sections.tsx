@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, ErrorBox, Field, Loading, Modal, PageHeader } from '@/brand/components'
+import { Button, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
 import { useDeleteResource, useResource, useSaveResource, type ActivityType, type Section, type SportObject } from './api'
 
 type Draft = { id?: number; name: string; sport_object: number | null; activity_type: number | null; instructor: number | null; instructor_name: string; capacity_override: number | null; cancel_window_minutes: number | null }
@@ -44,19 +44,19 @@ export default function Sections() {
           <div className="col" style={{ gap: 12 }}>
             <Field label={t('sections.name')}><input className="input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
             <Field label={t('sections.object')}>
-              <select className="select" value={draft.sport_object ?? ''} onChange={(e) => setDraft({ ...draft, sport_object: numOrNull(e.target.value) })}>
+              <Select className="select" value={draft.sport_object ?? ''} onChange={(e) => setDraft({ ...draft, sport_object: numOrNull(e.target.value) })}>
                 <option value="">—</option>{objects.data?.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-              </select>
+              </Select>
             </Field>
             <Field label={t('sections.type')}>
-              <select className="select" value={draft.activity_type ?? ''} onChange={(e) => setDraft({ ...draft, activity_type: numOrNull(e.target.value) })}>
+              <Select className="select" value={draft.activity_type ?? ''} onChange={(e) => setDraft({ ...draft, activity_type: numOrNull(e.target.value) })}>
                 <option value="">—</option>{types.data?.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-              </select>
+              </Select>
             </Field>
             <Field label={t('sections.instructor')}>
-              <select className="select" value={draft.instructor ?? ''} onChange={(e) => setDraft({ ...draft, instructor: e.target.value ? Number(e.target.value) : null })}>
+              <Select className="select" value={draft.instructor ?? ''} onChange={(e) => setDraft({ ...draft, instructor: e.target.value ? Number(e.target.value) : null })}>
                 <option value="">—</option>{instructors.data?.map((u) => <option key={u.id} value={u.id}>{u.full_name}</option>)}
-              </select>
+              </Select>
             </Field>
             <Field label={t('sections.instructorName')}><input className="input" value={draft.instructor_name} onChange={(e) => setDraft({ ...draft, instructor_name: e.target.value })} /></Field>
             <Field label={t('sections.capacityOverride')}><input className="input" type="number" min={1} value={draft.capacity_override ?? ''} onChange={(e) => setDraft({ ...draft, capacity_override: numOrNull(e.target.value) })} /></Field>

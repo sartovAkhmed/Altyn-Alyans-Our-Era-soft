@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader } from '@/brand/components'
+import { Badge, Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
 import { addDays, formatDateTime, isoToLocalInput, localInputToIso, todayKey } from '../sports-worker/format'
 import { useAdminCancelBooking, usePatchSession, useResource, useRoster, type AdminSession, type Section } from './api'
 
@@ -32,10 +32,10 @@ export default function Sessions() {
       <PageHeader title={t('sessions.title')} />
       <div className="toolbar">
         <Field label={t('templates.section')}>
-          <select className="select" style={{ minWidth: 320 }} value={sectionId ?? ''} onChange={(e) => setSectionId(e.target.value ? Number(e.target.value) : null)}>
+          <Select className="select" style={{ minWidth: 320 }} value={sectionId ?? ''} onChange={(e) => setSectionId(e.target.value ? Number(e.target.value) : null)}>
             <option value="">{t('templates.pickSection')}</option>
             {sections.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
+          </Select>
         </Field>
       </div>
       {!sectionId && <EmptyState>{t('templates.pickSectionHint')}</EmptyState>}

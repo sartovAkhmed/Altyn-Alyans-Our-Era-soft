@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { Button, ErrorBox, Loading } from '@/brand/components'
+import { Button, DateInput, ErrorBox, Loading, Select } from '@/brand/components'
 import { useOnline } from '@/offline/useCachedQuery'
 import { addDays, formatDateTime, todayKey, weekdayName } from './format'
 import { WEEKDAYS } from './helpers'
@@ -33,10 +33,10 @@ export default function Recurring() {
       {!online && <div className="alert">{t('recurring.offline')}</div>}
       <div className="col">
         <div className="caps" style={{ fontSize: 14 }}>{t('recurring.section')}</div>
-        <select className="select" style={{ minHeight: 56, fontSize: 18 }} value={section ?? ''} onChange={(e) => setSection(e.target.value ? Number(e.target.value) : null)}>
+        <Select className="select" style={{ minHeight: 56, fontSize: 18 }} value={section ?? ''} onChange={(e) => setSection(e.target.value ? Number(e.target.value) : null)}>
           <option value="">—</option>
           {sections.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-        </select>
+        </Select>
       </div>
       <div className="col">
         <div className="caps" style={{ fontSize: 14 }}>{t('recurring.weekdays')}</div>
@@ -54,7 +54,7 @@ export default function Recurring() {
       </div>
       <div className="col">
         <div className="caps" style={{ fontSize: 14 }}>{t('recurring.until')}</div>
-        <input type="date" className="input" style={{ minHeight: 56, fontSize: 18 }} value={until} onChange={(e) => setUntil(e.target.value)} />
+        <DateInput style={{ minHeight: 56, fontSize: 18 }} value={until} onChange={(e) => setUntil(e.target.value)} />
         <div className="muted" style={{ fontSize: 16 }}>{t('recurring.untilHint')}</div>
       </div>
       <Button size="lg" loading={rec.isPending} disabled={!online || !section || days.length === 0} onClick={() => section && rec.mutate({ section, weekdays: [...days].sort((a, b) => a - b), until: until || undefined })}>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, ErrorBox, Field, Modal } from '@/brand/components'
+import { Badge, Button, ErrorBox, Field, Modal, Select } from '@/brand/components'
 import { useCamps, useDepartments } from '@/features/structure/api'
 import { useDeactivate, useLinkEmail, useSaveEmployee, type Employee, type EmployeeInput } from './api'
 import { overriddenFields } from './helpers'
@@ -51,35 +51,35 @@ export function EmployeeModal({ employee, onClose }: { employee: Employee | null
           <Field label={t('tabNumber')}><input className="input" required value={f.tab_number ?? ''} onChange={(e) => set('tab_number', e.target.value)} /></Field>
           <Field label={t('fullName')}><input className="input" required value={f.full_name ?? ''} onChange={(e) => set('full_name', e.target.value)} /></Field>
           <Field label={t('sex')}>
-            <select className="select" value={f.sex} onChange={(e) => set('sex', e.target.value)}>
+            <Select className="select" value={f.sex} onChange={(e) => set('sex', e.target.value)}>
               <option value="M">{t('common:sex.M')}</option>
               <option value="F">{t('common:sex.F')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={t('department')}>
-            <select className="select" value={f.department ?? ''} onChange={(e) => set('department', e.target.value ? Number(e.target.value) : null)}>
+            <Select className="select" value={f.department ?? ''} onChange={(e) => set('department', e.target.value ? Number(e.target.value) : null)}>
               <option value="">—</option>
               {departments.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label={t('position')}><input className="input" value={f.position ?? ''} onChange={(e) => set('position', e.target.value)} /></Field>
           <Field label={t('category')}>
-            <select className="select" value={f.category} onChange={(e) => set('category', e.target.value)}>
+            <Select className="select" value={f.category} onChange={(e) => set('category', e.target.value)}>
               <option value="ITR">{t('common:category.ITR')}</option>
               <option value="WORKER">{t('common:category.WORKER')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={t('common:camp')}>
-            <select className="select" required value={f.camp ?? ''} onChange={(e) => set('camp', Number(e.target.value))}>
+            <Select className="select" required value={f.camp ?? ''} onChange={(e) => set('camp', Number(e.target.value))}>
               <option value="" />
               {camps.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label={t('shift')}>
-            <select className="select" value={f.shift} onChange={(e) => set('shift', e.target.value)}>
+            <Select className="select" value={f.shift} onChange={(e) => set('shift', e.target.value)}>
               <option value="DAY">{t('common:shift.DAY')}</option>
               <option value="NIGHT">{t('common:shift.NIGHT')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={t('rotationGroup')}><input className="input" value={f.rotation_group ?? ''} onChange={(e) => set('rotation_group', e.target.value)} placeholder="3Б" /></Field>
           {!employee && <Field label={t('email')}><input className="input" type="email" onChange={(e) => set('email', e.target.value || null)} /></Field>}
