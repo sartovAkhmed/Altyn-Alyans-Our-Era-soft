@@ -358,8 +358,8 @@ h2 + p.sub{margin-top:22px;max-width:620px;font-size:clamp(17px,2.1vw,22px);colo
 .apanel .hd b{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .chip{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:#e7f4ec;color:#1f7a45;white-space:nowrap}
 .chip.full{background:#fde8e2;color:var(--r)}.chip.me{background:#fff0e3;color:#c45200}.chip.off{background:#eee;color:#777}
-.apanel .fl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7a7a7a;margin:12px 0 6px}
-.apanel .in{border:1px solid #dcdcdc;border-radius:8px;padding:10px 12px;font-size:14px;background:#fcfcfc}
+.apanel .alab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7a7a7a;margin:12px 0 6px}
+.apanel .afield{border:1px solid #dcdcdc;border-radius:8px;padding:10px 12px;font-size:14px;background:#fcfcfc}
 .apanel .act{width:100%;margin-top:12px;padding:13px;border-radius:8px;background:#111;color:#fff;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;transition:transform .15s,background .2s}
 .apanel .act:active{transform:scale(.98)}
 .apanel .act.q{background:var(--o)}.apanel .act.ghost{background:#fff;color:#111;box-shadow:inset 0 0 0 1px #d6d6d6}.apanel .act.danger{background:#fff;color:var(--r);box-shadow:inset 0 0 0 1px #f2c2b4}
@@ -370,9 +370,9 @@ h2 + p.sub{margin-top:22px;max-width:620px;font-size:clamp(17px,2.1vw,22px);colo
 .trow:last-of-type{border-bottom:0}
 .trow small{display:block;color:#8a8a8a;font-size:12px;margin-top:2px}
 button.trow:hover b{color:var(--o)}
-.step{display:inline-grid;grid-template-columns:30px 30px 30px;align-items:center;gap:4px;flex:none}
-.step button{width:30px;height:30px;border-radius:8px;box-shadow:inset 0 0 0 1px #dcdcdc;font-size:17px;line-height:1}
-.step span{text-align:center;font-variant-numeric:tabular-nums}
+.stp{display:inline-grid;grid-template-columns:30px 30px 30px;align-items:center;gap:4px;flex:none}
+.stp button{width:30px;height:30px;border-radius:8px;box-shadow:inset 0 0 0 1px #dcdcdc;font-size:17px;line-height:1}
+.stp span{text-align:center;font-variant-numeric:tabular-nums}
 .prow2{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f2f2f2;font-size:13.5px}
 .prow2 .tg{padding:6px 10px;border-radius:99px;font-size:12px;box-shadow:inset 0 0 0 1px #d9d9d9;color:#666}
 .prow2 .tg.on{background:var(--n);color:#fff;box-shadow:none}
@@ -1424,7 +1424,7 @@ function render() {
   hud();
   if (S.mode === 'worker' && t < 0) {
     P.innerHTML = `<div class="hd"><b>Бронь на ${d.title.toLowerCase()}</b>${d.off ? '<span class="chip off">отменено</span>' : '<span class="chip">идёт запись</span>'}</div>
-      <div class="fl">Выберите команду</div>` + d.teams.map((x, i) => `<button class="trow" data-act="sel" data-t="${i}"><div><b>${x.name}</b><small>${Math.min(x.players.length, x.cap)} из ${x.cap} шкафчиков</small></div>${chip(x, i)}</button>`).join('');
+      <div class="alab">Выберите команду</div>` + d.teams.map((x, i) => `<button class="trow" data-act="sel" data-t="${i}"><div><b>${x.name}</b><small>${Math.min(x.players.length, x.cap)} из ${x.cap} шкафчиков</small></div>${chip(x, i)}</button>`).join('');
   } else if (S.mode === 'worker') {
     const mine = tm.players.some(p => p.mine), cur = mineIn(), full = tm.players.length >= tm.cap, q = tm.queue.includes(ME.name);
     let btn;
@@ -1434,17 +1434,17 @@ function render() {
     else if (q) btn = '<button class="act" disabled>Вы в очереди</button>';
     else btn = full ? '<button class="act q" data-act="book">Встать в очередь</button>' : '<button class="act" data-act="book">Забронировать шкафчик</button>';
     P.innerHTML = `<div class="hd"><b>Бронь · ${tm.name}</b>${chip(tm, t)}</div>
-      <div class="fl">Ваша койка</div><div class="in">${ME.bed} · ${ME.name}</div>
+      <div class="alab">Ваша койка</div><div class="afield">${ME.bed} · ${ME.name}</div>
       ${btn}
       <p class="note">${mine ? 'Отмена до 17:00, за час до начала. Место сразу уйдёт первому в очереди.' : full ? `В очереди: ${tm.queue.length}. Освободится место, придёт уведомление.` : 'Занятие не пересекается с вашей сменой: дневная, до 17:00.'}</p>
       <button class="aback" data-act="sel" data-t="-1">Все команды</button>`;
   } else if (t < 0) {
     P.innerHTML = `<div class="hd"><b>Админ спорта · ${d.title}</b><span class="chip ${d.off ? 'off' : ''}">${d.off ? 'отменено' : d.time}</span></div>
-      <div class="fl">Шкафчики по командам: + добавляет, − убирает</div>` + d.teams.map((x, i) => `<div class="trow"><button data-act="sel" data-t="${i}" style="text-align:left"><b>${x.name}</b><small>${x.players.length} записано${x.queue.length ? ` · очередь ${x.queue.length}` : ''}</small></button><div class="step"><button data-act="cap" data-t="${i}" data-d="-1" aria-label="Меньше">−</button><span>${x.cap}</span><button data-act="cap" data-t="${i}" data-d="1" aria-label="Больше">+</button></div></div>`).join('') +
+      <div class="alab">Шкафчики по командам: + добавляет, − убирает</div>` + d.teams.map((x, i) => `<div class="trow"><button data-act="sel" data-t="${i}" style="text-align:left"><b>${x.name}</b><small>${x.players.length} записано${x.queue.length ? ` · очередь ${x.queue.length}` : ''}</small></button><div class="stp"><button data-act="cap" data-t="${i}" data-d="-1" aria-label="Меньше">−</button><span>${x.cap}</span><button data-act="cap" data-t="${i}" data-d="1" aria-label="Больше">+</button></div></div>`).join('') +
       `<button class="act ${d.off ? '' : 'danger'}" data-act="off">${d.off ? 'Вернуть занятие' : 'Отменить занятие'}</button><p class="note">Отмена и изменения лимитов пишутся в журнал. Игроки получают уведомление.</p>`;
   } else {
-    P.innerHTML = `<div class="hd"><b>Команда · ${tm.name}</b><div class="step"><button data-act="cap" data-t="${t}" data-d="-1" aria-label="Меньше">−</button><span>${tm.cap}</span><button data-act="cap" data-t="${t}" data-d="1" aria-label="Больше">+</button></div></div>
-      <div class="fl">Посещение · пришли ${tm.players.filter(p => p.came).length} из ${tm.players.length}</div>` +
+    P.innerHTML = `<div class="hd"><b>Команда · ${tm.name}</b><div class="stp"><button data-act="cap" data-t="${t}" data-d="-1" aria-label="Меньше">−</button><span>${tm.cap}</span><button data-act="cap" data-t="${t}" data-d="1" aria-label="Больше">+</button></div></div>
+      <div class="alab">Посещение · пришли ${tm.players.filter(p => p.came).length} из ${tm.players.length}</div>` +
       (tm.players.length ? tm.players.map((p, i) => `<div class="prow2"><span>${i + 1}. ${p.name}${p.mine ? ' (вы)' : ''}</span><button class="tg ${p.came ? 'on' : ''}" data-act="came" data-i="${i}">${p.came ? 'пришёл' : 'отметить'}</button></div>`).join('') : '<p class="note">Пока никто не записан.</p>') +
       (tm.queue.length ? `<p class="note">В очереди: ${tm.queue.join(', ')}. Увеличьте лимит, и они запишутся автоматически.</p>` : '') +
       `<p class="note">Отметка с 17:45 до 21:30. Можно нажимать прямо на шкафчики в 3D.</p><button class="aback" data-act="sel" data-t="-1">Все команды</button>`;
