@@ -1,11 +1,12 @@
 // Compact 3D building for sheets (dashboard, decisions): the same maquette as «Общежитие 3D», read-only overview.
-import { Suspense, lazy, useMemo, useRef } from 'react'
+import { Suspense, lazy, useMemo, useRef, useState } from 'react'
 import { useQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/api/client'
 import { Loading } from '@/brand/components'
 import { housingKeys, useFloors, type FloorMap } from '@/features/housing-shared'
-import { BED_STATUS, buildModel, type Room3D } from './model'
+import { buildModel, type BedLook, type Room3D } from './model'
+import { Legend } from './Panels'
 import type { SceneHandle } from './Scene'
 import { SceneDock, useSceneKeys } from './Controls'
 import './dorm3d.css'
@@ -28,6 +29,7 @@ export function Building3DPreview({ buildingId, date, height = 440 }: { building
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const model = useMemo(() => (ready ? buildModel(maps.map((q) => q.data!)) : null), [ready, key])
   const keys = useSceneKeys(scene)
+  const [highlight, setHighlight] = useState<BedLook | null>(null)
 
   return (
     <div className="d3-preview">
@@ -48,18 +50,16 @@ export function Building3DPreview({ buildingId, date, height = 440 }: { building
               floorLabel={(n, female) => (female ? t('floorFemale', { n }) : t('floor', { n }))}
               onSelectRoom={noop as (r: Room3D | null) => void}
               onHoverRoom={noop as (r: Room3D | null) => void}
+              highlight={highlight}
             />
           </Suspense>
         )}
-        {model && <SceneDock scene={scene} floorPick={false} />}
-      </div>
-      <div className="d3-preview-legend">
-        {(['free', 'occupied', 'partner_away', 'guest', 'repair'] as const).map((k) => (
-          <span key={k}>
-            <span className="d3-legend-chip" style={{ background: BED_STATUS[k] }} />
-            {t(`bedState.${k}`)}
-          </span>
-        ))}
+        {model && (
+          <>
+            <Legend mode="occupancy" model={model} value={highlight} onChange={setHighlight} />
+            <SceneDock scene={scene} floorPick={false} />
+          </>
+        )}
       </div>
     </div>
   )

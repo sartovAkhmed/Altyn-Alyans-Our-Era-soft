@@ -8,6 +8,7 @@ import type { FloorMap, MapBed } from '@/features/housing-shared'
 import { BED_STATUS, bedLook, buildModel, shortCode, type Room3D } from '@/features/dorm-3d/model'
 import type { SceneHandle } from '@/features/dorm-3d/Scene'
 import { SceneDock } from '@/features/dorm-3d/Controls'
+import { BedIcon } from '@/features/dorm-3d/Panels'
 import '@/features/dorm-3d/dorm3d.css'
 
 const DormScene = lazy(() => import('@/features/dorm-3d/Scene').then((m) => ({ default: m.DormScene })))
@@ -128,7 +129,7 @@ export function MyBed3D() {
         </span>
         {(['free', 'booked', 'occupied', 'partner_away', 'guest'] as const).map((k) => (
           <span key={k} className="wk3d-legend-item">
-            <span className="d3-legend-chip" style={{ background: BED_STATUS[k] }} />
+            <BedIcon look={k} size={24} />
             {t(`dorm3d:bedState.${k}`)}
           </span>
         ))}

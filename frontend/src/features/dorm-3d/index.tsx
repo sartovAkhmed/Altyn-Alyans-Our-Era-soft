@@ -19,7 +19,7 @@ import {
   type StructureValue,
   DormBar,
 } from '@/features/housing-shared'
-import { bedLook, buildModel, shortCode, type Room3D, type ViewMode } from './model'
+import { bedLook, buildModel, shortCode, type BedLook, type Room3D, type ViewMode } from './model'
 import { RoomPanel, BuildingPanel, Legend } from './Panels'
 import type { SceneHandle } from './Scene'
 import { HoverChip, SceneDock, useSceneKeys } from './Controls'
@@ -38,6 +38,7 @@ export default function Dorm3DPage() {
   const [selected, setSelected] = useState<Room3D | null>(null)
   const [selectedBed, setSelectedBed] = useState<number | null>(null)
   const [hover, setHover] = useState<Room3D | null>(null)
+  const [highlight, setHighlight] = useState<BedLook | null>(null)
   const scene = useRef<SceneHandle>(null)
 
   const onStructure = useCallback((v: StructureValue) => {
@@ -153,6 +154,7 @@ export default function Dorm3DPage() {
                 onSelectBed={selectBed}
                 onHoverRoom={setHover}
                 onFocusFloor={focusOn}
+                highlight={highlight}
               />
             </Suspense>
           )}
@@ -167,7 +169,7 @@ export default function Dorm3DPage() {
                 <span className="muted">{t('hud.free', { n: model.freeBeds })}</span>
               </div>
               <HoverChip room={hover} except={selectedRoom?.room.id} />
-              <Legend mode={mode} />
+              <Legend mode={mode} model={model} value={highlight} onChange={setHighlight} />
               <SceneDock scene={scene} />
             </>
           )}

@@ -21,6 +21,7 @@ import {
   floorY,
   roomFurniture,
   shortCode,
+  type BedLook,
   type BedSlot,
   type Building3D,
   type Floor3D,
@@ -58,6 +59,8 @@ type Props = {
   onSelectRoom: (room: Room3D | null) => void
   onSelectBed?: (bedId: number, room: Room3D) => void
   onHoverRoom: (room: Room3D | null) => void
+  /** Beds in this state keep their color, the rest turn grey (legend filter). */
+  highlight?: BedLook | null
   /** Click on a floor caption or on a faded floor isolates that floor. */
   onFocusFloor?: (floorId: number) => void
 }
@@ -188,9 +191,11 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
   const hw = model.width / 2 + 0.06
   const hd = model.depth / 2 + 0.06
   const topY = floorY(model.floors.length - 1, true)
+  const [box, visible] = useVisible()
 
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ position: [8, 6, 9], fov: 30, near: 0.25, far: 200 }} onPointerMissed={() => props.onSelectRoom(null)}>
+    <div ref={box} style={{ width: '100%', height: '100%' }}>
+    <Canvas frameloop={visible ? 'always' : 'never'} shadows dpr={[1, 1.5]} camera={{ position: [8, 6, 9], fov: 30, near: 0.25, far: 200 }} onPointerMissed={() => props.onSelectRoom(null)}>
       <TagScale.Provider value={props.tagScale ?? 1}>
       <color attach="background" args={[colors.white]} />
       <hemisphereLight args={[colors.white, colors.gray200, 1.25]} />
@@ -198,7 +203,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
         position={[-model.width * 0.25, 9, model.width * 0.35]}
         intensity={1.35}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1536, 1536]}
         shadow-camera-left={-model.width * 0.8}
         shadow-camera-right={model.width * 0.8}
         shadow-camera-top={model.width * 0.8}
@@ -233,8 +238,29 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
       <RoomFlyer controls={controls} focus={focus} exploded={exploded} onLeave={() => apply(true)} />
       </TagScale.Provider>
     </Canvas>
+    </div>
   )
 })
+
+/** Draw only while the stage is on screen and the tab is open: hidden maquettes cost nothing. */
+function useVisible() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [inView, setInView] = useState(true)
+  const [tab, setTab] = useState(() => !document.hidden)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting))
+    io.observe(el)
+    const vis = () => setTab(!document.hidden)
+    document.addEventListener('visibilitychange', vis)
+    return () => {
+      io.disconnect()
+      document.removeEventListener('visibilitychange', vis)
+    }
+  }, [])
+  return [ref, inView && tab] as const
+}
 
 /** Runs inside the Canvas after CameraControls is mounted: first framing is instant, later ones animate. */
 function Framer({ apply, frame }: { apply: (smooth: boolean) => void; frame: unknown }) {
@@ -391,6 +417,7 @@ function FloorGroup({ floor, targetY, ghost, focusRoom, ...p }: FloorProps) {
           selectedBed={p.selectedBed ?? null}
           myBedId={p.myBedId ?? null}
           bedTag={p.bedTag}
+          highlight={p.highlight ?? null}
           onSelectRoom={p.onSelectRoom}
           onSelectBed={p.onSelectBed}
           onHoverRoom={p.onHoverRoom}
@@ -422,6 +449,7 @@ function FloorGroup({ floor, targetY, ghost, focusRoom, ...p }: FloorProps) {
           selectedBed={p.selectedBed ?? null}
           myBedId={p.myBedId ?? null}
           bedTag={p.bedTag}
+          highlight={p.highlight ?? null}
           onSelectRoom={p.onSelectRoom}
           onSelectBed={p.onSelectBed}
           onHoverRoom={p.onHoverRoom}
@@ -491,12 +519,13 @@ type RoomProps = {
   selectedBed: number | null
   myBedId: number | null
   bedTag?: Props['bedTag']
+  highlight: BedLook | null
   onSelectRoom: Props['onSelectRoom']
   onSelectBed?: Props['onSelectBed']
   onHoverRoom: Props['onHoverRoom']
 }
 
-const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selectedBed, myBedId, bedTag, onSelectRoom, onSelectBed, onHoverRoom }: RoomProps) {
+const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selectedBed, myBedId, bedTag, highlight, onSelectRoom, onSelectBed, onHoverRoom }: RoomProps) {
   const [hover, setHover] = useState(false)
   const f = useMemo(() => roomFurniture(r.room, r.side), [r.room, r.side])
   const o = f.outer
@@ -623,6 +652,7 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selected
             repair={repair}
             selected={isSelected}
             mine={mine}
+            highlight={highlight}
             tag={showTag ? bedTag!(b.bed) : null}
             onClick={
               onSelectBed
@@ -696,12 +726,15 @@ function blanketColor(bed: MapBed, mode: ViewMode): string | null {
   return bed.state === 'partner_away' ? colors.yellow : colors.darkGray
 }
 
-type BedProps = { s: BedSlot; mode: ViewMode; repair: boolean; selected: boolean; mine: boolean; tag: string | null; onClick?: (e: ThreeEvent<MouseEvent>) => void }
+type BedProps = { s: BedSlot; mode: ViewMode; repair: boolean; selected: boolean; mine: boolean; highlight: BedLook | null; tag: string | null; onClick?: (e: ThreeEvent<MouseEvent>) => void }
 
-function Bed({ s, mode, repair, selected, mine, tag, onClick }: BedProps) {
+function Bed({ s, mode, repair, selected, mine, highlight, tag, onClick }: BedProps) {
   const { w, l, head } = s
   const bare = repair || s.bed.state === 'repair'
-  const blanket = blanketColor(s.bed, mode)
+  const look = bare ? 'repair' : bedLook(s.bed)
+  // Legend filter: beds of other states turn grey so the chosen ones stand out.
+  const dim = highlight != null && highlight !== look
+  const blanket = dim && blanketColor(s.bed, mode) ? colors.gray300 : blanketColor(s.bed, mode)
   const guest = s.bed.state === 'guest'
   const leg = 0.012
   const railY = 0.06
@@ -712,15 +745,16 @@ function Bed({ s, mode, repair, selected, mine, tag, onClick }: BedProps) {
   const hw = w / 2
   const y0 = 0.008 // outline just above the status plate
 
-  const look = bare ? 'repair' : bedLook(s.bed)
-  const status = BED_STATUS[look]
+  const status = dim ? colors.gray200 : BED_STATUS[look]
   const made = !!blanket || look === 'booked' // booked: fresh linen and a pillow, nobody under the blanket yet
-  const proposed = look === 'pending'
+  const proposed = look === 'pending' && !dim
+  const lit = highlight != null && !dim
   return (
     <group position={[s.x, 0.012, s.z]} onClick={onClick}>
       {/* Status plate under the bed: the state is readable from any distance. */}
       <mesh geometry={rounded(w + 0.06, 0.006, l + 0.06, 0.003)} material={mat(status, { rough: 0.7 })} position={[0, 0.003, 0]} receiveShadow />
       {(selected || mine) && <Beacon w={w} l={l} mine={mine} />}
+      {lit && <Line points={[[-hw - 0.04, 0.009, -l / 2 - 0.04], [hw + 0.04, 0.009, -l / 2 - 0.04], [hw + 0.04, 0.009, l / 2 + 0.04], [-hw - 0.04, 0.009, l / 2 + 0.04], [-hw - 0.04, 0.009, -l / 2 - 0.04]]} color={colors.black} lineWidth={2} />}
       {tag && <BedTag text={tag} dot={status} mine={mine} selected={selected} />}
       {/* Metal frame: legs, rails, head and foot boards */}
       {[

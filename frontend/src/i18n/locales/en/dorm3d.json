@@ -66,8 +66,20 @@
   "hint": "Click a bed to zoom to it, or a room to see residents. Mouse wheel zooms, right button pans.",
   "selected": "Selected room",
   "legend": {
-    "title": "Color under the bed",
-    "shiftHint": "Blanket: yellow is the day shift, graphite is the night shift"
+    "title": "Beds by state",
+    "shiftHint": "Blanket: yellow is the day shift, graphite is the night shift",
+    "tip": "click to light them up in 3D",
+    "on": "lit: {{what}} · click again to clear",
+    "about": {
+      "free": "Nobody lives here and there is no booking — ready to settle.",
+      "booked": "Empty now, but already booked for the coming days.",
+      "occupied": "Someone lives here.",
+      "pending": "The system proposed a stay — the commandant has to confirm it.",
+      "partner_away": "The owner is away on shift, the bed is kept for the shift partner.",
+      "guest": "A camp guest lives here.",
+      "repair": "The bed or the whole room is under repair, no settling."
+    },
+    "blanket": "Blanket on a taken bed:"
   },
   "zoomBed": "Click to zoom to the bed",
   "ctl": {

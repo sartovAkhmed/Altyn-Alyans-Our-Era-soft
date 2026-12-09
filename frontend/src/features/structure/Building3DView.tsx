@@ -7,7 +7,7 @@ import { api } from '@/api/client'
 import { Loading } from '@/brand/components'
 import { housingKeys, type FloorMap } from '@/features/housing-shared'
 import { todayISO } from '@/features/housing-shared/dates'
-import { buildModel, type Room3D } from '@/features/dorm-3d/model'
+import { buildModel, type BedLook, type Room3D } from '@/features/dorm-3d/model'
 import type { SceneHandle } from '@/features/dorm-3d/Scene'
 import { HoverChip, SceneDock, useSceneKeys } from '@/features/dorm-3d/Controls'
 import { Legend } from '@/features/dorm-3d/Panels'
@@ -26,6 +26,7 @@ export function Building3DView({ floors, focusFloor, onFocusFloor, selectedRoom,
   const scene = useRef<SceneHandle>(null)
   const [exploded, setExploded] = useState(false)
   const [hover, setHover] = useState<Room3D | null>(null)
+  const [highlight, setHighlight] = useState<BedLook | null>(null)
   const keys = useSceneKeys(scene)
   const date = todayISO()
   const maps = useQueries({
@@ -77,6 +78,7 @@ export function Building3DView({ floors, focusFloor, onFocusFloor, selectedRoom,
               onSelectRoom={(r: Room3D | null) => r && onSelectRoom(r.room.id)}
               onHoverRoom={setHover}
               onFocusFloor={onFocusFloor}
+              highlight={highlight}
             />
           </Suspense>
         )}
@@ -84,7 +86,7 @@ export function Building3DView({ floors, focusFloor, onFocusFloor, selectedRoom,
           <>
             {!side && <div className="st3d-hint">{t('hint3d')}</div>}
             <HoverChip room={hover} except={selectedRoom} />
-            <Legend mode="occupancy" />
+            <Legend mode="occupancy" model={model} value={highlight} onChange={setHighlight} />
             <SceneDock scene={scene} help={t('hint3d')} />
           </>
         )}

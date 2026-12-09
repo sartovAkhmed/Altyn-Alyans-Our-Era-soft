@@ -1,9 +1,10 @@
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Badge } from '@/brand/components'
 import { colors } from '@/brand/tokens'
 import { formatDate, type MapBed } from '@/features/housing-shared'
-import { BED_LOOKS, BED_STATUS, bedLook, type Building3D, type Room3D, type RoomState, type ViewMode } from './model'
+import { BED_LOOKS, BED_STATUS, bedLook, countLooks, type BedLook, type Building3D, type Room3D, type RoomState, type ViewMode } from './model'
 
 const STATE_TONE: Record<RoomState, 'norm' | 'alarm' | 'yellow' | 'orange' | undefined> = {
   free: 'norm',
@@ -175,22 +176,62 @@ export function BuildingPanel({ model, focusFloor, onFocus }: { model: Building3
   )
 }
 
-export function Legend({ mode }: { mode: ViewMode }) {
-  const { t } = useTranslation('dorm3d')
-  const states = BED_LOOKS.map((k) => ({ key: `bedState.${k}`, fill: BED_STATUS[k], dashed: k === 'pending' }))
+/** A bed seen from above in the color of its state: the same picture as the plate under the bed in 3D. */
+export function BedIcon({ look, size = 22 }: { look: BedLook; size?: number }) {
+  const fill = BED_STATUS[look]
+  const dashed = look === 'pending'
   return (
-    <div className="d3-legend">
-      <span className="caps" style={{ fontSize: 11 }}>{t('legend.title')}</span>
-      {states.map((i) => (
-        <span key={i.key} className="d3-legend-item">
-          <span className="d3-legend-chip" style={{ background: i.fill, outline: i.dashed ? `1.5px dashed ${colors.orange}` : undefined, outlineOffset: 1 }} />
-          {t(i.key)}
-        </span>
-      ))}
-      {mode === 'shift' && (
-        <span className="d3-legend-item muted">
-          {t('legend.shiftHint')}
-        </span>
+    <svg className="d3-bed-icon" width={size} height={size} viewBox="0 0 22 22" aria-hidden>
+      <rect x="1.5" y="1.5" width="19" height="19" rx="5" fill={fill} stroke={dashed ? colors.orange : 'none'} strokeWidth={dashed ? 1.5 : 0} strokeDasharray={dashed ? '3 2' : undefined} />
+      <rect x="6" y="4.5" width="10" height="13" rx="2.5" fill={colors.white} opacity={look === 'repair' ? 0.35 : 0.9} />
+      <rect x="7.5" y="6" width="7" height="2.6" rx="1.3" fill={fill} opacity={0.55} />
+    </svg>
+  )
+}
+
+/**
+ * Bed states as buttons with counts: what each color means and how many such beds there are.
+ * A click lights up beds of that state in the 3D (the rest turn grey); a second click turns it off.
+ */
+export function Legend({ mode, model, value = null, onChange }: { mode: ViewMode; model: Building3D; value?: BedLook | null; onChange?: (v: BedLook | null) => void }) {
+  const { t } = useTranslation('dorm3d')
+  const counts = useMemo(() => countLooks(model), [model])
+  return (
+    <div className="d3-legend" role="group" aria-label={t('legend.title')}>
+      <div className="d3-legend-head">
+        <span className="caps">{t('legend.title')}</span>
+        <span className="muted">{value ? t('legend.on', { what: t(`bedState.${value}`).toLowerCase() }) : onChange ? t('legend.tip') : null}</span>
+      </div>
+      <div className="d3-legend-row">
+        {/* Only states that exist in this building today: fewer chips, nothing to decode for nothing. */}
+        {BED_LOOKS.filter((k) => counts[k] > 0 || value === k).map((k) => {
+          const n = counts[k]
+          return (
+            <button
+              key={k}
+              type="button"
+              className="d3-legend-chip-btn"
+              aria-pressed={value === k}
+              data-dim={value != null && value !== k ? '' : undefined}
+              disabled={!onChange}
+              title={t(`legend.about.${k}`)}
+              onClick={() => onChange?.(value === k ? null : k)}
+            >
+              <BedIcon look={k} />
+              <span className="d3-legend-label">{t(`bedState.${k}`)}</span>
+              <span className="d3-legend-n num">{n}</span>
+            </button>
+          )
+        })}
+      </div>
+      {value && <div className="d3-legend-about">{t(`legend.about.${value}`)}</div>}
+      {mode === 'shift' && !value && (
+        <div className="d3-legend-about d3-legend-blanket">
+          <span>{t('legend.blanket')}</span>
+          <span><i style={{ background: colors.yellow }} />{t('shift.DAY')}</span>
+          <span><i style={{ background: colors.darkGray }} />{t('shift.NIGHT')}</span>
+          <span><i style={{ background: colors.lightGray }} />{t('shift.none').toLowerCase()}</span>
+        </div>
       )}
     </div>
   )

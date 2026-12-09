@@ -199,6 +199,15 @@ export function bedLook(b: Pick<MapBed, 'state' | 'booked' | 'pending'>): BedLoo
 /** Order of states in legends. */
 export const BED_LOOKS: BedLook[] = ['free', 'booked', 'occupied', 'pending', 'partner_away', 'guest', 'repair']
 
+/** How many beds of the building are in each look (a bed in a room under repair counts as repair). */
+export function countLooks(model: Building3D): Record<BedLook, number> {
+  const n = Object.fromEntries(BED_LOOKS.map((k) => [k, 0])) as Record<BedLook, number>
+  for (const f of model.floors)
+    for (const r of f.rooms)
+      for (const b of r.room.beds) n[r.state === 'repair' ? 'repair' : bedLook(b)]++
+  return n
+}
+
 /** Plate color under a bed, one brand color per look. */
 export const BED_STATUS: Record<BedLook, string> = {
   free: colors.norm,
