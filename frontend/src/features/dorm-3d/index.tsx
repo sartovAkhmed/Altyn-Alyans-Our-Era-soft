@@ -33,7 +33,7 @@ export default function Dorm3DPage() {
   const date = isISODate(params.get('date')) ? params.get('date')! : todayISO()
   const [sel, setSel] = useState<StructureValue>(() => ({ ...loadSavedSelection(), floor: null }))
   const [mode, setMode] = useState<ViewMode>('occupancy')
-  const [exploded, setExploded] = useState(false)
+  const [exploded, setExploded] = useState(true)
   const [focusFloor, setFocusFloor] = useState<number | null>(null)
   const [selected, setSelected] = useState<Room3D | null>(null)
   const [selectedBed, setSelectedBed] = useState<number | null>(null)

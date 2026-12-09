@@ -16,7 +16,7 @@ export const GAP = 0
 export const CORRIDOR = 0.42
 export const SLAB = 0.07
 export const FLOOR_STEP = 0.6
-export const FLOOR_STEP_EXPLODED = 1.35
+export const FLOOR_STEP_EXPLODED = 1.9
 
 export type Room3D = {
   room: MapRoom

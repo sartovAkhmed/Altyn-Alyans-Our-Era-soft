@@ -24,7 +24,7 @@ export function Building3DView({ floors, focusFloor, onFocusFloor, selectedRoom,
 }) {
   const { t } = useTranslation('structure')
   const scene = useRef<SceneHandle>(null)
-  const [exploded, setExploded] = useState(false)
+  const [exploded, setExploded] = useState(true)
   const [hover, setHover] = useState<Room3D | null>(null)
   const [highlight, setHighlight] = useState<BedLook | null>(null)
   const keys = useSceneKeys(scene)

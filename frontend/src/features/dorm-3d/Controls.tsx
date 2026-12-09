@@ -133,7 +133,7 @@ export function SceneDock({ scene, touch = false, help, floorPick = true }: { sc
           </div>
           {help && <p className="d3-help-lead">{help}</p>}
           <dl>
-            {(['turn', 'tilt', 'zoom', 'pan', 'floor', 'reset'] as const).filter((k) => floorPick || k !== 'floor').map((k) => (
+            {(['turn', 'tilt', 'zoom', 'dbl', 'pan', 'floor', 'reset'] as const).filter((k) => floorPick || k !== 'floor').map((k) => (
               <div key={k}>
                 <dt>{t(`ctl.how.${k}.what`)}</dt>
                 <dd>{t(`ctl.how.${k}.how`)}</dd>

@@ -107,7 +107,7 @@
       },
       "pan": {
         "what": "Move",
-        "how": "Right mouse button or two fingers"
+        "how": "Shift + drag, right mouse button or two fingers"
       },
       "floor": {
         "what": "Floor",
@@ -116,6 +116,10 @@
       "reset": {
         "what": "Reset",
         "how": "The frame button or 0. Esc closes the room"
+      },
+      "dbl": {
+        "what": "Fly closer",
+        "how": "Double-click a spot"
       }
     }
   }

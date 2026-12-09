@@ -3,7 +3,7 @@
 // Brandbook: white field, modular grid with «+» marks, graphite slabs, warm gold accent for the selected room.
 import { Suspense, createContext, forwardRef, memo, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentProps, type RefObject } from 'react'
 import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
-import { Billboard, CameraControls, ContactShadows, Line, Text } from '@react-three/drei'
+import { Billboard, CameraControls, CameraControlsImpl, ContactShadows, Line, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { colors } from '@/brand/tokens'
@@ -32,6 +32,10 @@ import {
 } from './model'
 
 const TagScale = createContext(1)
+
+/** Which way the camera looks at the building: walls on that side are lowered so rooms stay open to view. */
+type Facing = { dx: 1 | -1; dz: 1 | -1; down: boolean }
+const FacingCtx = createContext<Facing>({ dx: 1, dz: 1, down: true })
 
 export type SceneHandle = {
   reset: () => void
@@ -123,17 +127,28 @@ const M = {
   floor: () => mat(colors.gray300, { rough: 0.95 }),
   floorRepair: () => mat(colors.alarm, { rough: 0.9 }),
   corridor: () => mat(colors.gray200, { rough: 0.95 }),
-  slab: () => mat(colors.darkGray, { rough: 0.8 }),
+  slab: () => mat(colors.lightGray, { rough: 0.85 }),
+  winFrame: () => mat(colors.lightGray, { rough: 0.6 }),
   metal: () => mat(colors.darkGray, { rough: 0.45, metal: 0.55 }),
   linen: () => mat(colors.white, { rough: 0.95 }),
   bareMattress: () => mat(colors.gray200, { rough: 0.95 }),
   frame: () => mat(colors.black, { rough: 0.5, metal: 0.3 }),
   glass: () => mat(colors.gray100, { rough: 0.1, metal: 0.1 }),
   door: () => mat(colors.gray100, { rough: 0.8 }),
-  locker: () => mat(colors.gray, { rough: 0.5, metal: 0.35 }),
+  locker: () => mat(colors.gray400, { rough: 0.55, metal: 0.25 }),
   lockerLine: () => mat(colors.gray, { rough: 0.6 }),
-  nightstand: () => mat(colors.darkGray, { rough: 0.7 }),
+  nightstand: () => mat(colors.gray, { rough: 0.7 }),
   rug: () => mat(colors.gray400, { rough: 1 }),
+}
+
+/** Room floor tinted by the room state: the whole building reads at a glance before any zoom. */
+const tint = (c: string, k: number) => '#' + new THREE.Color(colors.white).lerp(new THREE.Color(c), k).getHexString()
+const ROOM_FLOOR: Record<Room3D['state'], () => THREE.Material> = {
+  free: () => mat(tint(colors.norm, 0.42), { rough: 0.95 }),
+  partial: () => mat(tint(colors.yellow, 0.5), { rough: 0.95 }),
+  full: () => mat(colors.gray300, { rough: 0.95 }),
+  guest: () => mat(tint(colors.orange, 0.45), { rough: 0.95 }),
+  repair: () => mat(colors.alarm, { rough: 0.9 }),
 }
 
 /** Text label that never blocks the scene: the building shows at once, labels appear when the font is loaded. */
@@ -169,7 +184,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
       return { box: new THREE.Box3(new THREE.Vector3(-hw, y, -hd), new THREE.Vector3(hw, y + ROOM_H, hd)), azimuth: 0.5, polar: 0.82, zoom: 0.8 }
     }
     const top = floorY(Math.max(0, model.floors.length - 1), exploded) + ROOM_H
-    return { box: new THREE.Box3(new THREE.Vector3(-hw, 0, -hd), new THREE.Vector3(hw, top, hd)), azimuth: 0.62, polar: 0.95, zoom: 0.72 }
+    return { box: new THREE.Box3(new THREE.Vector3(-hw, 0, -hd), new THREE.Vector3(hw, top, hd)), azimuth: 0.62, polar: 0.95, zoom: 0.82 }
   }, [model.width, model.depth, model.floors.length, exploded, floorIndex])
 
   const apply = (smooth: boolean) => {
@@ -193,6 +208,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
   const hd = model.depth / 2 + 0.06
   const topY = floorY(model.floors.length - 1, true)
   const [box, visible] = useVisible()
+  const [facing, setFacing] = useState<Facing>({ dx: 1, dz: 1, down: true })
   // Pins only when there are few beds to find; a hundred pins would hide the building.
   const pins = useMemo(() => (props.highlight ? bedsInLook(model, props.highlight, false).length <= 24 : false), [model, props.highlight])
 
@@ -200,6 +216,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
     <div ref={box} style={{ width: '100%', height: '100%' }}>
     <Canvas frameloop={visible ? 'always' : 'never'} shadows dpr={[1, 1.5]} camera={{ position: [8, 6, 9], fov: 30, near: 0.25, far: 200 }} onPointerMissed={() => props.onSelectRoom(null)}>
       <TagScale.Provider value={props.tagScale ?? 1}>
+      <FacingCtx.Provider value={facing}>
       <color attach="background" args={[colors.white]} />
       <hemisphereLight args={[colors.white, colors.gray200, 1.25]} />
       <directionalLight
@@ -219,9 +236,20 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
       <BrandGrid size={Math.ceil(model.width * 1.5 + 6)} />
       <ContactShadows position={[0, -0.004, 0]} frames={1} opacity={0.3} scale={model.width * 1.6} blur={2.6} far={5} />
 
+      {/* Double click: fly closer to the clicked point. */}
+      <group
+        onDoubleClick={(e) => {
+          e.stopPropagation()
+          const c = controls.current
+          if (!c) return
+          void c.setTarget(e.point.x, e.point.y, e.point.z, true)
+          void c.dolly(c.distance * 0.45, true)
+        }}
+      >
       {model.floors.map((f, i) => (
         <FloorGroup key={f.id} pins={pins} floor={f} targetY={floorY(i, exploded)} ghost={ghostIndex >= 0 && ghostIndex !== i} focusRoom={focus?.room.room.id ?? null} {...props} />
       ))}
+      </group>
 
       {/* Exploded view: thin dashed guides between slab corners, like the brand maquette. */}
       {exploded &&
@@ -236,15 +264,52 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
           <Line key={`${x}:${z}`} points={[[x, -SLAB, z], [x, topY - SLAB, z]]} color={colors.lightGray} lineWidth={1} dashed dashSize={0.06} gapSize={0.06} />
         ))}
 
-      <CameraControls ref={controls} makeDefault minDistance={0.5} maxDistance={Math.max(30, model.width * 3)} maxPolarAngle={Math.PI * 0.47} smoothTime={0.35} />
+      <CameraControls ref={controls} makeDefault minDistance={0.5} maxDistance={Math.max(40, model.width * 4)} maxPolarAngle={Math.PI * 0.47} smoothTime={0.35} />
+      <ShiftPan controls={controls} />
       <Framer apply={apply} frame={frame} />
       <RoomFlyer controls={controls} focus={focus} exploded={exploded} onLeave={() => apply(true)} />
       <LookFlyer controls={controls} model={model} look={props.highlight ?? null} exploded={exploded} busy={focus != null} onLeave={() => apply(true)} />
+      <FacingWatcher controls={controls} facing={facing} onChange={setFacing} />
+      </FacingCtx.Provider>
       </TagScale.Provider>
     </Canvas>
     </div>
   )
 })
+
+/** Tracks the camera side; React state changes only when the camera crosses to another side of the building. */
+function FacingWatcher({ controls, facing, onChange }: { controls: RefObject<CameraControls | null>; facing: Facing; onChange: (f: Facing) => void }) {
+  const t = useMemo(() => new THREE.Vector3(), [])
+  useFrame(({ camera }) => {
+    const c = controls.current
+    if (!c) return
+    c.getTarget(t)
+    const dx = camera.position.x >= t.x ? 1 : -1
+    const dz = camera.position.z >= t.z ? 1 : -1
+    // Almost straight from above nothing is in the way: keep the walls up.
+    const down = c.polarAngle > 0.3
+    if (dx !== facing.dx || dz !== facing.dz || down !== facing.down) onChange({ dx, dz, down })
+  })
+  return null
+}
+
+/** Shift + left drag moves the scene instead of turning it (same as the right button). */
+function ShiftPan({ controls }: { controls: RefObject<CameraControls | null> }) {
+  useEffect(() => {
+    const set = (e: KeyboardEvent) => {
+      const c = controls.current
+      if (!c) return
+      c.mouseButtons.left = e.shiftKey ? CameraControlsImpl.ACTION.TRUCK : CameraControlsImpl.ACTION.ROTATE
+    }
+    window.addEventListener('keydown', set)
+    window.addEventListener('keyup', set)
+    return () => {
+      window.removeEventListener('keydown', set)
+      window.removeEventListener('keyup', set)
+    }
+  }, [controls])
+  return null
+}
 
 /** Draw only while the stage is on screen and the tab is open: hidden maquettes cost nothing. */
 function useVisible() {
@@ -416,7 +481,7 @@ function FloorGroup({ floor, targetY, ghost, focusRoom, pins, ...p }: FloorProps
           <planeGeometry args={[w, d]} />
           <meshBasicMaterial color={colors.gray100} transparent opacity={0.35} depthWrite={false} />
         </mesh>
-        <FloorTag text={caption} x={-hw} z={hd} tone="ghost" onPick={pick} />
+        <FloorTag text={caption} hw={hw} hd={hd} tone="ghost" onPick={pick} />
       </group>
     )
   }
@@ -469,7 +534,7 @@ function FloorGroup({ floor, targetY, ghost, focusRoom, pins, ...p }: FloorProps
           lineWidth={1.5}
         />
       )}
-      <FloorTag text={caption} x={-hw} z={hd} tone={floor.isFemale ? 'female' : 'plain'} onPick={pick} />
+      <FloorTag text={caption} hw={hw} hd={hd} tone={floor.isFemale ? 'female' : 'plain'} onPick={pick} />
       {floor.rooms.map((r) => (
         <RoomModel
           key={r.room.id}
@@ -491,16 +556,29 @@ function FloorGroup({ floor, targetY, ghost, focusRoom, pins, ...p }: FloorProps
   )
 }
 
-/** Floor caption: a camera-facing pill over the left end of the floor's front wall. It keeps the same size on screen at any zoom. */
-function FloorTag({ text, x, z, tone, onPick }: { text: string; x: number; z: number; tone: 'plain' | 'female' | 'ghost'; onPick?: () => void }) {
+/**
+ * Floor caption: a camera-facing pill standing on the floor's corner that is on the left of the screen and nearest to
+ * the camera: it stays inside the view and points at its floor. It keeps the same size on screen at any zoom.
+ */
+function FloorTag({ text, hw, hd, tone, onPick }: { text: string; hw: number; hd: number; tone: 'plain' | 'female' | 'ghost'; onPick?: () => void }) {
+  const facing = useContext(FacingCtx)
+  const anchor = useRef<THREE.Group>(null)
   const g = useRef<THREE.Group>(null)
   const [hover, setHover] = useState(false)
-  const at = useMemo(() => new THREE.Vector3(), [])
+  const v = useMemo(() => ({ a: new THREE.Vector3(), b: new THREE.Vector3(), w: new THREE.Vector3() }), [])
   useFrame(({ camera }) => {
-    const o = g.current
-    if (!o) return
-    o.getWorldPosition(at)
-    o.scale.setScalar(camera.position.distanceTo(at) * 0.028)
+    const o = anchor.current
+    const s = g.current
+    if (!o || !s || !o.parent) return
+    const y = ROOM_H + 0.02
+    const z = facing.dz * hd
+    v.a.set(-hw, y, z)
+    v.b.set(hw, y, z)
+    o.parent.localToWorld(v.a).project(camera)
+    o.parent.localToWorld(v.b).project(camera)
+    o.position.set(v.a.x <= v.b.x ? -hw : hw, y, z)
+    o.getWorldPosition(v.w)
+    s.scale.setScalar(camera.position.distanceTo(v.w) * 0.028)
   })
   const size = 0.5
   const w = text.length * size * 0.56 + size * 1.8
@@ -508,32 +586,34 @@ function FloorTag({ text, x, z, tone, onPick }: { text: string; x: number; z: nu
   const bg = hover && onPick ? colors.yellow : tone === 'female' ? colors.orange : tone === 'ghost' ? colors.gray200 : colors.black
   const fg = hover && onPick ? colors.black : tone === 'ghost' ? colors.darkGray : colors.white
   return (
-    <group position={[x + 0.7, ROOM_H * 0.5, z + 0.05]}>
+    <group ref={anchor}>
       <Billboard>
         <group ref={g}>
-          <mesh
-            geometry={pill(w, h)}
-            renderOrder={8}
-            onClick={(e) => {
-              e.stopPropagation()
-              if (e.delta <= 4) onPick?.()
-            }}
-            onPointerOver={(e) => {
-              e.stopPropagation()
-              if (!onPick) return
-              setHover(true)
-              document.body.style.cursor = 'pointer'
-            }}
-            onPointerOut={() => {
-              setHover(false)
-              document.body.style.cursor = ''
-            }}
-          >
-            <meshBasicMaterial color={bg} depthTest={false} transparent />
-          </mesh>
-          <Label font={onestUrl} fontSize={size} color={fg} anchorX="center" anchorY="middle" position={[0, 0, 0.01]} renderOrder={9} material-depthTest={false}>
-            {text}
-          </Label>
+          <group position={[w / 2 - 0.2, h * 0.9, 0]}>
+            <mesh
+              geometry={pill(w, h)}
+              renderOrder={8}
+              onClick={(e) => {
+                e.stopPropagation()
+                if (e.delta <= 4) onPick?.()
+              }}
+              onPointerOver={(e) => {
+                e.stopPropagation()
+                if (!onPick) return
+                setHover(true)
+                document.body.style.cursor = 'pointer'
+              }}
+              onPointerOut={() => {
+                setHover(false)
+                document.body.style.cursor = ''
+              }}
+            >
+              <meshBasicMaterial color={bg} depthTest={false} transparent />
+            </mesh>
+            <Label font={onestUrl} fontSize={size} color={fg} anchorX="center" anchorY="middle" position={[0, 0, 0.01]} renderOrder={9} material-depthTest={false}>
+              {text}
+            </Label>
+          </group>
         </group>
       </Billboard>
     </group>
@@ -581,6 +661,7 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selected
     document.body.style.cursor = ''
   }
 
+  const facing = useContext(FacingCtx)
   const wallM = hover && !selected ? M.wallHover() : M.wall()
   const H = ROOM_H
   const W = ROOM_W
@@ -594,8 +675,11 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selected
   const side = W / 2 - winW / 2
   const cutH = 0.03 // height of a cut-away wall stub
   const nearX = nearSideX(r.side)
-  const sideH = (sx: number) => (cutaway && sx === nearX ? cutH : H) + 0.003
-  const corrH = cutaway ? cutH : H
+  // Walls towards the camera drop to a low edge (like a dollhouse), the ones beyond stay as a backdrop.
+  const lowOuter = !cutaway && facing.down && facing.dz === o
+  const lowCorr = cutaway || (facing.down && facing.dz === -o)
+  const sideH = (sx: number) => (cutaway ? (sx === nearX ? cutH : H) : !facing.down ? H : sx === facing.dx ? cutH : H * 0.6) + 0.003
+  const corrH = lowCorr ? cutH : H
   const doorW = 0.17
   const doorH = 0.26
   const leftW = doorX - doorW / 2 + W / 2
@@ -605,21 +689,27 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selected
   return (
     <group position={[r.x, 0, r.z]} onClick={click} onPointerOver={over} onPointerOut={out}>
       {/* Floor */}
-      <Block p={[0, 0.006, 0]} s={[W, 0.012, D]} m={repair ? M.floorRepair() : M.floor()} />
+      <Block p={[0, 0.006, 0]} s={[W, 0.012, D]} m={repair ? M.floorRepair() : highlight ? M.floor() : ROOM_FLOOR[r.state]()} />
 
       {/* Side walls */}
       <Block p={[-W / 2 + WALL / 2, sideH(-1) / 2, 0]} s={[WALL, sideH(-1), D]} m={wallM} shadow />
       <Block p={[W / 2 - WALL / 2, sideH(1) / 2, 0]} s={[WALL, sideH(1), D]} m={wallM} shadow />
 
-      {/* Outer wall with a window opening */}
-      <Block p={[-(winW / 2 + side / 2), H / 2, outerZ]} s={[side, H, WALL]} m={wallM} shadow />
-      <Block p={[winW / 2 + side / 2, H / 2, outerZ]} s={[side, H, WALL]} m={wallM} shadow />
-      <Block p={[0, sill / 2, outerZ]} s={[winW, sill, WALL]} m={wallM} shadow />
-      <Block p={[0, (sill + winH + H) / 2, outerZ]} s={[winW, H - sill - winH, WALL]} m={wallM} shadow />
-      <Window z={outerZ} sill={sill} w={winW} h={winH} />
+      {/* Outer wall with a window opening (a low edge when it faces the camera) */}
+      {lowOuter ? (
+        <Block p={[0, cutH / 2, outerZ]} s={[W, cutH, WALL]} m={wallM} />
+      ) : (
+        <>
+          <Block p={[-(winW / 2 + side / 2), H / 2, outerZ]} s={[side, H, WALL]} m={wallM} shadow />
+          <Block p={[winW / 2 + side / 2, H / 2, outerZ]} s={[side, H, WALL]} m={wallM} shadow />
+          <Block p={[0, sill / 2, outerZ]} s={[winW, sill, WALL]} m={wallM} shadow />
+          <Block p={[0, (sill + winH + H) / 2, outerZ]} s={[winW, H - sill - winH, WALL]} m={wallM} shadow />
+          <Window z={outerZ} sill={sill} w={winW} h={winH} />
+        </>
+      )}
 
       {/* Corridor wall with a doorway and a door standing open into the room */}
-      {cutaway ? (
+      {lowCorr ? (
         <Block p={[0, corrH / 2, corrZ]} s={[W, corrH, WALL]} m={wallM} />
       ) : (
         <>
@@ -628,10 +718,10 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selected
           <Block p={[doorX, (doorH + H) / 2, corrZ]} s={[doorW, H - doorH, WALL]} m={wallM} shadow />
         </>
       )}
-      <group position={[doorX - doorW / 2, 0, corrZ + o * (WALL / 2)]} rotation-y={-o * 1.15}>
+      {!lowCorr && <group position={[doorX - doorW / 2, 0, corrZ + o * (WALL / 2)]} rotation-y={-o * 1.15}>
         <Block p={[doorW / 2, doorH / 2 + 0.012, 0.003 * o]} s={[doorW, doorH, 0.006]} m={M.door()} shadow />
         <Block p={[doorW - 0.025, doorH * 0.5, 0.008 * o]} s={[0.006, 0.02, 0.006]} m={M.frame()} />
-      </group>
+      </group>}
 
       {/* Selected room: brand yellow line along the wall tops */}
       {selected && !cutaway && (
@@ -709,11 +799,11 @@ function Window({ z, sill, w, h }: { z: number; sill: number; w: number; h: numb
   return (
     <group position={[0, sill + h / 2, z]}>
       <Block p={[0, 0, 0]} s={[w, h, 0.006]} m={M.glass()} />
-      <Block p={[0, h / 2 - t / 2, 0]} s={[w, t, WALL + 0.004]} m={M.frame()} />
-      <Block p={[0, -h / 2 + t / 2, 0]} s={[w, t, WALL + 0.004]} m={M.frame()} />
-      <Block p={[-w / 2 + t / 2, 0, 0]} s={[t, h, WALL + 0.004]} m={M.frame()} />
-      <Block p={[w / 2 - t / 2, 0, 0]} s={[t, h, WALL + 0.004]} m={M.frame()} />
-      <Block p={[0, 0, 0]} s={[t * 0.7, h, WALL + 0.004]} m={M.frame()} />
+      <Block p={[0, h / 2 - t / 2, 0]} s={[w, t, WALL + 0.004]} m={M.winFrame()} />
+      <Block p={[0, -h / 2 + t / 2, 0]} s={[w, t, WALL + 0.004]} m={M.winFrame()} />
+      <Block p={[-w / 2 + t / 2, 0, 0]} s={[t, h, WALL + 0.004]} m={M.winFrame()} />
+      <Block p={[w / 2 - t / 2, 0, 0]} s={[t, h, WALL + 0.004]} m={M.winFrame()} />
+      <Block p={[0, 0, 0]} s={[t * 0.7, h, WALL + 0.004]} m={M.winFrame()} />
     </group>
   )
 }
