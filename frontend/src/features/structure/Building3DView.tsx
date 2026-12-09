@@ -86,7 +86,7 @@ export function Building3DView({ floors, focusFloor, onFocusFloor, selectedRoom,
           <>
             {!side && <div className="st3d-hint">{t('hint3d')}</div>}
             <HoverChip room={hover} except={selectedRoom} />
-            <Legend mode="occupancy" model={model} value={highlight} onChange={setHighlight} />
+            <Legend mode="occupancy" model={model} value={highlight} onChange={setHighlight} onPickBed={(_, r) => onSelectRoom(r.room.id)} />
             <SceneDock scene={scene} help={t('hint3d')} />
           </>
         )}

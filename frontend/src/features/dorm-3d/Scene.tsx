@@ -11,6 +11,7 @@ import onestUrl from '@/brand/fonts/Onest-VariableFont_wght.ttf?url'
 import type { MapBed } from '@/features/housing-shared'
 import {
   BED_STATUS,
+  bedsInLook,
   CORRIDOR,
   bedLook,
   ROOM_D,
@@ -192,6 +193,8 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
   const hd = model.depth / 2 + 0.06
   const topY = floorY(model.floors.length - 1, true)
   const [box, visible] = useVisible()
+  // Pins only when there are few beds to find; a hundred pins would hide the building.
+  const pins = useMemo(() => (props.highlight ? bedsInLook(model, props.highlight, false).length <= 24 : false), [model, props.highlight])
 
   return (
     <div ref={box} style={{ width: '100%', height: '100%' }}>
@@ -217,7 +220,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
       <ContactShadows position={[0, -0.004, 0]} frames={1} opacity={0.3} scale={model.width * 1.6} blur={2.6} far={5} />
 
       {model.floors.map((f, i) => (
-        <FloorGroup key={f.id} floor={f} targetY={floorY(i, exploded)} ghost={ghostIndex >= 0 && ghostIndex !== i} focusRoom={focus?.room.room.id ?? null} {...props} />
+        <FloorGroup key={f.id} pins={pins} floor={f} targetY={floorY(i, exploded)} ghost={ghostIndex >= 0 && ghostIndex !== i} focusRoom={focus?.room.room.id ?? null} {...props} />
       ))}
 
       {/* Exploded view: thin dashed guides between slab corners, like the brand maquette. */}
@@ -236,6 +239,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
       <CameraControls ref={controls} makeDefault minDistance={0.5} maxDistance={Math.max(30, model.width * 3)} maxPolarAngle={Math.PI * 0.47} smoothTime={0.35} />
       <Framer apply={apply} frame={frame} />
       <RoomFlyer controls={controls} focus={focus} exploded={exploded} onLeave={() => apply(true)} />
+      <LookFlyer controls={controls} model={model} look={props.highlight ?? null} exploded={exploded} busy={focus != null} onLeave={() => apply(true)} />
       </TagScale.Provider>
     </Canvas>
     </div>
@@ -312,6 +316,32 @@ function RoomFlyer({ controls, focus, exploded, onLeave }: { controls: RefObject
   return null
 }
 
+/** Legend filter: the camera frames all beds of the chosen state (one bed — close-up), and comes back when it is cleared. */
+function LookFlyer({ controls, model, look, exploded, busy, onLeave }: { controls: RefObject<CameraControls | null>; model: Building3D; look: BedLook | null; exploded: boolean; busy: boolean; onLeave: () => void }) {
+  const was = useRef<BedLook | null>(null)
+  useEffect(() => {
+    const c = controls.current
+    if (!c) return
+    if (!look) {
+      if (was.current && !busy) onLeave()
+      was.current = null
+      return
+    }
+    was.current = look
+    if (busy) return
+    const beds = bedsInLook(model, look, exploded)
+    if (!beds.length) return
+    const box = new THREE.Box3()
+    for (const b of beds) box.expandByPoint(new THREE.Vector3(...b.position))
+    const sphere = box.getBoundingSphere(new THREE.Sphere())
+    sphere.radius = Math.max(sphere.radius * 1.2, 1.5)
+    void c.fitToSphere(sphere, true)
+    void c.rotatePolarTo(Math.min(c.polarAngle, 0.95), true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [look, exploded, model])
+  return null
+}
+
 /** Brand modular grid: thin light lines, orange «+» marks every 2 cells. */
 function BrandGrid({ size }: { size: number }) {
   const half = Math.ceil(size / 2)
@@ -346,9 +376,9 @@ function BrandGrid({ size }: { size: number }) {
   )
 }
 
-type FloorProps = Props & { floor: Floor3D; targetY: number; ghost: boolean; focusRoom: number | null }
+type FloorProps = Props & { pins: boolean; floor: Floor3D; targetY: number; ghost: boolean; focusRoom: number | null }
 
-function FloorGroup({ floor, targetY, ghost, focusRoom, ...p }: FloorProps) {
+function FloorGroup({ floor, targetY, ghost, focusRoom, pins, ...p }: FloorProps) {
   const group = useRef<THREE.Group>(null)
   useFrame((_, dt) => {
     const g = group.current
@@ -418,6 +448,7 @@ function FloorGroup({ floor, targetY, ghost, focusRoom, ...p }: FloorProps) {
           myBedId={p.myBedId ?? null}
           bedTag={p.bedTag}
           highlight={p.highlight ?? null}
+          pins={pins}
           onSelectRoom={p.onSelectRoom}
           onSelectBed={p.onSelectBed}
           onHoverRoom={p.onHoverRoom}
@@ -450,6 +481,7 @@ function FloorGroup({ floor, targetY, ghost, focusRoom, ...p }: FloorProps) {
           myBedId={p.myBedId ?? null}
           bedTag={p.bedTag}
           highlight={p.highlight ?? null}
+          pins={pins}
           onSelectRoom={p.onSelectRoom}
           onSelectBed={p.onSelectBed}
           onHoverRoom={p.onHoverRoom}
@@ -520,12 +552,13 @@ type RoomProps = {
   myBedId: number | null
   bedTag?: Props['bedTag']
   highlight: BedLook | null
+  pins: boolean
   onSelectRoom: Props['onSelectRoom']
   onSelectBed?: Props['onSelectBed']
   onHoverRoom: Props['onHoverRoom']
 }
 
-const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selectedBed, myBedId, bedTag, highlight, onSelectRoom, onSelectBed, onHoverRoom }: RoomProps) {
+const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selectedBed, myBedId, bedTag, highlight, pins, onSelectRoom, onSelectBed, onHoverRoom }: RoomProps) {
   const [hover, setHover] = useState(false)
   const f = useMemo(() => roomFurniture(r.room, r.side), [r.room, r.side])
   const o = f.outer
@@ -653,6 +686,7 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selected
             selected={isSelected}
             mine={mine}
             highlight={highlight}
+            pin={pins}
             tag={showTag ? bedTag!(b.bed) : null}
             onClick={
               onSelectBed
@@ -726,9 +760,9 @@ function blanketColor(bed: MapBed, mode: ViewMode): string | null {
   return bed.state === 'partner_away' ? colors.yellow : colors.darkGray
 }
 
-type BedProps = { s: BedSlot; mode: ViewMode; repair: boolean; selected: boolean; mine: boolean; highlight: BedLook | null; tag: string | null; onClick?: (e: ThreeEvent<MouseEvent>) => void }
+type BedProps = { s: BedSlot; mode: ViewMode; repair: boolean; selected: boolean; mine: boolean; highlight: BedLook | null; pin: boolean; tag: string | null; onClick?: (e: ThreeEvent<MouseEvent>) => void }
 
-function Bed({ s, mode, repair, selected, mine, highlight, tag, onClick }: BedProps) {
+function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: BedProps) {
   const { w, l, head } = s
   const bare = repair || s.bed.state === 'repair'
   const look = bare ? 'repair' : bedLook(s.bed)
@@ -753,8 +787,14 @@ function Bed({ s, mode, repair, selected, mine, highlight, tag, onClick }: BedPr
     <group position={[s.x, 0.012, s.z]} onClick={onClick}>
       {/* Status plate under the bed: the state is readable from any distance. */}
       <mesh geometry={rounded(w + 0.06, 0.006, l + 0.06, 0.003)} material={mat(status, { rough: 0.7 })} position={[0, 0.003, 0]} receiveShadow />
-      {(selected || mine) && <Beacon w={w} l={l} mine={mine} />}
-      {lit && <Line points={[[-hw - 0.04, 0.009, -l / 2 - 0.04], [hw + 0.04, 0.009, -l / 2 - 0.04], [hw + 0.04, 0.009, l / 2 + 0.04], [-hw - 0.04, 0.009, l / 2 + 0.04], [-hw - 0.04, 0.009, -l / 2 - 0.04]]} color={colors.black} lineWidth={2} />}
+      {(selected || mine) && <Beacon w={w} l={l} mine={mine} color={mine ? colors.orange : colors.yellow} />}
+      {lit && (
+        <>
+          <Line points={[[-hw - 0.04, 0.009, -l / 2 - 0.04], [hw + 0.04, 0.009, -l / 2 - 0.04], [hw + 0.04, 0.009, l / 2 + 0.04], [-hw - 0.04, 0.009, l / 2 + 0.04], [-hw - 0.04, 0.009, -l / 2 - 0.04]]} color={colors.black} lineWidth={2} />
+          {pin && !selected && !mine && <Beacon w={w} l={l} color={look === 'pending' ? colors.orange : status} />}
+          {pin && <Pin color={look === 'pending' ? colors.orange : status} />}
+        </>
+      )}
       {tag && <BedTag text={tag} dot={status} mine={mine} selected={selected} />}
       {/* Metal frame: legs, rails, head and foot boards */}
       {[
@@ -817,7 +857,7 @@ function Bed({ s, mode, repair, selected, mine, highlight, tag, onClick }: BedPr
 }
 
 /** Pulsing ring around the user's own (or the selected) bed. */
-function Beacon({ w, l, mine }: { w: number; l: number; mine: boolean }) {
+function Beacon({ w, l, mine = false, color }: { w: number; l: number; mine?: boolean; color: string }) {
   const ring = useRef<THREE.Mesh>(null)
   useFrame(({ clock }) => {
     const m = ring.current
@@ -831,7 +871,7 @@ function Beacon({ w, l, mine }: { w: number; l: number; mine: boolean }) {
     <group>
       <mesh ref={ring} rotation-x={-Math.PI / 2} position={[0, 0.008, 0]}>
         <ringGeometry args={[r, r + 0.025, 48]} />
-        <meshBasicMaterial color={mine ? colors.orange : colors.yellow} transparent opacity={0.5} depthWrite={false} />
+        <meshBasicMaterial color={color} transparent opacity={0.5} depthWrite={false} />
       </mesh>
       {mine && (
         <mesh position={[0, 0.42, 0]} rotation-x={Math.PI}>
@@ -839,6 +879,45 @@ function Beacon({ w, l, mine }: { w: number; l: number; mine: boolean }) {
           <meshStandardMaterial color={colors.orange} emissive={colors.orange} emissiveIntensity={0.4} />
         </mesh>
       )}
+    </group>
+  )
+}
+
+/** Map pin over a bed found through the legend: same size on screen at any zoom, drawn over walls. */
+function Pin({ color }: { color: string }) {
+  const g = useRef<THREE.Group>(null)
+  const at = useMemo(() => new THREE.Vector3(), [])
+  useFrame(({ camera, clock }) => {
+    const o = g.current
+    if (!o) return
+    o.getWorldPosition(at)
+    o.scale.setScalar(camera.position.distanceTo(at) * 0.022)
+    o.position.y = 0.06 * Math.abs(Math.sin(clock.elapsedTime * 2.4))
+  })
+  const pinShape = useMemo(() => {
+    const sh = new THREE.Shape()
+    sh.absarc(0, 1.2, 0.62, -Math.PI * 0.2, Math.PI * 1.2, false)
+    sh.lineTo(0, 0)
+    sh.closePath()
+    return new THREE.ShapeGeometry(sh, 24)
+  }, [])
+  return (
+    <group position={[0, 0.4, 0]}>
+      <Line points={[[0, -0.4, 0], [0, 0, 0]]} color={colors.black} lineWidth={1.5} depthTest={false} renderOrder={20} />
+      <Billboard>
+        <group ref={g}>
+          <mesh geometry={pinShape} renderOrder={21} scale={1.18} position={[0, -0.04, 0]}>
+            <meshBasicMaterial color={colors.black} depthTest={false} transparent />
+          </mesh>
+          <mesh geometry={pinShape} renderOrder={22}>
+            <meshBasicMaterial color={color} depthTest={false} transparent />
+          </mesh>
+          <mesh position={[0, 1.2, 0.001]} renderOrder={23}>
+            <circleGeometry args={[0.26, 24]} />
+            <meshBasicMaterial color={colors.white} depthTest={false} transparent />
+          </mesh>
+        </group>
+      </Billboard>
     </group>
   )
 }

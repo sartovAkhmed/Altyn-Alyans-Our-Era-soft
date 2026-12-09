@@ -169,7 +169,7 @@ export default function Dorm3DPage() {
                 <span className="muted">{t('hud.free', { n: model.freeBeds })}</span>
               </div>
               <HoverChip room={hover} except={selectedRoom?.room.id} />
-              <Legend mode={mode} model={model} value={highlight} onChange={setHighlight} />
+              <Legend mode={mode} model={model} value={highlight} onChange={setHighlight} onPickBed={(id, r) => selectBed(id, r)} />
               <SceneDock scene={scene} />
             </>
           )}

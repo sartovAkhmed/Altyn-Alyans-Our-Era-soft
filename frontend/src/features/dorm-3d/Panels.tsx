@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { Badge } from '@/brand/components'
 import { colors } from '@/brand/tokens'
 import { formatDate, type MapBed } from '@/features/housing-shared'
-import { BED_LOOKS, BED_STATUS, bedLook, countLooks, type BedLook, type Building3D, type Room3D, type RoomState, type ViewMode } from './model'
+import { BED_LOOKS, BED_STATUS, bedLook, bedsInLook, countLooks, type BedLook, type Building3D, type Room3D, type RoomState, type ViewMode } from './model'
 
 const STATE_TONE: Record<RoomState, 'norm' | 'alarm' | 'yellow' | 'orange' | undefined> = {
   free: 'norm',
@@ -193,9 +193,17 @@ export function BedIcon({ look, size = 22 }: { look: BedLook; size?: number }) {
  * Bed states as buttons with counts: what each color means and how many such beds there are.
  * A click lights up beds of that state in the 3D (the rest turn grey); a second click turns it off.
  */
-export function Legend({ mode, model, value = null, onChange }: { mode: ViewMode; model: Building3D; value?: BedLook | null; onChange?: (v: BedLook | null) => void }) {
+export function Legend({ mode, model, value = null, onChange, onPickBed }: {
+  mode: ViewMode
+  model: Building3D
+  value?: BedLook | null
+  onChange?: (v: BedLook | null) => void
+  /** Open a bed from the list of found ones. */
+  onPickBed?: (bedId: number, room: Room3D) => void
+}) {
   const { t } = useTranslation('dorm3d')
   const counts = useMemo(() => countLooks(model), [model])
+  const found = useMemo(() => (value ? bedsInLook(model, value, false) : []), [model, value])
   return (
     <div className="d3-legend" role="group" aria-label={t('legend.title')}>
       <div className="d3-legend-head">
@@ -225,6 +233,17 @@ export function Legend({ mode, model, value = null, onChange }: { mode: ViewMode
         })}
       </div>
       {value && <div className="d3-legend-about">{t(`legend.about.${value}`)}</div>}
+      {value && found.length > 0 && found.length <= 12 && (
+        <div className="d3-legend-found">
+          <span className="muted">{t('legend.where')}</span>
+          {found.map((f) => (
+            <button key={f.bed.id} type="button" className="d3-found-bed" disabled={!onPickBed} onClick={() => onPickBed?.(f.bed.id, f.room)}>
+              <BedIcon look={value} size={16} />
+              {f.bed.code}
+            </button>
+          ))}
+        </div>
+      )}
       {mode === 'shift' && !value && (
         <div className="d3-legend-about d3-legend-blanket">
           <span>{t('legend.blanket')}</span>

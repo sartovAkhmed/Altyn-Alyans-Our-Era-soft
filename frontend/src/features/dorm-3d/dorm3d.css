@@ -129,3 +129,8 @@
 .d3-legend-blanket { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .d3-legend-blanket span { display: inline-flex; align-items: center; gap: 5px; }
 .d3-legend-blanket i { width: 18px; height: 8px; border-radius: 3px; display: inline-block; }
+
+.d3-legend-found { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 12px; padding: 0 4px; }
+.d3-found-bed { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px 0 5px; border: 1px solid var(--c-gray-200); border-radius: var(--r-pill); background: var(--c-white); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+.d3-found-bed:hover:not(:disabled) { border-color: var(--c-black); }
+.d3-found-bed:disabled { cursor: default; }

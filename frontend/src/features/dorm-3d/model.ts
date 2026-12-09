@@ -221,6 +221,25 @@ export const BED_STATUS: Record<BedLook, string> = {
 
 export type BedLocation = { room: Room3D; slot: BedSlot; floorIndex: number; position: [number, number, number] }
 
+export type LookBed = { bed: MapBed; room: Room3D; position: [number, number, number] }
+
+/** Every bed in this look, with its place in the scene: the legend lists them, the camera frames them. */
+export function bedsInLook(model: Building3D, look: BedLook, exploded: boolean): LookBed[] {
+  const out: LookBed[] = []
+  model.floors.forEach((f, i) => {
+    for (const room of f.rooms) {
+      const hit = room.room.beds.filter((b) => (room.state === 'repair' ? 'repair' : bedLook(b)) === look)
+      if (!hit.length) continue
+      const slots = roomFurniture(room.room, room.side).beds
+      for (const b of hit) {
+        const sl = slots.find((x) => x.bed.id === b.id)
+        out.push({ bed: b, room, position: [room.x + (sl?.x ?? 0), floorY(i, exploded) + 0.1, room.z + (sl?.z ?? 0)] })
+      }
+    }
+  })
+  return out
+}
+
 /** Where a bed is in the scene (center of the mattress), for flying the camera to it. */
 export function locateBed(model: Building3D, bedId: number, exploded: boolean): BedLocation | null {
   for (let i = 0; i < model.floors.length; i++) {

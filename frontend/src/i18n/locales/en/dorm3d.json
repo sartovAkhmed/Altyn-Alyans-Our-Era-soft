@@ -79,7 +79,8 @@
       "guest": "A camp guest lives here.",
       "repair": "The bed or the whole room is under repair, no settling."
     },
-    "blanket": "Blanket on a taken bed:"
+    "blanket": "Blanket on a taken bed:",
+    "where": "Where:"
   },
   "zoomBed": "Click to zoom to the bed",
   "ctl": {
