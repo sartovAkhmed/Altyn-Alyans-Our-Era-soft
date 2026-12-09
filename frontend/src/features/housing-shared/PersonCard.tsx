@@ -8,7 +8,7 @@ export function ShiftMark({ shift }: { shift: string | null | undefined }) {
   if (shift !== 'DAY' && shift !== 'NIGHT') return null
   return (
     <span title={t(`common:shift.${shift}`)}>
-      {shift === 'DAY' ? '☀' : '☾'} {t(`shiftShort.${shift}`)}
+      {t(`shiftShort.${shift}`)}
     </span>
   )
 }

@@ -81,7 +81,7 @@ function ApplyResultView({ batchId, res }: { batchId: number; res: ApplyResult }
       <div className="grid-cards" style={{ marginBottom: 12 }}>
         {(['released', 'allocated', 'own_bed', 'pending', 'newcomers_created', 'already_housed', 'not_living', 'removed'] as const).filter((k) => k in s).map((k) => (
           <div key={k}>
-            <div style={{ fontSize: 32, fontWeight: 300 }}>{s[k]}</div>
+            <div className="num" style={{ fontSize: 32 }}>{s[k]}</div>
             <div className="caps">{t(`applyStats.${k}`)}</div>
           </div>
         ))}
@@ -156,7 +156,7 @@ export default function BatchReport() {
           <div className="grid-cards" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
             {statCards(b.stats).map((c) => (
               <Card key={c.key}>
-                <div style={{ fontSize: 36, fontWeight: 300, color: c.tone === 'alarm' ? 'var(--c-alarm)' : c.tone === 'norm' ? 'var(--c-norm)' : c.tone === 'orange' ? 'var(--c-orange)' : undefined }}>{c.value}</div>
+                <div className="num" style={{ fontSize: 36, color: c.tone === 'alarm' ? 'var(--c-alarm)' : c.tone === 'norm' ? 'var(--c-norm)' : c.tone === 'orange' ? 'var(--c-orange)' : undefined }}>{c.value}</div>
                 <div className="caps">{t(`stats.${c.key}`)}</div>
               </Card>
             ))}

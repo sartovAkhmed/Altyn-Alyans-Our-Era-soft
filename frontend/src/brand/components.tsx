@@ -100,3 +100,25 @@ export function PageHeader({ title, actions, subtitle }: { title: ReactNode; sub
 export function EmptyState({ children }: { children: ReactNode }) {
   return <div className="muted" style={{ padding: 24, textAlign: 'center' }}>{children}</div>
 }
+
+const LOGOS = {
+  onDark: new URL('./assets/logo-color-white.svg', import.meta.url).href,
+  onLight: new URL('./assets/logo-color-black.svg', import.meta.url).href,
+  onYellow: new URL('./assets/logo-mono-black.svg', import.meta.url).href,
+}
+
+/** Official logo only (design system assets). On yellow backgrounds the black monochrome version is used. */
+export function Logo({ variant = 'onLight', height = 36, className }: { variant?: keyof typeof LOGOS; height?: number; className?: string }) {
+  return <img src={LOGOS[variant]} alt="Альянс Алтын" height={height} style={{ height, width: 'auto', display: 'block' }} className={className} />
+}
+
+/** KPI value in Lato (design system StatCard). */
+export function StatValue({ value, unit, tone = 'default' }: { value: ReactNode; unit?: ReactNode; tone?: 'default' | 'accent' | 'norm' | 'alarm' }) {
+  const color = tone === 'accent' ? 'var(--c-orange)' : tone === 'norm' ? 'var(--c-norm)' : tone === 'alarm' ? 'var(--c-alarm)' : 'var(--c-black)'
+  return (
+    <span className="num-lg" style={{ color, display: 'inline-flex', alignItems: 'baseline', gap: 4 }}>
+      {value}
+      {unit && <span style={{ fontFamily: 'var(--font)', fontSize: 18, fontWeight: 400, color: 'var(--c-gray)' }}>{unit}</span>}
+    </span>
+  )
+}

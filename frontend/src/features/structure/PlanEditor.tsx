@@ -92,7 +92,7 @@ export default function PlanEditor() {
             {buildings.data?.map((b) => <option key={b.id} value={b.id}>{b.code}</option>)}
           </select>
           <select className="select" style={{ width: 'auto' }} value={floorId ?? ''} onChange={(e) => setFloor(Number(e.target.value))}>
-            {floors.data?.map((f) => <option key={f.id} value={f.id}>{t('floorN', { n: f.number })}{f.is_female ? ' ♀' : ''}</option>)}
+            {floors.data?.map((f) => <option key={f.id} value={f.id}>{t('floorN', { n: f.number })}{f.is_female ? ` · ${t('femaleShort')}` : ''}</option>)}
           </select>
           <Button size="sm" variant="secondary" onClick={() => void autoReset()} disabled={!rooms.data?.length}>{t('autoLayout')}</Button>
         </div>

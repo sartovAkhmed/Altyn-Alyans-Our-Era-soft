@@ -71,7 +71,7 @@
     "floor": "Этаж",
     "floorN": "Этаж {{n}}",
     "choose": "— выберите —",
-    "female": "♀ женский"
+    "female": "женский"
   },
   "decisionKind": {
     "newcomer": "Новички",
