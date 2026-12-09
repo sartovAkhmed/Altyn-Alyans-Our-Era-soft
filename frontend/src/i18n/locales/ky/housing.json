@@ -1,0 +1,87 @@
+{
+  "person": {
+    "tab": "Таб. №",
+    "department": "Бөлүм",
+    "position": "Кызматы",
+    "category": "Категория",
+    "shift": "Смена",
+    "group": "Топ",
+    "organization": "Уюм",
+    "employee": "Кызматкер",
+    "guest": "Конок",
+    "bed": "Керебет",
+    "noBed": "Керебети жок"
+  },
+  "shiftShort": { "DAY": "күндүз", "NIGHT": "түнкү" },
+  "stayStatus": { "proposed": "Сунушталды", "confirmed": "Ырасталды", "cancelled": "Жокко чыгарылды" },
+  "bedState": {
+    "free": "Бош",
+    "occupied": "Ээленген",
+    "partner_away": "Бекитилген, алмашуучу үйдө",
+    "guest": "Конок",
+    "repair": "Оңдоодо",
+    "selected": "Тандалды",
+    "proposed": "Сунуш",
+    "femaleFloor": "Аялдар кабаты"
+  },
+  "check": {
+    "title": "Эрежелерди текшерүү",
+    "checking": "Эрежелер текшерилүүдө…",
+    "ok": "Бардык катуу эрежелер сакталды",
+    "violations": "Катуу эрежелер бузулду",
+    "warnings": "Жумшак эрежелер",
+    "points": "{{count}} упай",
+    "score": "Упай: {{score}}",
+    "reasonRequired": "Жумшак эреже бузулду — себебин жазыңыз",
+    "reasonPlaceholder": "Эмне үчүн бул керебет тандалды",
+    "notAllowed": "Бул жерге болбойт"
+  },
+  "bedCard": {
+    "title": "Керебет {{code}}",
+    "room": "Бөлмө {{code}}, орун: {{capacity}}",
+    "roomRepair": "Бөлмө оңдоодо",
+    "current": "Азыр жашайт",
+    "nobody": "Эч ким жок",
+    "partners": "Алмашуучулар жуптары",
+    "noPartners": "Керебет бекитилген эмес",
+    "history": "Тарых",
+    "future": "Келечектеги жайгашуулар",
+    "noHistory": "Бош",
+    "reason": "Дайындоонун себеби",
+    "rulesApplied": "Колдонулган эрежелер",
+    "dates": "Күндөр",
+    "score": "Упай",
+    "confirmedBy": "Ырастаган",
+    "actions": {
+      "confirm": "Ырастоо",
+      "checkout": "Мөөнөтүнөн мурда чыгаруу",
+      "extend": "Узартуу",
+      "cancel": "Сунушту жокко чыгаруу",
+      "move": "Көчүрүү"
+    },
+    "checkoutDate": "Чыгуу күнү",
+    "extendTo": "Жаңы чыгуу күнү",
+    "reasonLabel": "Себеби (милдеттүү)",
+    "apply": "Колдонуу",
+    "done": "Даяр"
+  },
+  "select": {
+    "camp": "Лагерь",
+    "building": "Корпус",
+    "floor": "Кабат",
+    "floorN": "{{n}}-кабат",
+    "choose": "— тандаңыз —",
+    "female": "♀ аялдар"
+  },
+  "decisionKind": {
+    "newcomer": "Жаңы келгендер",
+    "no_bed": "Орун жок",
+    "own_bed_busy": "Өз керебети ээленген",
+    "conflict": "Чыр-чатактар",
+    "repair": "Бөлмө оңдоодо",
+    "warning": "Эскертүүлөр",
+    "guest_shortage": "Конокторго орун жетишпейт"
+  },
+  "contested": "Талаштуу",
+  "dates": { "from": "Келүү", "to": "Кетүү" }
+}

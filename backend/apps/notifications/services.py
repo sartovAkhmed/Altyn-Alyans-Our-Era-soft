@@ -60,3 +60,20 @@ def notify_role(role: str, kind: str, payload: dict, camp_id=None, email: bool =
     if camp_id is not None:
         qs = qs.filter(Q(camp_id=camp_id) | Q(camp__isnull=True))
     return notify(list(qs), kind, payload, email=email)
+
+
+def mark_read(user, notification_id) -> Notification:
+    """Mark one own notification as read (read state is personal UI state, not audited)."""
+    from rest_framework.exceptions import NotFound
+
+    n = Notification.objects.filter(user=user, pk=notification_id).first()
+    if n is None:
+        raise NotFound()
+    if n.read_at is None:
+        n.read_at = timezone.now()
+        n.save(update_fields=["read_at"])
+    return n
+
+
+def mark_all_read(user) -> int:
+    return Notification.objects.filter(user=user, read_at__isnull=True).update(read_at=timezone.now())

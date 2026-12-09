@@ -55,3 +55,11 @@ def filter_by_camp(qs, user, field: str = "camp"):
 def can_access_camp(user, camp_id) -> bool:
     ids = camp_scope(user)
     return ids is None or camp_id in ids
+
+
+def assert_camp_access(user, camp_id):
+    """A6: a foreign camp looks like 'not found' (404), not 'forbidden'."""
+    from django.http import Http404
+
+    if not can_access_camp(user, camp_id):
+        raise Http404

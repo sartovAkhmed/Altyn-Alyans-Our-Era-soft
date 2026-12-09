@@ -45,6 +45,8 @@ class ImportRow(models.Model):
     # {"change": "new|changed|removed|same", "fields": {f: {"system": .., "file": .., "choice": "system|file"}}}
     diff = models.JSONField(default=dict, blank=True)
     is_newcomer = models.BooleanField(default=False)
+    applied_at = models.DateTimeField(null=True, blank=True)  # row already applied (partial apply by camp, A6)
+    employee = models.ForeignKey("staff.Employee", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
 
     class Meta:
         ordering = ["batch_id", "sheet", "row_no"]

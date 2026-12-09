@@ -128,6 +128,8 @@ class Booking(models.Model):
                 condition=Q(status__in=["booked", "pending"]) & ~Q(seat_code=""),
                 name="uniq_active_seat",
             ),
+            # SP18: offline sync is idempotent by (user, client_id).
+            models.UniqueConstraint(fields=["user", "client_id"], condition=~Q(client_id=""), name="uniq_booking_client_id"),
         ]
 
 

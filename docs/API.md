@@ -130,3 +130,52 @@
 - `GET notifications?unread=1` → `[{id, kind, payload, created_at, read_at}]`; `POST notifications/{id}/read`; `POST notifications/read-all`.
 - `GET audit?object_type=&object_id=&actor=&from=&to=&page=` → пагинация `{actor_name, action, object_type, object_id, before, after, reason, at}`.
 - `GET exports/reports` → `[{code, fields: [{key, label}]}]`; `POST exports {report, fields, format: xlsx|csv|pdf, filters}` → файл; CRUD `export-templates`.
+
+## Уточнения по реализации
+
+Зафиксировано после реализации; имеет приоритет над разделами выше.
+
+### Общее
+- Пути без завершающего слэша (`rooms/5`, не `rooms/5/`); housing и sports принимают оба варианта.
+- Пагинация: `{count, next, previous, results}`. Всегда пагинируются `stays`, `employees`, `audit`.
+- Тексты ошибок переводятся по `Accept-Language` (файлы `backend/locale/*`, скрипт `backend/scripts/i18n.py`).
+- `GET users?role=instructor` → `[{id, username, full_name, role}]` (суперадмин, админ спорта, отдел кадров) — для выбора инструктора секции.
+- `auth/unknown-logins/{id}/resolve {employee}` — привязать почту из неудачной попытки входа к сотруднику.
+
+### Сотрудники
+- Ответы `POST/PATCH employees` содержат `warnings: [{code: "same_name", text, params}]`; элементы списка — `department_id`.
+- Дубликат табельного номера или почты → 400 `duplicate_tab_number` / `duplicate_email`.
+
+### Структура
+- Создание комнаты создаёт койки `<комната>-<n>`; `POST beds {room}` добавляет койку и увеличивает вместимость.
+- `GET camps` доступен всем авторизованным (свой лагерь), остальные справочники — ролям управления.
+
+### Расселение
+- Карточка койки — `GET beds/{id}/card` (`beds/{id}` занят CRUD структуры).
+- `Stay` дополнительно: `contested` (нарушено мягкое правило — не подтверждается массово), `import_batch`. Фильтры `?import_batch=`, `?contested=1`.
+- `confirm-bulk` без `ids` пропускает спорные (`contested`) предложения.
+- Кандидаты дополнительно: `rules_applied`, `room_code`, `building_code`, `floor_id`.
+- H2 строже текста: в комнату, закреплённую за парами другой смены, посторонний не заселяется (`H2_reserved`). H7 действует и на человека: нельзя занимать две койки одновременно.
+- S5 нельзя сделать жёстким — только баллы.
+- Уведомления жильцу: `bed_assigned`, `bed_moved` с `params: {bed, date_from, date_to}`.
+
+### Гости
+- `DELETE guest-bookings/{id}` отменяет бронь (не удаляет).
+- Варианты коек дополнительно: `is_default`, `warnings`. `POST guest-bookings/refresh-blocking` пересчитывает блокировки (выполняется и автоматически при изменении броней).
+
+### Импорт
+- Партия дополнительно: `is_identical`. Повторная загрузка того же файла создаёт новую партию со ссылкой на прошлую, все строки `unchanged`; применение ничего не создаёт. Пропавшие из файла строки — `diff.change = "removed"`, их предложения снимаются.
+- Статистика применения дополнительно: `already_housed`, `not_living`, `removed`.
+- Комендант применяет только строки своего лагеря; партия становится `applied`, когда обработаны все лагеря.
+
+### Спорт
+- Поля: `cancel_window_minutes`; шаблон расписания `{section, weekday (0 = пн), start, end}`; секция `{sport_object, activity_type, name, instructor, instructor_name, capacity_override, cancel_window_minutes}`.
+- Схема объекта (`layout`): места `{seats: [{code}]}`; команды `{teams: [{code, size}]}`, коды мест `A-3`; тренажёры `{machines: [{code, name}]}`; карточки — лимит `capacity`.
+- `GET sessions/{id}` дополнительно: `layout_template`, `seats`, `taken_seats`. Пустой `seat_code` — место назначается автоматически; для команд можно передать только код команды.
+- `POST bookings` для админа спорта принимает `user` и `reason`. Запись после начала занятия — 409 `SP9` c `params.code = "closed"`; отменённое занятие — `rule_code: "cancelled"`.
+- `POST bookings/recurring {section, weekdays: [0..6], template?, until?}`; `until` по умолчанию — конец текущего или следующего проживания.
+- `GET bookings/my?active=1&from=` — элементы с `session_info` (в т. ч. `cancel_window_minutes`). Статусы записи: `booked|pending|cancelled|rejected`, посещение — отдельное поле `attendance: attended|no_show|""`.
+- `PATCH sessions/{id}` → `{session, affected: [{user, seat_code, ...}]}`.
+- Дополнительно: `POST sessions/{id}/cancel {reason}`, `GET interests`, `DELETE interests/{session_id}`, `GET notifications/unread-count`, `?kind=&limit=` для уведомлений.
+- `POST interests` при свободных местах → 400 `seats_available`.
+- Офлайн-синхронизация идемпотентна по `client_id`; отклонённая запись хранится со статусом `rejected`.

@@ -1,0 +1,9 @@
+{
+  "title": "My sections", "subtitle": "Upcoming sessions and attendance", "noSections": "No sections are assigned to you", "today": "Today",
+  "booked": "Booked {{booked}} of {{capacity}}", "back": "Back to sessions", "roster": "Roster", "name": "Name", "room": "Room", "attendance": "Attendance",
+  "attended": "Attended", "noShow": "No show", "noBookings": "Nobody is booked",
+  "sp13Before": "Marking opens 15 minutes before the start.", "sp13After": "The marking window is closed (up to 2 hours after the end).",
+  "sp13Locked": "Contact the sports admin.", "sp13Admin": "You can mark as admin, please give a reason.",
+  "reasonPh": "Reason (required outside the window)", "save": "Save attendance ({{count}})", "saved": "Saved",
+  "interested": "Waiting list", "noInterested": "Nobody is waiting"
+}

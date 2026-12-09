@@ -1,0 +1,10 @@
+{
+  "title": "Search",
+  "placeholder": "Name, tab No., room, booking…",
+  "hint": "Type at least 2 characters",
+  "nothing": "Nothing found",
+  "groups": { "person": "People", "room": "Rooms", "booking": "Bookings" },
+  "openRoom": "Open on the floor map",
+  "openBooking": "Open booking",
+  "footer": "↑↓ — select · Enter — open · Esc — close"
+}

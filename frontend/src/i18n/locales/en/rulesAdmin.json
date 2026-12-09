@@ -1,0 +1,11 @@
+{
+  "title": "Housing rules",
+  "subtitle": "Soft rules S1–S6: enabled, hard and weight in points",
+  "code": "Code",
+  "rule": "Rule",
+  "enabled": "Enabled",
+  "hard": "Hard",
+  "weight": "Weight, points",
+  "mappingLink": "Configure the building to department mapping",
+  "hint": "A hard rule cannot be broken; a disabled rule is ignored. Hard rules H1–H8 are not configurable."
+}

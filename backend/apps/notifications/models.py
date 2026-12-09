@@ -6,6 +6,7 @@ class NotificationKind(models.TextChoices):
     BED_ASSIGNED = "bed_assigned", "Bed assigned"
     MOVED = "moved", "Moved"
     SESSION_CANCELLED = "session_cancelled", "Session cancelled"
+    SESSION_CHANGED = "session_changed", "Session changed"
     BOOKING_AUTO_CANCELLED = "booking_auto_cancelled", "Booking auto-cancelled"
     BOOKING_REJECTED = "booking_rejected", "Offline booking rejected"
     SEAT_FREED = "seat_freed", "Seat freed"

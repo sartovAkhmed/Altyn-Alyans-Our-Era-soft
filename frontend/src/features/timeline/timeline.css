@@ -1,0 +1,33 @@
+/* Gantt "beds × dates". Colors only via brand CSS variables. */
+.tl-scroll { overflow: auto; height: calc(100vh - 300px); min-height: 360px; background: var(--c-white); border-radius: var(--r-lg); border: 1px solid var(--c-bed-free); position: relative; }
+.tl-head { position: sticky; top: 0; z-index: 4; background: var(--c-white); border-bottom: 1px solid var(--c-light); }
+.tl-corner { position: sticky; left: 0; z-index: 5; height: 100%; display: flex; align-items: flex-end; padding: 0 8px 6px; background: var(--c-white);
+  font-size: 12px; text-transform: uppercase; font-weight: 500; color: var(--c-gray); border-right: 1px solid var(--c-light); }
+.tl-day { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 4px;
+  font-size: 12px; border-left: 1px solid var(--c-bed-free); }
+.tl-day.weekend { color: var(--c-orange); }
+.tl-day.today { background: var(--c-yellow); font-weight: 600; }
+.tl-month { font-size: 9px; color: var(--c-gray); }
+.tl-body { position: relative;
+  background-image: linear-gradient(to right, var(--c-bed-free) 1px, transparent 1px); background-repeat: repeat; }
+.tl-row { position: absolute; left: 0; border-bottom: 1px solid var(--c-surface); }
+.tl-room-start { border-top: 1px solid var(--c-light); }
+.tl-label { position: sticky; left: 0; z-index: 2; height: 100%; display: flex; align-items: center; gap: 6px; padding: 0 8px; background: var(--c-white);
+  border-right: 1px solid var(--c-light); font-size: 12px; white-space: nowrap; overflow: hidden; }
+.tl-female { color: var(--c-orange); font-weight: 600; }
+.tl-bar { position: absolute; top: 4px; bottom: 4px; border-radius: 4px; font-size: 11px; padding: 0 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  text-align: left; cursor: pointer; border: 1px solid; font-family: inherit; z-index: 1; }
+.tl-bar:hover { filter: brightness(1.1); }
+.tl-employee { background: var(--c-dark); border-color: var(--c-dark); color: var(--c-white); }
+.tl-guest { background: var(--c-white); border-color: var(--c-orange); border-width: 2px; color: var(--c-black); }
+.tl-proposed { border-style: dashed; opacity: .75; }
+.tl-employee.tl-proposed { background: var(--c-gray); border-color: var(--c-black); }
+.tl-shortage-row { background: var(--c-white); }
+.tl-shortage { position: absolute; top: 2px; bottom: 2px; background: var(--c-alarm); color: var(--c-white); font-size: 11px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; }
+.tl-weekend { position: absolute; top: 0; bottom: 0; background: var(--c-surface); }
+.tl-today { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--c-orange); z-index: 1; pointer-events: none; }
+.tl-legend { margin-bottom: 12px; font-size: 13px; gap: 16px; }
+.tl-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.tl-swatch { width: 28px; height: 14px; border-radius: 3px; border: 1px solid; display: inline-block; }
+.tl-shortage-swatch { background: var(--c-alarm); border-color: var(--c-alarm); }

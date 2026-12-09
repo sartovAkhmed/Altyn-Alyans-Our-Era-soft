@@ -1,0 +1,87 @@
+{
+  "person": {
+    "tab": "Таб. №",
+    "department": "Подразделение",
+    "position": "Должность",
+    "category": "Категория",
+    "shift": "Смена",
+    "group": "Группа",
+    "organization": "Организация",
+    "employee": "Сотрудник",
+    "guest": "Гость",
+    "bed": "Койка",
+    "noBed": "Без койки"
+  },
+  "shiftShort": { "DAY": "день", "NIGHT": "ночь" },
+  "stayStatus": { "proposed": "Предложено", "confirmed": "Подтверждено", "cancelled": "Отменено" },
+  "bedState": {
+    "free": "Свободна",
+    "occupied": "Занята",
+    "partner_away": "Закреплена, сменщик дома",
+    "guest": "Гость",
+    "repair": "Ремонт",
+    "selected": "Выбрана",
+    "proposed": "Предложение",
+    "femaleFloor": "Женский этаж"
+  },
+  "check": {
+    "title": "Проверка правил",
+    "checking": "Проверяем правила…",
+    "ok": "Все жёсткие правила соблюдены",
+    "violations": "Нарушены жёсткие правила",
+    "warnings": "Мягкие правила",
+    "points": "{{count}} балл.",
+    "score": "Балл: {{score}}",
+    "reasonRequired": "Нарушено мягкое правило — укажите причину",
+    "reasonPlaceholder": "Почему выбрана эта койка",
+    "notAllowed": "Сюда нельзя"
+  },
+  "bedCard": {
+    "title": "Койка {{code}}",
+    "room": "Комната {{code}}, мест: {{capacity}}",
+    "roomRepair": "Комната на ремонте",
+    "current": "Сейчас живёт",
+    "nobody": "Никого",
+    "partners": "Пара сменщиков",
+    "noPartners": "Койка не закреплена",
+    "history": "История",
+    "future": "Будущие заселения",
+    "noHistory": "Пусто",
+    "reason": "Причина назначения",
+    "rulesApplied": "Применённые правила",
+    "dates": "Даты",
+    "score": "Балл",
+    "confirmedBy": "Подтвердил",
+    "actions": {
+      "confirm": "Подтвердить",
+      "checkout": "Выселить досрочно",
+      "extend": "Продлить",
+      "cancel": "Отменить предложение",
+      "move": "Переселить"
+    },
+    "checkoutDate": "Дата выезда",
+    "extendTo": "Новая дата выезда",
+    "reasonLabel": "Причина (обязательно)",
+    "apply": "Применить",
+    "done": "Готово"
+  },
+  "select": {
+    "camp": "Лагерь",
+    "building": "Корпус",
+    "floor": "Этаж",
+    "floorN": "Этаж {{n}}",
+    "choose": "— выберите —",
+    "female": "♀ женский"
+  },
+  "decisionKind": {
+    "newcomer": "Новички",
+    "no_bed": "Нет места",
+    "own_bed_busy": "Своя койка занята",
+    "conflict": "Конфликты",
+    "repair": "Ремонт комнаты",
+    "warning": "Предупреждения",
+    "guest_shortage": "Не хватает мест гостям"
+  },
+  "contested": "Спорное",
+  "dates": { "from": "Заезд", "to": "Выезд" }
+}

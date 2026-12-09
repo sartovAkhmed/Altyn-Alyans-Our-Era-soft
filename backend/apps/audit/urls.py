@@ -1,5 +1,5 @@
-from rest_framework.routers import DefaultRouter
+from django.urls import path
 
-router = DefaultRouter()
+from . import views
 
-urlpatterns = router.urls
+urlpatterns = [path("audit", views.AuditListView.as_view())]

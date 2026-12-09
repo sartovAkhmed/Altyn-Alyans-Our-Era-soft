@@ -1,5 +1,8 @@
-from rest_framework.routers import DefaultRouter
+from django.urls import path
 
-router = DefaultRouter()
+from . import views
 
-urlpatterns = router.urls
+urlpatterns = [
+    path("dashboard", views.DashboardView.as_view()),
+    path("search", views.SearchView.as_view()),
+]

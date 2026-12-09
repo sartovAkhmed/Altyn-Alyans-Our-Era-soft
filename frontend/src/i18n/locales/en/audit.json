@@ -1,0 +1,17 @@
+{
+  "title": "Audit log",
+  "total": "Entries: {{n}}",
+  "objectType": "Object type",
+  "objectId": "Object ID",
+  "action": "Action",
+  "reasonSearch": "Search in reason",
+  "when": "When",
+  "who": "Who",
+  "object": "Object",
+  "system": "System",
+  "diff": "Before → after",
+  "noDiff": "No change data",
+  "field": "Field",
+  "was": "Before",
+  "became": "After"
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Уведомления",
+  "readAll": "Прочитать все",
+  "none": "Нет уведомлений",
+  "all": "Все уведомления",
+  "onlyUnread": "Только непрочитанные",
+  "new": "Новое",
+  "open": "Открыть",
+  "markRead": "Прочитано",
+  "kinds": {
+    "bed_assigned": "Вам назначена койка {{bed}} ({{date_from}} — {{date_to}})",
+    "moved": "Вас переселили",
+    "session_cancelled": "Занятие отменено: {{name}}",
+    "session_changed": "Занятие изменено: {{name}}",
+    "booking_auto_cancelled": "Записи отменены автоматически: {{count}}",
+    "booking_rejected": "Офлайн-запись отклонена: {{reason}}",
+    "seat_freed": "Освободилось место: {{name}}. Интересуются: {{count}}",
+    "unknown_email": "Попытка входа с неизвестной почтой",
+    "generic": "Уведомление"
+  }
+}
