@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Card, ErrorBox, Loading } from '@/brand/components'
 import { formatDate } from './format'
 import { useMyBed } from './hooks'
+import { MyBed3D } from './MyBed3D'
 import type { Person } from './types'
 
 function PersonLine({ p }: { p: Person }) {
@@ -35,6 +36,7 @@ export default function MyBed() {
           {stay.status === 'proposed' && <div style={{ color: 'var(--c-orange)', marginTop: 8 }}>{t('bed.proposed')}</div>}
         </Card>
       )}
+      {stay && <MyBed3D />}
       {bed?.partner && (
         <Card title={t('bed.partner')}>
           <PersonLine p={bed.partner} />

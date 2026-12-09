@@ -31,7 +31,11 @@
     "noLayout": "Layout unavailable",
     "seat": "Seat",
     "team": "Team {{n}}",
-    "title": { "seats": "Choose a seat", "teams": "Choose a team and position", "gym": "Choose a machine" }
+    "title": {
+      "seats": "Choose a seat",
+      "teams": "Choose a team and position",
+      "gym": "Choose a machine"
+    }
   },
   "bed": {
     "title": "My bed",
@@ -80,5 +84,17 @@
     "syncNow": "Send now",
     "logout": "Log out"
   },
-  "sync": { "done": "Bookings sent: {{booked}}" }
+  "sync": {
+    "done": "Bookings sent: {{booked}}"
+  },
+  "bed3d": {
+    "kicker": "Floor {{n}}",
+    "title": "Your bed in 3D",
+    "myBed": "My bed",
+    "floor": "Whole floor",
+    "yours": "Your bed",
+    "bed": "Bed {{code}}",
+    "back": "Back to my bed",
+    "hint": "Tap any bed to zoom to it. Use two fingers to rotate and zoom the floor."
+  }
 }

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Badge } from '@/brand/components'
 import { colors } from '@/brand/tokens'
 import { formatDate, type MapBed } from '@/features/housing-shared'
-import { BED_FILL, type Building3D, type Room3D, type RoomState, type ViewMode } from './model'
+import { BED_STATUS, type Building3D, type Room3D, type RoomState, type ViewMode } from './model'
 
 const STATE_TONE: Record<RoomState, 'norm' | 'alarm' | 'yellow' | 'orange' | undefined> = {
   free: 'norm',
@@ -13,7 +13,21 @@ const STATE_TONE: Record<RoomState, 'norm' | 'alarm' | 'yellow' | 'orange' | und
   repair: 'alarm',
 }
 
-export function RoomPanel({ r, date, link, onClose }: { r: Room3D; date: string; link: { camp: number | null; building: number }; onClose: () => void }) {
+export function RoomPanel({
+  r,
+  date,
+  link,
+  selectedBed,
+  onSelectBed,
+  onClose,
+}: {
+  r: Room3D
+  date: string
+  link: { camp: number | null; building: number }
+  selectedBed: number | null
+  onSelectBed: (id: number) => void
+  onClose: () => void
+}) {
   const { t } = useTranslation('dorm3d')
   const beds = [...r.room.beds].sort((a, b) => a.number - b.number)
   const free = beds.find((b) => b.state === 'free')
@@ -48,7 +62,7 @@ export function RoomPanel({ r, date, link, onClose }: { r: Room3D; date: string;
 
       <div className="d3-beds">
         {beds.map((b) => (
-          <BedRow key={b.id} bed={b} />
+          <BedRow key={b.id} bed={b} selected={selectedBed === b.id} onClick={() => onSelectBed(b.id)} />
         ))}
       </div>
 
@@ -67,13 +81,13 @@ export function RoomPanel({ r, date, link, onClose }: { r: Room3D; date: string;
   )
 }
 
-function BedRow({ bed }: { bed: MapBed }) {
+function BedRow({ bed, selected, onClick }: { bed: MapBed; selected: boolean; onClick: () => void }) {
   const { t } = useTranslation('dorm3d')
   const person = bed.stay?.person ?? (bed.state === 'partner_away' ? bed.partners[0] : null)
   const meta = person ? [person.department ?? person.organization, person.shift ? t(`shift.${person.shift}`) : null].filter(Boolean).join(' · ') : null
   return (
-    <div className="d3-bed">
-      <span className="d3-bed-chip" style={{ background: BED_FILL[bed.state], boxShadow: bed.state === 'free' ? `inset 0 0 0 1px ${colors.lightGray}` : undefined }} />
+    <button type="button" className={`d3-bed ${selected ? 'selected' : ''}`} onClick={onClick} title={t('zoomBed')}>
+      <span className="d3-bed-chip" style={{ background: BED_STATUS[bed.state] }} />
       <div className="grow" style={{ minWidth: 0 }}>
         <div className="row" style={{ gap: 8 }}>
           <span className="d3-bed-code">{bed.code}</span>
@@ -101,7 +115,7 @@ function BedRow({ bed }: { bed: MapBed }) {
           </div>
         )}
       </div>
-    </div>
+    </button>
   )
 }
 
@@ -163,33 +177,21 @@ export function BuildingPanel({ model, focusFloor, onFocus }: { model: Building3
 
 export function Legend({ mode }: { mode: ViewMode }) {
   const { t } = useTranslation('dorm3d')
-  const items: { key: string; fill: string; edge: string }[] =
-    mode === 'occupancy'
-      ? [
-          { key: 'legend.free', fill: colors.gray200, edge: colors.lightGray },
-          { key: 'legend.occupied', fill: colors.darkGray, edge: colors.darkGray },
-          { key: 'legend.partnerAway', fill: colors.yellow, edge: colors.yellow },
-          { key: 'legend.guest', fill: colors.white, edge: colors.orange },
-          { key: 'legend.repair', fill: colors.alarm, edge: colors.alarm },
-        ]
-      : [
-          { key: 'shift.DAY', fill: colors.yellow, edge: colors.yellow },
-          { key: 'shift.NIGHT', fill: colors.darkGray, edge: colors.darkGray },
-          { key: 'legend.guest', fill: colors.white, edge: colors.orange },
-          { key: 'legend.free', fill: colors.gray200, edge: colors.lightGray },
-        ]
+  const states = (['free', 'occupied', 'partner_away', 'guest', 'repair'] as const).map((k) => ({ key: `bedState.${k}`, fill: BED_STATUS[k] }))
   return (
     <div className="d3-legend">
-      {items.map((i) => (
+      <span className="caps" style={{ fontSize: 11 }}>{t('legend.title')}</span>
+      {states.map((i) => (
         <span key={i.key} className="d3-legend-item">
-          <span className="d3-legend-chip" style={{ background: i.fill, boxShadow: `inset 0 0 0 1.5px ${i.edge}` }} />
+          <span className="d3-legend-chip" style={{ background: i.fill }} />
           {t(i.key)}
         </span>
       ))}
-      <span className="d3-legend-item">
-        <span className="d3-legend-chip" style={{ background: colors.yellow, boxShadow: `0 0 6px ${colors.orange}` }} />
-        {t('selected')}
-      </span>
+      {mode === 'shift' && (
+        <span className="d3-legend-item muted">
+          {t('legend.shiftHint')}
+        </span>
+      )}
     </div>
   )
 }

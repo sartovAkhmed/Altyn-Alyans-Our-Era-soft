@@ -292,6 +292,25 @@ def test_my_bed_for_worker(api_client_for, materials_db):
     assert "roommates" in body and "partner" in body
 
 
+def test_my_floor_is_anonymized_and_marks_own_bed(api_client_for, materials_db):
+    stay = Stay.objects.filter(status=StayStatus.CONFIRMED, employee__isnull=False).select_related("employee").order_by(
+        "id").first()
+    client = api_client_for(role="worker", employee=stay.employee)
+    body = client.get("/api/v1/my/floor", {"date": stay.date_from.isoformat()}).json()
+    assert body["my_bed_id"] == stay.bed_id
+    beds = [b for r in body["rooms"] for b in r["beds"]]
+    assert [b["id"] for b in beds if b["mine"]] == [stay.bed_id]
+    # Nothing about other people: no stays, partners or names anywhere.
+    assert all(b["stay"] is None and b["next_stay"] is None and b["partners"] == [] for b in beds)
+    assert stay.employee.full_name not in str(body)
+
+
+def test_my_floor_without_bed_is_null(api_client_for, materials_db):
+    emp = make_employee(Camp.objects.order_by("id").first(), tab="T-NOBED")
+    client = api_client_for(role="worker", employee=emp)
+    assert client.get("/api/v1/my/floor").json()["floor"] is None
+
+
 # --------------------------------------------------------------------------- guests (RULES 1.5)
 def _guest(ext, sex="M", org="ТестОрг", d1=D1, d2=D2, camp=None):
     return GuestBooking.objects.create(external_id=ext, full_name=f"Гость {ext}", sex=sex, organization=org,

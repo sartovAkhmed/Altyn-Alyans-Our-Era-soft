@@ -1,15 +1,16 @@
 // three.js scene of a building as an architectural cutaway model: rooms without ceilings, white walls with windows
 // and doors, real beds (metal frame, mattress, pillow, blanket colored by bed state), nightstands and lockers.
 // Brandbook: white field, modular grid with «+» marks, graphite slabs, warm gold accent for the selected room.
-import { forwardRef, memo, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
-import { CameraControls, ContactShadows, Line, Text } from '@react-three/drei'
+import { Suspense, forwardRef, memo, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentProps, type RefObject } from 'react'
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
+import { Billboard, CameraControls, ContactShadows, Line, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { colors } from '@/brand/tokens'
 import onestUrl from '@/brand/fonts/Onest-VariableFont_wght.ttf?url'
 import type { MapBed } from '@/features/housing-shared'
 import {
+  BED_STATUS,
   CORRIDOR,
   ROOM_D,
   ROOM_H,
@@ -17,6 +18,7 @@ import {
   SLAB,
   WALL,
   floorY,
+  locateBed,
   roomFurniture,
   shortCode,
   type BedSlot,
@@ -35,8 +37,15 @@ type Props = {
   exploded: boolean
   focusFloor: number | null
   selectedRoom: number | null
+  /** The camera flies close to this bed. */
+  selectedBed?: number | null
+  /** Worker view: the user's own bed gets a beacon. */
+  myBedId?: number | null
   floorLabel: (n: number, female: boolean) => string
+  /** Short tag shown above beds of the selected room, the selected bed and the user's bed. */
+  bedTag?: (bed: MapBed) => string
   onSelectRoom: (room: Room3D | null) => void
+  onSelectBed?: (bedId: number, room: Room3D) => void
   onHoverRoom: (room: Room3D | null) => void
 }
 
@@ -89,6 +98,15 @@ const M = {
   locker: () => mat(colors.gray400, { rough: 0.5, metal: 0.35 }),
   lockerLine: () => mat(colors.gray, { rough: 0.6 }),
   nightstand: () => mat(colors.gray, { rough: 0.7 }),
+}
+
+/** Text label that never blocks the scene: the building shows at once, labels appear when the font is loaded. */
+function Label(props: ComponentProps<typeof Text>) {
+  return (
+    <Suspense fallback={null}>
+      <Text {...props} />
+    </Suspense>
+  )
 }
 
 /** A box from the shared unit geometry. */
@@ -174,6 +192,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
 
       <CameraControls ref={controls} makeDefault minDistance={1.5} maxDistance={Math.max(30, model.width * 3)} maxPolarAngle={Math.PI * 0.47} smoothTime={0.35} />
       <Framer apply={apply} frame={frame} />
+      <BedFlyer controls={controls} model={model} bedId={props.selectedBed ?? null} exploded={exploded} />
     </Canvas>
   )
 })
@@ -186,6 +205,25 @@ function Framer({ apply, frame }: { apply: (smooth: boolean) => void; frame: unk
     first.current = false
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [frame])
+  return null
+}
+
+/** Flies the camera to a bed: looks at it from the corridor side, close enough to see the linen. */
+function BedFlyer({ controls, model, bedId, exploded }: { controls: RefObject<CameraControls | null>; model: Building3D; bedId: number | null; exploded: boolean }) {
+  const aspect = useThree((st) => st.size.width / Math.max(1, st.size.height))
+  useEffect(() => {
+    const c = controls.current
+    if (!c || bedId == null) return
+    const loc = locateBed(model, bedId, exploded)
+    if (!loc) return
+    const [x, y, z] = loc.position
+    const az = (loc.room.side === 'bottom' ? Math.PI : 0) + 0.35
+    const polar = 0.5 // steep enough to look over the corridor wall
+    // Portrait phone screens need more distance to keep the whole bed and its neighbours in view.
+    const d = aspect < 1.2 ? 1.15 * Math.min(2.2, 1.35 / aspect) : 1.9
+    void c.setLookAt(x + Math.sin(az) * Math.sin(polar) * d, y + Math.cos(polar) * d, z + Math.cos(az) * Math.sin(polar) * d, x, y, z, true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bedId])
   return null
 }
 
@@ -260,11 +298,22 @@ function FloorGroup({ floor, targetY, ghost, ...p }: FloorProps) {
           lineWidth={1.5}
         />
       )}
-      <Text font={onestUrl} position={[-hw - 0.08, -SLAB / 2, hd]} fontSize={0.12} anchorX="right" anchorY="middle" letterSpacing={0.08} color={floor.isFemale ? colors.orange : colors.gray}>
+      <Label font={onestUrl} position={[-hw - 0.08, -SLAB / 2, hd]} fontSize={0.12} anchorX="right" anchorY="middle" letterSpacing={0.08} color={floor.isFemale ? colors.orange : colors.gray}>
         {p.floorLabel(floor.number, floor.isFemale).toUpperCase()}
-      </Text>
+      </Label>
       {floor.rooms.map((r) => (
-        <RoomModel key={r.room.id} r={r} mode={p.mode} selected={p.selectedRoom === r.room.id} onSelectRoom={p.onSelectRoom} onHoverRoom={p.onHoverRoom} />
+        <RoomModel
+          key={r.room.id}
+          r={r}
+          mode={p.mode}
+          selected={p.selectedRoom === r.room.id}
+          selectedBed={p.selectedBed ?? null}
+          myBedId={p.myBedId ?? null}
+          bedTag={p.bedTag}
+          onSelectRoom={p.onSelectRoom}
+          onSelectBed={p.onSelectBed}
+          onHoverRoom={p.onHoverRoom}
+        />
       ))}
     </group>
   )
@@ -272,9 +321,19 @@ function FloorGroup({ floor, targetY, ghost, ...p }: FloorProps) {
 
 // ---------- room ----------
 
-type RoomProps = { r: Room3D; mode: ViewMode; selected: boolean; onSelectRoom: Props['onSelectRoom']; onHoverRoom: Props['onHoverRoom'] }
+type RoomProps = {
+  r: Room3D
+  mode: ViewMode
+  selected: boolean
+  selectedBed: number | null
+  myBedId: number | null
+  bedTag?: Props['bedTag']
+  onSelectRoom: Props['onSelectRoom']
+  onSelectBed?: Props['onSelectBed']
+  onHoverRoom: Props['onHoverRoom']
+}
 
-const RoomModel = memo(function RoomModel({ r, mode, selected, onSelectRoom, onHoverRoom }: RoomProps) {
+const RoomModel = memo(function RoomModel({ r, mode, selected, selectedBed, myBedId, bedTag, onSelectRoom, onSelectBed, onHoverRoom }: RoomProps) {
   const [hover, setHover] = useState(false)
   const f = useMemo(() => roomFurniture(r.room, r.side), [r.room, r.side])
   const o = f.outer
@@ -332,7 +391,7 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, onSelectRoom, onH
       <Block p={[doorX, 0.13, corrZ + o * (WALL / 2 + 0.003)]} s={[0.17, 0.26, 0.004]} m={M.door()} />
 
       {/* Room number on the corridor floor, in front of the door */}
-      <Text
+      <Label
         font={onestUrl}
         position={[doorX, 0.008, -o * (D / 2 + 0.09)]}
         rotation={[-Math.PI / 2, 0, 0]}
@@ -342,7 +401,7 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, onSelectRoom, onH
         color={selected ? colors.orange : colors.gray}
       >
         {shortCode(r.room.code)}
-      </Text>
+      </Label>
 
       {f.nightstands.map((n, i) => (
         <Nightstand key={`n${i}`} n={n} />
@@ -350,9 +409,31 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, onSelectRoom, onH
       {f.lockers.map((l, i) => (
         <Locker key={`l${i}`} l={l} facing={-o as 1 | -1} />
       ))}
-      {f.beds.map((b) => (
-        <Bed key={b.bed.id} s={b} mode={mode} repair={repair} />
-      ))}
+      {f.beds.map((b) => {
+        const isSelected = selectedBed === b.bed.id
+        const mine = myBedId === b.bed.id || !!b.bed.mine
+        const showTag = !!bedTag && (selected || isSelected || mine)
+        return (
+          <Bed
+            key={b.bed.id}
+            s={b}
+            mode={mode}
+            repair={repair}
+            selected={isSelected}
+            mine={mine}
+            tag={showTag ? bedTag!(b.bed) : null}
+            onClick={
+              onSelectBed
+                ? (e) => {
+                    e.stopPropagation()
+                    if (e.delta > 4) return
+                    onSelectBed(b.bed.id, r)
+                  }
+                : undefined
+            }
+          />
+        )
+      })}
     </group>
   )
 })
@@ -413,7 +494,9 @@ function blanketColor(bed: MapBed, mode: ViewMode): string | null {
   return bed.state === 'partner_away' ? colors.yellow : colors.darkGray
 }
 
-function Bed({ s, mode, repair }: { s: BedSlot; mode: ViewMode; repair: boolean }) {
+type BedProps = { s: BedSlot; mode: ViewMode; repair: boolean; selected: boolean; mine: boolean; tag: string | null; onClick?: (e: ThreeEvent<MouseEvent>) => void }
+
+function Bed({ s, mode, repair, selected, mine, tag, onClick }: BedProps) {
   const { w, l, head } = s
   const bare = repair || s.bed.state === 'repair'
   const blanket = blanketColor(s.bed, mode)
@@ -428,8 +511,13 @@ function Bed({ s, mode, repair }: { s: BedSlot; mode: ViewMode; repair: boolean 
   const hw = w / 2
   const y0 = -0.004 // outline on the room floor (group sits at floor top)
 
+  const status = bare ? BED_STATUS.repair : BED_STATUS[s.bed.state]
   return (
-    <group position={[s.x, 0.012, s.z]}>
+    <group position={[s.x, 0.012, s.z]} onClick={onClick}>
+      {/* Status plate under the bed: the state is readable from any distance. */}
+      <mesh geometry={rounded(w + 0.06, 0.006, l + 0.06, 0.003)} material={mat(status, { rough: 0.7 })} position={[0, -0.003, 0]} receiveShadow />
+      {(selected || mine) && <Beacon w={w} l={l} mine={mine} />}
+      {tag && <BedTag text={tag} dot={status} mine={mine} selected={selected} />}
       {/* Metal frame: legs, rails, head and foot boards */}
       {[
         [-hw + leg / 2, hz - (head * leg) / 2],
@@ -470,7 +558,7 @@ function Bed({ s, mode, repair }: { s: BedSlot; mode: ViewMode; repair: boolean 
       )}
 
       {/* Guests: orange outline around the bed. Proposed stay: dashed orange outline. */}
-      {(guest || proposed) && (
+      {proposed && !guest && (
         <Line
           points={[
             [-hw - 0.02, y0, -l / 2 - 0.02],
@@ -481,11 +569,65 @@ function Bed({ s, mode, repair }: { s: BedSlot; mode: ViewMode; repair: boolean 
           ]}
           color={colors.orange}
           lineWidth={2}
-          dashed={proposed && !guest}
+          dashed
           dashSize={0.03}
           gapSize={0.02}
         />
       )}
     </group>
+  )
+}
+
+/** Pulsing ring around the user's own (or the selected) bed. */
+function Beacon({ w, l, mine }: { w: number; l: number; mine: boolean }) {
+  const ring = useRef<THREE.Mesh>(null)
+  useFrame(({ clock }) => {
+    const m = ring.current
+    if (!m) return
+    const t = (clock.elapsedTime % 1.6) / 1.6
+    m.scale.setScalar(1 + t * 0.5)
+    ;(m.material as THREE.MeshBasicMaterial).opacity = 0.55 * (1 - t)
+  })
+  const r = Math.max(w, l) * 0.62
+  return (
+    <group>
+      <mesh ref={ring} rotation-x={-Math.PI / 2} position={[0, 0.002, 0]}>
+        <ringGeometry args={[r, r + 0.025, 48]} />
+        <meshBasicMaterial color={mine ? colors.orange : colors.yellow} transparent opacity={0.5} depthWrite={false} />
+      </mesh>
+      {mine && (
+        <mesh position={[0, 0.42, 0]} rotation-x={Math.PI}>
+          <coneGeometry args={[0.035, 0.07, 24]} />
+          <meshStandardMaterial color={colors.orange} emissive={colors.orange} emissiveIntensity={0.4} />
+        </mesh>
+      )}
+    </group>
+  )
+}
+
+/** Camera-facing pill label above a bed (mesh, not DOM: works the same on phones). */
+function BedTag({ text, dot, mine, selected }: { text: string; dot: string; mine: boolean; selected: boolean }) {
+  const size = mine ? 0.05 : 0.04
+  const w = text.length * size * 0.56 + size * 2.4
+  const h = size * 1.9
+  const bg = mine ? colors.orange : selected ? colors.black : colors.white
+  const fg = mine || selected ? colors.white : colors.black
+  return (
+    <Billboard position={[0, 0.27, 0]}>
+      <mesh geometry={rounded(w, h, 0.004, h / 2 - 0.001)} renderOrder={10}>
+        <meshBasicMaterial color={bg} depthTest={false} transparent />
+      </mesh>
+      <mesh position={[-w / 2 + size * 0.95, 0, 0.003]} renderOrder={11}>
+        <circleGeometry args={[size * 0.4, 20]} />
+        <meshBasicMaterial color={colors.white} depthTest={false} transparent />
+      </mesh>
+      <mesh position={[-w / 2 + size * 0.95, 0, 0.004]} renderOrder={11}>
+        <circleGeometry args={[size * 0.3, 20]} />
+        <meshBasicMaterial color={dot} depthTest={false} transparent />
+      </mesh>
+      <Label font={onestUrl} fontSize={size} color={fg} anchorX="left" anchorY="middle" position={[-w / 2 + size * 1.5, 0, 0.005]} renderOrder={12} material-depthTest={false}>
+        {text}
+      </Label>
+    </Billboard>
   )
 }

@@ -185,6 +185,30 @@ export function roomFurniture(room: MapRoom, side: Side): Furniture {
   return { beds: slots, nightstands, lockers, outer }
 }
 
+/** Status color of a bed: a plate on the floor under the bed, readable from far away. Free = «Норма». */
+export const BED_STATUS: Record<MapBed['state'], string> = {
+  free: colors.norm,
+  occupied: colors.darkGray,
+  partner_away: colors.yellow,
+  guest: colors.orange,
+  repair: colors.alarm,
+}
+
+export type BedLocation = { room: Room3D; slot: BedSlot; floorIndex: number; position: [number, number, number] }
+
+/** Where a bed is in the scene (center of the mattress), for flying the camera to it. */
+export function locateBed(model: Building3D, bedId: number, exploded: boolean): BedLocation | null {
+  for (let i = 0; i < model.floors.length; i++) {
+    for (const room of model.floors[i].rooms) {
+      if (!room.room.beds.some((b) => b.id === bedId)) continue
+      const slot = roomFurniture(room.room, room.side).beds.find((b) => b.bed.id === bedId)
+      if (!slot) return null
+      return { room, slot, floorIndex: i, position: [room.x + slot.x, floorY(i, exploded) + 0.1, room.z + slot.z] }
+    }
+  }
+  return null
+}
+
 /** Short room label for the 3D roof: "П1-203" → "203". */
 export function shortCode(code: string): string {
   const m = code.match(/\d+[A-Za-zА-Яа-я]?$/)

@@ -61,6 +61,8 @@ export type MapBed = {
   partners: Person[]
   stay: MapStay | null
   next_stay: MapStay | null
+  /** Only in GET my/floor: the current user's own bed. */
+  mine?: boolean
 }
 
 export type MapRoom = {
