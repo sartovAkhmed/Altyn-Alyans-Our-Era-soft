@@ -1,44 +1,39 @@
-import { useState, type ReactNode } from 'react'
+// «Структура»: camp → buildings (left) → selected building as a cross-section, top floor first, rooms as tiles.
+// A room opens in a side sheet: beds, repair, edit, delete. Every count comes from the same three queries.
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, Card, ErrorBox, Field, Loading, Modal } from '@/brand/components'
+import { Badge, Button, EmptyState, ErrorBox, Field, Loading, Modal, Toggle } from '@/brand/components'
 import { ApiError } from '@/api/client'
-import { useBeds, useBuildings, useCamps, useFloors, useRooms, useSetRoomStatus, useStructureMutations, type Building, type Camp, type CrudResource, type Floor, type Room } from './api'
+import { useBeds, useBuildings, useCampFloors, useCamps, useRooms, useSetRoomStatus, useStructureMutations, type Building, type Camp, type CrudResource, type Floor, type Room } from './api'
 import { FormModal, type FieldSpec } from './FormModal'
 
 type Editing = { resource: CrudResource; id?: number; initial: Record<string, unknown>; fields: FieldSpec[]; title: string }
 
-function NodeRow({ level, label, open, onToggle, actions, badges }: { level: number; label: ReactNode; open?: boolean; onToggle?: () => void; actions?: ReactNode; badges?: ReactNode }) {
-  return (
-    <div className="row" style={{ padding: `4px 0 4px ${level * 20}px`, borderBottom: '1px solid var(--c-bed-free)' }}>
-      {onToggle ? (
-        <button className="btn btn-ghost btn-sm" onClick={onToggle} aria-expanded={open} style={{ width: 28, padding: 0 }}>{open ? '▾' : '▸'}</button>
-      ) : (
-        <span style={{ width: 28 }} />
-      )}
-      <span className="grow">{label}</span>
-      {badges}
-      {actions}
-    </div>
-  )
-}
-
 export default function Tree() {
   const { t } = useTranslation('structure')
   const camps = useCamps()
+  const [campId, setCampId] = useState<number | null>(null)
+  const camp = camps.data?.find((c) => c.id === campId) ?? camps.data?.[0]
+  const buildings = useBuildings(camp?.id, !!camp)
+  const floors = useCampFloors(camp?.id)
+  const rooms = useRooms({ camp: camp?.id }, !!camp)
+  const [buildingId, setBuildingId] = useState<number | null>(null)
+  const building = buildings.data?.find((b) => b.id === buildingId) ?? buildings.data?.[0]
+  const [roomId, setRoomId] = useState<number | null>(null)
+  const room = rooms.data?.find((r) => r.id === roomId) ?? null
+
   const [editing, setEditing] = useState<Editing | null>(null)
   const [statusRoom, setStatusRoom] = useState<Room | null>(null)
   const [reason, setReason] = useState('')
-  const mutCamp = useStructureMutations('camps')
-  const mutBuilding = useStructureMutations('buildings')
-  const mutFloor = useStructureMutations('floors')
-  const mutRoom = useStructureMutations('rooms')
-  const mutBed = useStructureMutations('beds')
+  const muts = {
+    camps: useStructureMutations('camps'),
+    buildings: useStructureMutations('buildings'),
+    floors: useStructureMutations('floors'),
+    rooms: useStructureMutations('rooms'),
+    beds: useStructureMutations('beds'),
+  }
   const setStatus = useSetRoomStatus()
-  const muts = { camps: mutCamp, buildings: mutBuilding, floors: mutFloor, rooms: mutRoom, beds: mutBed, 'building-departments': mutCamp }
-  const m = editing ? muts[editing.resource] : null
-
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({})
-  const tog = (k: string) => setExpanded((e) => ({ ...e, [k]: !e[k] }))
+  const m = editing ? muts[editing.resource as keyof typeof muts] : null
 
   const fCamp: FieldSpec[] = [
     { key: 'name', label: t('fields.name'), required: true },
@@ -60,52 +55,137 @@ export default function Tree() {
     { key: 'capacity', label: t('fields.capacity'), type: 'number', required: true },
   ]
 
-  const del = (resource: CrudResource, id: number) => {
-    if (window.confirm(t('confirmDelete'))) muts[resource].remove.mutate(id)
+  const del = (resource: keyof typeof muts, id: number, after?: () => void) => {
+    if (window.confirm(t('confirmDelete'))) muts[resource].remove.mutate(id, { onSuccess: after })
   }
-  const delError = [mutCamp, mutBuilding, mutFloor, mutRoom, mutBed].map((x) => x.remove.error).find(Boolean)
+  const delError = Object.values(muts).map((x) => x.remove.error).find(Boolean)
+
+  // Counts per building and floor, from the camp-wide lists.
+  const stats = useMemo(() => {
+    const floorOf = new Map((floors.data ?? []).map((f) => [f.id, f]))
+    const perBuilding = new Map<number, { floors: number; rooms: number; beds: number; repair: number }>()
+    const perFloor = new Map<number, Room[]>()
+    for (const f of floors.data ?? []) {
+      const s = perBuilding.get(f.building) ?? { floors: 0, rooms: 0, beds: 0, repair: 0 }
+      s.floors += 1
+      perBuilding.set(f.building, s)
+    }
+    for (const r of rooms.data ?? []) {
+      const f = floorOf.get(r.floor)
+      if (!f) continue
+      const s = perBuilding.get(f.building)!
+      s.rooms += 1
+      s.beds += r.beds_count
+      if (r.status === 'repair') s.repair += 1
+      perFloor.set(r.floor, [...(perFloor.get(r.floor) ?? []), r])
+    }
+    const total = { buildings: buildings.data?.length ?? 0, floors: floors.data?.length ?? 0, rooms: rooms.data?.length ?? 0, beds: 0, repair: 0 }
+    for (const s of perBuilding.values()) { total.beds += s.beds; total.repair += s.repair }
+    return { perBuilding, perFloor, total }
+  }, [floors.data, rooms.data, buildings.data])
+
+  const buildingFloors = (floors.data ?? []).filter((f) => f.building === building?.id).sort((a, b) => b.number - a.number)
+  const loading = camps.isLoading || buildings.isLoading || floors.isLoading || rooms.isLoading
 
   return (
-    <div className="col">
+    <div className="col st">
       {delError && (
         <div className="alert alert-alarm">
           {delError instanceof ApiError && delError.code === 'in_use' ? t('inUse') : <ErrorBox error={delError} />}
         </div>
       )}
-      <ErrorBox error={setStatus.error} />
-      <Card
-        title={t('tabs.tree')}
-        actions={<Button size="sm" onClick={() => setEditing({ resource: 'camps', initial: {}, fields: fCamp, title: t('addCamp') })}>{t('addCamp')}</Button>}
-      >
-        {camps.isLoading && <Loading />}
-        <ErrorBox error={camps.error} />
-        {camps.data?.map((c) => (
-          <CampNode key={c.id} camp={c} expanded={expanded} tog={tog}
-            onEdit={() => setEditing({ resource: 'camps', id: c.id, initial: { ...c }, fields: fCamp, title: t('edit') })}
-            onDelete={() => del('camps', c.id)}
-            onAddBuilding={() => setEditing({ resource: 'buildings', initial: { camp: c.id }, fields: fBuilding, title: t('addBuilding') })}
-            renderBuilding={(b) => (
-              <BuildingNode key={b.id} b={b} expanded={expanded} tog={tog}
-                onEdit={() => setEditing({ resource: 'buildings', id: b.id, initial: { ...b }, fields: fBuilding, title: t('edit') })}
-                onDelete={() => del('buildings', b.id)}
-                onAddFloor={() => setEditing({ resource: 'floors', initial: { building: b.id }, fields: fFloor, title: t('addFloor') })}
-                renderFloor={(f) => (
-                  <FloorNode key={f.id} f={f} expanded={expanded} tog={tog}
-                    onEdit={() => setEditing({ resource: 'floors', id: f.id, initial: { ...f }, fields: fFloor, title: t('edit') })}
-                    onDelete={() => del('floors', f.id)}
-                    onAddRoom={() => setEditing({ resource: 'rooms', initial: { floor: f.id }, fields: fRoom, title: t('addRoom') })}
-                    onRoomEdit={(r) => setEditing({ resource: 'rooms', id: r.id, initial: { ...r }, fields: fRoom, title: t('edit') })}
-                    onRoomDelete={(r) => del('rooms', r.id)}
-                    onRoomStatus={(r) => { setReason(''); setStatusRoom(r) }}
-                    onAddBed={(r) => mutBed.create.mutate({ room: r.id })}
-                    onBedDelete={(id) => del('beds', id)}
-                  />
-                )}
-              />
+      <ErrorBox error={camps.error ?? buildings.error ?? floors.error ?? rooms.error ?? setStatus.error} />
+
+      <div className="st-camps">
+        <div className="st-camp-tabs" role="tablist" aria-label={t('camp')}>
+          {camps.data?.map((c) => (
+            <button key={c.id} type="button" role="tab" aria-selected={c.id === camp?.id} className={c.id === camp?.id ? 'on' : ''}
+              onClick={() => { setCampId(c.id); setBuildingId(null) }}>
+              {c.name}
+            </button>
+          ))}
+        </div>
+        <span className="grow" />
+        {camp && (
+          <>
+            <Button size="sm" variant="ghost" onClick={() => setEditing({ resource: 'camps', id: camp.id, initial: { ...camp }, fields: fCamp, title: t('editCamp') })}>{t('editCamp')}</Button>
+            <Button size="sm" variant="ghost" onClick={() => del('camps', camp.id, () => setCampId(null))}>{t('common:delete')}</Button>
+          </>
+        )}
+        <Button size="sm" variant="secondary" onClick={() => setEditing({ resource: 'camps', initial: {}, fields: fCamp, title: t('addCamp') })}>+ {t('campWord')}</Button>
+      </div>
+
+      {camp && <CampCounters camp={camp} total={stats.total} />}
+      {loading && <Loading />}
+
+      {camp && !loading && (
+        <div className="st-body">
+          <aside className="st-buildings" aria-label={t('buildings')}>
+            <div className="st-col-head">
+              <span className="caps">{t('buildings')}</span>
+              <Button size="sm" variant="secondary" onClick={() => setEditing({ resource: 'buildings', initial: { camp: camp.id }, fields: fBuilding, title: t('addBuildingT') })}>+ {t('addBuilding')}</Button>
+            </div>
+            {buildings.data?.length === 0 && <p className="muted st-hint">{t('noBuildings')}</p>}
+            {buildings.data?.map((b) => {
+              const s = stats.perBuilding.get(b.id)
+              return (
+                <button key={b.id} type="button" className={`st-building ${b.id === building?.id ? 'on' : ''}`} onClick={() => setBuildingId(b.id)} aria-pressed={b.id === building?.id}>
+                  <span className="st-building-code">{b.code}</span>
+                  <span className="st-building-main">
+                    {label(b) && <span className="st-building-name">{label(b)}</span>}
+                    <span className="st-building-meta">{t('bMeta', { floors: s?.floors ?? 0, rooms: s?.rooms ?? 0, beds: s?.beds ?? 0 })}</span>
+                  </span>
+                  <span className="st-building-tags">
+                    {b.is_guest_default && <Badge tone="orange">{t('guestDefault')}</Badge>}
+                    {!!s?.repair && <Badge tone="alarm">{t('repairN', { count: s.repair })}</Badge>}
+                  </span>
+                </button>
+              )
+            })}
+          </aside>
+
+          <section className="st-detail">
+            {!building ? (
+              <EmptyState>{t('pickBuilding')}</EmptyState>
+            ) : (
+              <>
+                <header className="st-detail-head">
+                  <div className="grow">
+                    <div className="caps">{t('building')}</div>
+                    <h2>{building.code}{label(building) && <span> · {label(building)}</span>}</h2>
+                  </div>
+                  <Button size="sm" variant="ghost" onClick={() => setEditing({ resource: 'buildings', id: building.id, initial: { ...building }, fields: fBuilding, title: t('editBuilding') })}>{t('edit')}</Button>
+                  <Button size="sm" variant="ghost" onClick={() => del('buildings', building.id, () => setBuildingId(null))}>{t('common:delete')}</Button>
+                  <Button size="sm" onClick={() => setEditing({ resource: 'floors', initial: { building: building.id, number: (buildingFloors[0]?.number ?? 0) + 1 }, fields: fFloor, title: t('addFloorT') })}>+ {t('addFloor')}</Button>
+                </header>
+                {buildingFloors.length === 0 && <EmptyState>{t('noFloors')}</EmptyState>}
+                <div className="st-floors">
+                  {buildingFloors.map((f) => (
+                    <FloorRow key={f.id} f={f} rooms={stats.perFloor.get(f.id) ?? []}
+                      onOpen={(r) => setRoomId(r.id)}
+                      onEdit={() => setEditing({ resource: 'floors', id: f.id, initial: { ...f }, fields: fFloor, title: t('editFloor', { n: f.number }) })}
+                      onDelete={() => del('floors', f.id)}
+                      onAddRoom={() => setEditing({ resource: 'rooms', initial: { floor: f.id, code: nextRoomCode(building, f, stats.perFloor.get(f.id) ?? []), capacity: 3 }, fields: fRoom, title: t('addRoomT', { n: f.number }) })}
+                    />
+                  ))}
+                </div>
+              </>
             )}
-          />
-        ))}
-      </Card>
+          </section>
+        </div>
+      )}
+
+      {room && (
+        <RoomSheet room={room} floor={floors.data?.find((f) => f.id === room.floor)} onClose={() => setRoomId(null)}
+          onEdit={() => setEditing({ resource: 'rooms', id: room.id, initial: { ...room }, fields: fRoom, title: t('editRoom', { code: room.code }) })}
+          onDelete={() => del('rooms', room.id, () => setRoomId(null))}
+          onStatus={() => { setReason(''); setStatusRoom(room) }}
+          onAddBed={() => muts.beds.create.mutate({ room: room.id })}
+          onBedDelete={(id) => del('beds', id)}
+          addingBed={muts.beds.create.isPending}
+          bedError={muts.beds.create.error}
+        />
+      )}
 
       {editing && m && (
         <FormModal
@@ -150,70 +230,112 @@ export default function Tree() {
   )
 }
 
-function Actions({ onEdit, onDelete, extra }: { onEdit?: () => void; onDelete?: () => void; extra?: ReactNode }) {
-  const { t } = useTranslation()
-  return (
-    <span className="row">
-      {extra}
-      {onEdit && <Button size="sm" variant="ghost" onClick={onEdit}>{t('edit')}</Button>}
-      {onDelete && <Button size="sm" variant="ghost" onClick={onDelete}>{t('delete')}</Button>}
-    </span>
-  )
+/** Human name of a building, skipping a name that only repeats the code. */
+const label = (b: Building) => [b.name, b.purpose].find((x) => x && x.trim() && x.trim() !== b.code) ?? ''
+
+/** Suggest the next room code on the floor: Л1-103 after Л1-101/Л1-102, else <building>-<floor>01. */
+function nextRoomCode(b: Building, f: Floor, rooms: Room[]): string {
+  const nums = rooms.map((r) => /^(.*?)(\d+)$/.exec(r.code)).filter(Boolean) as RegExpExecArray[]
+  if (nums.length) {
+    const last = nums.reduce((a, x) => (Number(x[2]) > Number(a[2]) ? x : a))
+    return `${last[1]}${String(Number(last[2]) + 1).padStart(last[2].length, '0')}`
+  }
+  return `${b.code}-${f.number}01`
 }
 
-function CampNode({ camp, expanded, tog, onEdit, onDelete, onAddBuilding, renderBuilding }: { camp: Camp; expanded: Record<string, boolean>; tog: (k: string) => void; onEdit: () => void; onDelete: () => void; onAddBuilding: () => void; renderBuilding: (b: Building) => ReactNode }) {
+function CampCounters({ camp, total }: { camp: Camp; total: { buildings: number; floors: number; rooms: number; beds: number; repair: number } }) {
   const { t } = useTranslation('structure')
-  const k = `c${camp.id}`
-  const b = useBuildings(camp.id, !!expanded[k])
+  const items: [string, number, string?][] = [
+    [t('cnt.buildings'), total.buildings],
+    [t('cnt.floors'), total.floors],
+    [t('cnt.rooms'), total.rooms],
+    [t('cnt.beds'), total.beds],
+    [t('cnt.repair'), total.repair, total.repair ? 'alarm' : ''],
+  ]
   return (
-    <>
-      <NodeRow level={0} open={expanded[k]} onToggle={() => tog(k)} label={<b>{camp.name}</b>} actions={<Actions onEdit={onEdit} onDelete={onDelete} extra={<Button size="sm" variant="secondary" onClick={onAddBuilding}>+ {t('addBuilding')}</Button>} />} />
-      {expanded[k] && b.isLoading && <Loading />}
-      {expanded[k] && b.data?.map(renderBuilding)}
-    </>
+    <div className="st-summary" aria-label={camp.name}>
+      {items.map(([label, n, tone]) => (
+        <div key={label} className={`st-stat ${tone ?? ''}`}><b>{n}</b><span>{label}</span></div>
+      ))}
+      {camp.shift_warning_minutes != null && <div className="st-stat-note">{t('shiftWarningNote', { n: camp.shift_warning_minutes })}</div>}
+    </div>
   )
 }
 
-function BuildingNode({ b, expanded, tog, onEdit, onDelete, onAddFloor, renderFloor }: { b: Building; expanded: Record<string, boolean>; tog: (k: string) => void; onEdit: () => void; onDelete: () => void; onAddFloor: () => void; renderFloor: (f: Floor) => ReactNode }) {
+function FloorRow({ f, rooms, onOpen, onEdit, onDelete, onAddRoom }: { f: Floor; rooms: Room[]; onOpen: (r: Room) => void; onEdit: () => void; onDelete: () => void; onAddRoom: () => void }) {
   const { t } = useTranslation('structure')
-  const k = `b${b.id}`
-  const floors = useFloors(expanded[k] ? b.id : undefined)
+  const sorted = [...rooms].sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }))
+  const beds = rooms.reduce((s, r) => s + r.beds_count, 0)
   return (
-    <>
-      <NodeRow level={1} open={expanded[k]} onToggle={() => tog(k)} label={<>{b.code} {b.name && <span className="muted">{b.name}</span>}</>} badges={b.is_guest_default ? <Badge tone="orange">{t('guestDefault')}</Badge> : null} actions={<Actions onEdit={onEdit} onDelete={onDelete} extra={<Button size="sm" variant="secondary" onClick={onAddFloor}>+ {t('addFloor')}</Button>} />} />
-      {expanded[k] && floors.data?.map(renderFloor)}
-    </>
+    <div className={`st-floor ${f.is_female ? 'female' : ''}`}>
+      <div className="st-floor-side">
+        <b>{f.number}</b>
+        <span>{t('floorWord')}</span>
+      </div>
+      <div className="st-floor-main">
+        <div className="st-floor-head">
+          <span className="st-floor-meta">{t('fMeta', { rooms: rooms.length, beds })}</span>
+          {f.is_female && <Badge tone="yellow">{t('female')}</Badge>}
+          <span className="grow" />
+          <button type="button" className="st-link" onClick={onEdit}>{t('edit')}</button>
+          <button type="button" className="st-link" onClick={onDelete}>{t('common:delete')}</button>
+        </div>
+        <div className="st-rooms">
+          {sorted.map((r) => (
+            <button key={r.id} type="button" className={`st-room ${r.status === 'repair' ? 'repair' : ''} ${r.beds_count < r.capacity ? 'short' : ''}`} onClick={() => onOpen(r)}
+              title={t('bedsOf', { n: r.beds_count, cap: r.capacity })}>
+              <span className="st-room-code">{r.code}</span>
+              <span className="st-room-beds" aria-hidden>
+                {Array.from({ length: Math.max(r.capacity, r.beds_count) }, (_, i) => <i key={i} className={i < r.beds_count ? 'on' : ''} />)}
+              </span>
+              {r.status === 'repair' && <span className="st-room-flag">{t('repair')}</span>}
+            </button>
+          ))}
+          <button type="button" className="st-room st-room-add" onClick={onAddRoom}>+ {t('addRoom')}</button>
+        </div>
+      </div>
+    </div>
   )
 }
 
-function FloorNode({ f, expanded, tog, onEdit, onDelete, onAddRoom, onRoomEdit, onRoomDelete, onRoomStatus, onAddBed, onBedDelete }: {
-  f: Floor; expanded: Record<string, boolean>; tog: (k: string) => void; onEdit: () => void; onDelete: () => void; onAddRoom: () => void
-  onRoomEdit: (r: Room) => void; onRoomDelete: (r: Room) => void; onRoomStatus: (r: Room) => void; onAddBed: (r: Room) => void; onBedDelete: (id: number) => void
+function RoomSheet({ room, floor, onClose, onEdit, onDelete, onStatus, onAddBed, onBedDelete, addingBed, bedError }: {
+  room: Room; floor?: Floor; onClose: () => void; onEdit: () => void; onDelete: () => void; onStatus: () => void
+  onAddBed: () => void; onBedDelete: (id: number) => void; addingBed: boolean; bedError: unknown
 }) {
   const { t } = useTranslation('structure')
-  const k = `f${f.id}`
-  const rooms = useRooms({ floor: f.id }, !!expanded[k])
+  const beds = useBeds(room.id)
+  const full = room.beds_count >= room.capacity
   return (
-    <>
-      <NodeRow level={2} open={expanded[k]} onToggle={() => tog(k)} label={t('floorN', { n: f.number })} badges={f.is_female ? <Badge tone="yellow">{t('female')}</Badge> : null} actions={<Actions onEdit={onEdit} onDelete={onDelete} extra={<Button size="sm" variant="secondary" onClick={onAddRoom}>+ {t('addRoom')}</Button>} />} />
-      {expanded[k] && rooms.data?.map((r) => (
-        <RoomNode key={r.id} r={r} open={!!expanded[`r${r.id}`]} onToggle={() => tog(`r${r.id}`)} onEdit={() => onRoomEdit(r)} onDelete={() => onRoomDelete(r)} onStatus={() => onRoomStatus(r)} onAddBed={() => onAddBed(r)} onBedDelete={onBedDelete} />
-      ))}
-    </>
-  )
-}
+    <Modal open onClose={onClose} title={t('roomT', { code: room.code })}
+      footer={<><Button variant="ghost" onClick={onDelete}>{t('common:delete')}</Button><span className="grow" /><Button variant="secondary" onClick={onEdit}>{t('edit')}</Button></>}>
+      <div className="col" style={{ gap: 20 }}>
+        <div className="st-summary compact">
+          <div className="st-stat"><b>{room.capacity}</b><span>{t('fields.capacity')}</span></div>
+          <div className={`st-stat ${full ? '' : 'alarm'}`}><b>{room.beds_count}</b><span>{t('cnt.beds')}</span></div>
+          {floor && <div className="st-stat"><b>{floor.number}</b><span>{floor.is_female ? `${t('floorWord')} · ${t('female')}` : t('floorWord')}</span></div>}
+        </div>
+        {!full && <div className="alert">{t('bedsMissing', { count: room.capacity - room.beds_count })}</div>}
 
-function RoomNode({ r, open, onToggle, onEdit, onDelete, onStatus, onAddBed, onBedDelete }: { r: Room; open: boolean; onToggle: () => void; onEdit: () => void; onDelete: () => void; onStatus: () => void; onAddBed: () => void; onBedDelete: (id: number) => void }) {
-  const { t } = useTranslation('structure')
-  const beds = useBeds(open ? r.id : undefined)
-  return (
-    <>
-      <NodeRow level={3} open={open} onToggle={onToggle} label={<>{r.code} <span className="muted">{t('bedsOf', { n: r.beds_count, cap: r.capacity })}</span></>}
-        badges={r.status === 'repair' ? <Badge tone="alarm">{t('repair')}</Badge> : null}
-        actions={<Actions onEdit={onEdit} onDelete={onDelete} extra={<><Button size="sm" variant="secondary" onClick={onStatus}>{r.status === 'repair' ? t('backToWork') : t('toRepair')}</Button><Button size="sm" variant="secondary" onClick={onAddBed}>+ {t('addBed')}</Button></>} />} />
-      {open && beds.data?.map((b) => (
-        <NodeRow key={b.id} level={4} label={b.code} actions={<Actions onDelete={() => onBedDelete(b.id)} />} />
-      ))}
-    </>
+        <div className="col" style={{ gap: 10 }}>
+          <div className="row"><span className="caps grow">{t('bedsTitle')}</span><Button size="sm" variant="secondary" loading={addingBed} onClick={onAddBed}>+ {t('addBed')}</Button></div>
+          <ErrorBox error={bedError} />
+          {beds.isLoading && <Loading />}
+          <div className="st-beds">
+            {beds.data?.map((b) => (
+              <span key={b.id} className="st-bed">
+                {b.code}
+                <button type="button" aria-label={`${t('common:delete')} ${b.code}`} onClick={() => onBedDelete(b.id)}>×</button>
+              </span>
+            ))}
+            {beds.data?.length === 0 && <span className="muted">{t('noBeds')}</span>}
+          </div>
+        </div>
+
+        <div className="st-repair">
+          <Toggle checked={room.status === 'repair'} onChange={onStatus} label={t('inRepair')} />
+          <span className="muted">{room.status === 'repair' ? t('repairOnHint') : t('repairOffHint')}</span>
+        </div>
+      </div>
+    </Modal>
   )
 }

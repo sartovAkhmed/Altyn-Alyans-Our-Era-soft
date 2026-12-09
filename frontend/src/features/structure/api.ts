@@ -28,6 +28,8 @@ export const useBuildings = (camp?: number, enabled = true) =>
   useQuery({ queryKey: ['buildings', camp ?? null], enabled, queryFn: () => api.get<Building[]>('buildings', { camp }) })
 export const useFloors = (building?: number) =>
   useQuery({ queryKey: ['floors', building], enabled: !!building, queryFn: () => api.get<Floor[]>('floors', { building }) })
+export const useCampFloors = (camp?: number) =>
+  useQuery({ queryKey: ['floors', 'camp', camp], enabled: !!camp, queryFn: () => api.get<Floor[]>('floors', { camp }) })
 export const useRooms = (q: { floor?: number; building?: number; camp?: number }, enabled = true) =>
   useQuery({ queryKey: ['rooms', q], enabled, queryFn: () => api.get<Room[]>('rooms', q) })
 export const useBeds = (room?: number) =>

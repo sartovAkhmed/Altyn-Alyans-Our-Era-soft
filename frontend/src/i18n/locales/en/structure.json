@@ -1,7 +1,7 @@
 {
   "title": "Camp settings",
   "tabs": {
-    "tree": "Tree",
+    "tree": "Structure",
     "plan": "Floor plan",
     "mapping": "Buildings and departments",
     "rules": "Housing rules"
@@ -46,5 +46,38 @@
   "guests": "Guests",
   "anyValue": "any",
   "femaleShort": "female floor",
-  "subtitle": "What the camp is made of and the rules the system houses people by. Changes rarely — at launch or during repairs."
+  "subtitle": "What the camp is made of and the rules the system houses people by. Changes rarely — at launch or during repairs.",
+  "camp": "Camp",
+  "campWord": "camp",
+  "editCamp": "Edit camp",
+  "buildings": "Buildings",
+  "building": "Building",
+  "addBuildingT": "New building",
+  "editBuilding": "Edit building",
+  "addFloorT": "New floor",
+  "editFloor": "Floor {{n}}",
+  "addRoomT": "New room on floor {{n}}",
+  "editRoom": "Room {{code}}",
+  "roomT": "Room {{code}}",
+  "noBuildings": "No buildings yet. Add the first one.",
+  "noFloors": "No floors yet. Add a floor, then rooms in it.",
+  "pickBuilding": "Pick a building on the left",
+  "bMeta": "{{floors}} fl. · {{rooms}} rooms · {{beds}} beds",
+  "fMeta": "{{rooms}} rooms · {{beds}} beds",
+  "floorWord": "floor",
+  "repairN": "repair: {{count}}",
+  "cnt": {
+    "buildings": "buildings",
+    "floors": "floors",
+    "rooms": "rooms",
+    "beds": "beds",
+    "repair": "rooms in repair"
+  },
+  "shiftWarningNote": "Shift warning: {{n}} min before",
+  "bedsTitle": "Beds",
+  "noBeds": "No beds",
+  "bedsMissing": "Fewer beds than places: {{count}} missing. Add beds or these places stay empty.",
+  "inRepair": "Room in repair",
+  "repairOnHint": "Check-in closed. Switch off to reopen.",
+  "repairOffHint": "Switch on: residents go to “Needs a decision”, new check-ins close."
 }
