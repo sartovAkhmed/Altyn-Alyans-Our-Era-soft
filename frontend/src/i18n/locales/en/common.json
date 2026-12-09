@@ -129,5 +129,13 @@
   "noBed": "no bed",
   "showOnPlan": "Show on plan",
   "shownOf": "{{from}}–{{to}} of {{total}}",
-  "yesterday": "Yesterday"
+  "yesterday": "Yesterday",
+  "machineKinds": {
+    "treadmill": "Treadmill",
+    "bike": "Exercise bike",
+    "rower": "Rowing machine",
+    "bench": "Bench press",
+    "rack": "Power rack",
+    "station": "Cable machine"
+  }
 }

@@ -1,6 +1,6 @@
 // Pure helpers for the worker schedule (unit-tested in helpers.test.ts).
 import { dayKey } from './format'
-import type { Layout, LayoutTemplate, SessionItem } from './types'
+import { MACHINE_KINDS, type Layout, type LayoutTemplate, type MachineKind, type SessionItem } from './types'
 
 export type DayGroup<T> = { day: string; items: T[] }
 
@@ -96,14 +96,25 @@ export const canConfirm = (tpl: LayoutTemplate, seat: string | null) => !needsPi
 /** Backend weekdays: 0 = Monday .. 6 = Sunday. */
 export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const
 
-/** Teams 3D scene: explicit layout.sport wins; older objects are guessed from the name. */
-export function sportOf(objectName: string, layout?: Layout | null): 'football' | 'volleyball' {
-  if (layout?.sport === 'football' || layout?.sport === 'volleyball') return layout.sport
-  return /волей|volley/i.test(objectName) ? 'volleyball' : 'football'
+/** Teams 3D scene: chosen in the object, football when not chosen. */
+export function sportOf(layout?: Layout | null): 'football' | 'volleyball' {
+  return layout?.sport === 'volleyball' ? 'volleyball' : 'football'
 }
 
-/** Machines for the 3D gym: names from the layout, in the server's seat order. */
-export function gymMachines(layout: Layout | null | undefined, seats: string[] | undefined): { code: string; name: string }[] {
-  const names = new Map((layout?.machines ?? []).map((m) => [m.code, m.name]))
-  return (seats ?? [...names.keys()]).map((code) => ({ code, name: names.get(code) || code }))
+/** Machines for the 3D gym, in the server's seat order; an unnamed machine is called by its kind. */
+export function gymMachines(layout: Layout | null | undefined, seats: string[] | undefined, kindLabel: (k: MachineKind) => string): { code: string; name: string; kind: MachineKind }[] {
+  const byCode = new Map((layout?.machines ?? []).map((m) => [m.code, m]))
+  return (seats ?? [...byCode.keys()]).map((code) => {
+    const m = byCode.get(code)
+    const kind = m?.kind && (MACHINE_KINDS as readonly string[]).includes(m.kind) ? m.kind : 'station'
+    return { code, kind, name: m?.name?.trim() || kindLabel(kind) }
+  })
+}
+
+/** Next free machine code M1, M2…: codes stay stable so bookings keep pointing at the same machine. */
+export function nextMachineCode(machines: { code: string }[]): string {
+  const used = new Set(machines.map((m) => m.code))
+  let n = machines.length + 1
+  while (used.has(`M${n}`)) n++
+  return `M${n}`
 }

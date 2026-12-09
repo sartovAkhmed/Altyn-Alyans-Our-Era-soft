@@ -36,7 +36,7 @@ export default function Objects() {
       <div className="so-grid">
         {objects.data?.map((o) => (
           <article key={o.id} className="so-card">
-            <TemplateThumb template={o.layout_template} volleyball={o.layout_template === 'teams' && sportOf(o.name, o.layout) === 'volleyball'} />
+            <TemplateThumb template={o.layout_template} volleyball={o.layout_template === 'teams' && sportOf(o.layout) === 'volleyball'} />
             <div className="so-body">
               <div className="so-name">{o.name}</div>
               <div className="so-sub">{campName(o.camp)} · {t(`templates.${o.layout_template}`)}</div>
@@ -79,12 +79,12 @@ export default function Objects() {
               </Select>
             </Field>
             {original && original !== draft.layout_template && <div className="alert">SP16: {t('objects.sp16')}</div>}
-            <LayoutEditor template={draft.layout_template} layout={draft.layout} capacity={draft.capacity} objectName={draft.name} onChange={(layout, capacity) => setDraft({ ...draft, layout, capacity })} />
+            <LayoutEditor template={draft.layout_template} layout={draft.layout} capacity={draft.capacity} onChange={(layout, capacity) => setDraft({ ...draft, layout, capacity })} />
             {draft.layout_template === 'teams' && seatCodes('teams', draft.layout).length > 0 && (
               <div className="sheet-section">
                 <div className="sheet-section-title">{t('objects.preview3d')}</div>
                 <Suspense fallback={<Loading />}>
-                  <Arena3D objectName={draft.name} sport={sportOf(draft.name, draft.layout)} seats={seatCodes('teams', draft.layout)} taken={[]} mine={null} value={null} onChange={noop} />
+                  <Arena3D sport={sportOf(draft.layout)} seats={seatCodes('teams', draft.layout)} taken={[]} mine={null} value={null} onChange={noop} />
                 </Suspense>
                 <div className="muted" style={{ fontSize: 13 }}>{t('objects.preview3dHint')}</div>
               </div>
@@ -93,7 +93,7 @@ export default function Objects() {
               <div className="sheet-section">
                 <div className="sheet-section-title">{t('objects.preview3dGym')}</div>
                 <Suspense fallback={<Loading />}>
-                  <Gym3D machines={gymMachines(draft.layout, seatCodes('gym', draft.layout))} taken={[]} mine={null} value={null} onChange={noop} />
+                  <Gym3D machines={gymMachines(draft.layout, seatCodes('gym', draft.layout), (k) => t(`common:machineKinds.${k}`))} taken={[]} mine={null} value={null} onChange={noop} />
                 </Suspense>
                 <div className="muted" style={{ fontSize: 13 }}>{t('objects.preview3dGymHint')}</div>
               </div>

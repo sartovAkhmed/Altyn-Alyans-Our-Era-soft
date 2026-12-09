@@ -71,18 +71,21 @@ describe('booking flow: 2 taps', () => {
 })
 
 describe('sport scene choice', () => {
-  it('explicit layout.sport wins over the object name', async () => {
-    const { sportOf, gymMachines } = await import('./helpers')
-    expect(sportOf('Волейбол', { sport: 'football' })).toBe('football')
-    expect(sportOf('Волейбол')).toBe('volleyball')
-    expect(sportOf('Поле')).toBe('football')
-    expect(gymMachines({ machines: [{ code: 'M1', name: 'Беговая дорожка' }] }, ['M1', 'M2'])).toEqual([{ code: 'M1', name: 'Беговая дорожка' }, { code: 'M2', name: 'M2' }])
+  it('sport comes only from the object setting', async () => {
+    const { sportOf } = await import('./helpers')
+    expect(sportOf({ sport: 'volleyball' })).toBe('volleyball')
+    expect(sportOf({})).toBe('football')
+    expect(sportOf(null)).toBe('football')
   })
-  it('gym machine model is picked by name', async () => {
-    const { machineKind } = await import('./gymArena')
-    expect(machineKind('Беговая дорожка')).toBe('treadmill')
-    expect(machineKind('Скамья для жима')).toBe('bench')
-    expect(machineKind('Силовая рама')).toBe('rack')
-    expect(machineKind('Кроссовер')).toBe('station')
+  it('gym machines use the chosen kind; unnamed ones are labelled by kind', async () => {
+    const { gymMachines, nextMachineCode } = await import('./helpers')
+    const label = (k: string) => `#${k}`
+    expect(gymMachines({ machines: [{ code: 'M1', name: '', kind: 'bike' }, { code: 'M2', name: 'У окна', kind: 'treadmill' }] }, ['M1', 'M2', 'M3'], label)).toEqual([
+      { code: 'M1', name: '#bike', kind: 'bike' },
+      { code: 'M2', name: 'У окна', kind: 'treadmill' },
+      { code: 'M3', name: '#station', kind: 'station' },
+    ])
+    expect(nextMachineCode([{ code: 'M1' }, { code: 'M3' }])).toBe('M4')
+    expect(nextMachineCode([{ code: 'M2' }])).toBe('M3')
   })
 })

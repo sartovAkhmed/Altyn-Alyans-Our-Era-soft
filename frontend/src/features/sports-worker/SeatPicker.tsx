@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import { gymMachines } from './helpers'
 import type { Layout, LayoutTemplate } from './types'
 
 type Props = { template: LayoutTemplate; layout?: Layout | null; seats?: string[]; taken?: string[]; value: string | null; onChange: (code: string) => void }
@@ -47,7 +48,7 @@ export function SeatPicker({ template, layout, seats = [], taken = [], value, on
   }
 
   if (template === 'gym') {
-    const names = new Map((layout?.machines ?? []).map((m) => [m.code, m.name]))
+    const names = new Map(gymMachines(layout, seats, (k) => t(`common:machineKinds.${k}`)).map((m) => [m.code, m.name]))
     return <div className="col">{seats.map((c) => btn(c, names.get(c) || c, { textAlign: 'left', padding: '0 16px' }))}</div>
   }
 

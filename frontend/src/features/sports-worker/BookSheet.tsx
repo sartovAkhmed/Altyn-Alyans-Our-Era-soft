@@ -69,10 +69,10 @@ export function BookSheet({ session, onClose }: { session: SessionItem; onClose:
             {detail.isLoading && <div className="muted">{t('loading')}</div>}
             {detail.error && <ErrorBox error={detail.error} />}
             {detail.data && tpl === 'teams' && (
-              <Arena3D objectName={session.object.name} sport={sportOf(session.object.name, detail.data.layout)} seats={detail.data.seats ?? []} taken={detail.data.taken_seats ?? []} mine={session.my_booking?.seat_code ?? null} value={seat} onChange={(code) => dispatch({ type: 'pick', seat: code })} />
+              <Arena3D sport={sportOf(detail.data.layout)} seats={detail.data.seats ?? []} taken={detail.data.taken_seats ?? []} mine={session.my_booking?.seat_code ?? null} value={seat} onChange={(code) => dispatch({ type: 'pick', seat: code })} />
             )}
             {detail.data && tpl === 'gym' && (
-              <Gym3D machines={gymMachines(detail.data.layout, detail.data.seats)} taken={detail.data.taken_seats ?? []} mine={session.my_booking?.seat_code ?? null} value={seat} onChange={(code) => dispatch({ type: 'pick', seat: code })} />
+              <Gym3D machines={gymMachines(detail.data.layout, detail.data.seats, (k) => t(`common:machineKinds.${k}`))} taken={detail.data.taken_seats ?? []} mine={session.my_booking?.seat_code ?? null} value={seat} onChange={(code) => dispatch({ type: 'pick', seat: code })} />
             )}
             {detail.data && <SeatPicker template={tpl} layout={detail.data.layout} seats={detail.data.seats} taken={detail.data.taken_seats} value={seat} onChange={(code) => dispatch({ type: 'pick', seat: code })} />}
           </>

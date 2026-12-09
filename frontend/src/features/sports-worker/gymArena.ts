@@ -1,24 +1,13 @@
 // 3D gym for layout_template "gym": every machine stands on its own mat. The mat colour is the
 // state — white free, red taken (someone in a yellow hard hat is training), orange yours,
-// peach the one you picked. Plain three.js, no React: Gym3D.tsx owns it.
+// peach the one you picked. The model comes from the machine kind chosen by the admin. Plain three.js, no React: Gym3D.tsx owns it.
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import type { MachineKind } from './types'
 
-export type GymMachine = { code: string; name: string }
+export type GymMachine = { code: string; name: string; kind: MachineKind }
 export type GymState = { machines: GymMachine[]; taken: string[]; mine: string | null; selected: string | null }
 export type GymHandle = { update: (s: GymState) => void; dispose: () => void }
-export type MachineKind = 'treadmill' | 'bike' | 'bench' | 'rack' | 'rower' | 'station'
-
-/** Picks a model by the machine name the admin typed; anything unknown becomes a cable station. */
-export function machineKind(name: string): MachineKind {
-  const n = name.toLowerCase()
-  if (/бег|дорожк|tread|run/.test(n)) return 'treadmill'
-  if (/вело|bike|спин|cycl/.test(n)) return 'bike'
-  if (/греб|row/.test(n)) return 'rower'
-  if (/штанг|рам|присед|смит|rack|smith|squat/.test(n)) return 'rack'
-  if (/скам|жим|bench|press|пресс/.test(n)) return 'bench'
-  return 'station'
-}
 
 const PER_ROW = 4
 const SX = 3.1
@@ -129,7 +118,7 @@ export function createGymArena(canvas: HTMLCanvasElement, { onPick, reduceMotion
       const g = new THREE.Group(); g.position.set((c - (inRow - 1) / 2) * SX, 0.08, (r - (rows - 1) / 2) * SZ); room!.add(g)
       const mm = keep(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }))
       const matMesh = new THREE.Mesh(geo.box, mm); matMesh.scale.set(MAT_W, 0.06, MAT_D); matMesh.position.y = 0.03; matMesh.receiveShadow = true; g.add(matMesh)
-      const mg = new THREE.Group(); mg.position.y = 0.06; model(machineKind(m.name), mg); g.add(mg)
+      const mg = new THREE.Group(); mg.position.y = 0.06; model(m.kind, mg); g.add(mg)
       const person = new THREE.Group(); person.position.set(0.85, 0.06, 0.75)
       const b = new THREE.Mesh(geo.cyl, M.body); b.scale.set(0.2, 1, 0.2); b.position.y = 0.5; b.castShadow = true; person.add(b)
       const h = new THREE.Mesh(geo.sph, M.hat); h.scale.setScalar(0.17); h.position.y = 1.15; h.castShadow = true; person.add(h)
@@ -201,7 +190,7 @@ export function createGymArena(canvas: HTMLCanvasElement, { onPick, reduceMotion
   const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(0xe22d00), mine: new THREE.Color(0xff760d), pick: new THREE.Color(0xffd9b3) }
   function update(s: GymState) {
     state = s
-    const key = s.machines.map((m) => `${m.code}:${m.name}`).join('|')
+    const key = s.machines.map((m) => `${m.code}:${m.name}:${m.kind}`).join('|')
     if (key !== built) { built = key; build(s.machines) }
     for (const st of stations) {
       const busy = s.taken.includes(st.code), mine = s.mine === st.code, picked = s.selected === st.code && !busy

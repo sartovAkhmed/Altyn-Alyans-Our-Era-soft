@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { sportOf } from './helpers'
 import { createSportArena, teamsFromSeats, type ArenaHandle, type ArenaSport } from './sportArena'
 
-type Props = { objectName: string; sport?: ArenaSport; seats: string[]; taken: string[]; mine: string | null; value: string | null; onChange: (code: string) => void }
+type Props = { sport: ArenaSport; seats: string[]; taken: string[]; mine: string | null; value: string | null; onChange: (code: string) => void }
 
-export { sportOf }
 
 const webglOk = () => {
   try {
@@ -16,14 +14,13 @@ const webglOk = () => {
 }
 
 /** 3D field with one locker room per team; tapping a white locker picks that position. */
-export function Arena3D({ objectName, sport: sportProp, seats, taken, mine, value, onChange }: Props) {
+export function Arena3D({ sport, seats, taken, mine, value, onChange }: Props) {
   const { t } = useTranslation('worker')
   const ref = useRef<HTMLCanvasElement>(null)
   const arena = useRef<ArenaHandle | null>(null)
   const pick = useRef(onChange)
   pick.current = onChange
   const [ok] = useState(webglOk)
-  const sport = sportProp ?? sportOf(objectName)
 
   const teams = useMemo(() => teamsFromSeats(seats, taken, mine, (n) => t('picker.team', { n })), [seats, taken, mine, t])
 

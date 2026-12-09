@@ -737,3 +737,6 @@ a.bed-chip:hover { background: var(--c-dark); }
 .so-add span { font-size: 32px; font-weight: 300; color: var(--c-orange); line-height: 1; }
 .so-add:hover { border-color: var(--c-gray-400); color: var(--c-black); }
 .field > .seg-sm { align-self: flex-start; }
+.gym-rows { display: flex; flex-direction: column; gap: 6px; }
+.gym-row { display: grid; grid-template-columns: 28px minmax(170px, 220px) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.gym-no { font-size: 13px; color: var(--c-gray); text-align: center; }
