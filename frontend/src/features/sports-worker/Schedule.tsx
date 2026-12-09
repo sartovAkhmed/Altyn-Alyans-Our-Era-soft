@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Badge, Button, ErrorBox, Loading, Modal } from '@/brand/components'
@@ -21,6 +21,62 @@ function dayChip(key: string, lang: string) {
   }
 }
 
+/** Day strip scrolls sideways with touch, mouse wheel and mouse drag (desktop has no horizontal gesture). */
+/** `ready`: the strip is only in the DOM after the sessions have loaded, so listeners attach then. */
+function useStripScroll(ready: boolean) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!ready || !el) return
+    const onWheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return
+      e.preventDefault()
+      el.scrollLeft += e.deltaY
+    }
+    let startX = 0
+    let startLeft = 0
+    let dragging = false
+    let moved = false
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      dragging = true
+      moved = false
+      startX = e.clientX
+      startLeft = el.scrollLeft
+    }
+    const onMove = (e: PointerEvent) => {
+      if (!dragging) return
+      const dx = e.clientX - startX
+      if (Math.abs(dx) > 4) moved = true
+      el.scrollLeft = startLeft - dx
+    }
+    const onUp = () => {
+      dragging = false
+    }
+    // A drag must not select the day under the cursor.
+    const onClick = (e: MouseEvent) => {
+      if (moved) {
+        e.stopPropagation()
+        e.preventDefault()
+        moved = false
+      }
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    el.addEventListener('pointerdown', onDown)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    el.addEventListener('click', onClick, true)
+    return () => {
+      el.removeEventListener('wheel', onWheel)
+      el.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      el.removeEventListener('click', onClick, true)
+    }
+  }, [ready])
+  return ref
+}
+
 /** Sport screen: day strip + sessions of the chosen day, and the person's own bookings below (docs/design, screen 2). */
 export default function Schedule() {
   const { t, i18n } = useTranslation('worker')
@@ -28,6 +84,7 @@ export default function Schedule() {
   const days = useMemo(() => Array.from({ length: RANGE_DAYS }, (_, i) => addDays(from, i)), [from])
   const [day, setDay] = useState(from)
   const q = useAvailable(from, addDays(from, RANGE_DAYS))
+  const strip = useStripScroll(!q.isLoading)
   const mine = useMyBookings()
   const queue = useQueueItems()
   const [open, setOpen] = useState<SessionItem | null>(null)
@@ -46,7 +103,7 @@ export default function Schedule() {
   return (
     <>
       <WorkerTop title={t('sport.title')}>
-        <div className="worker-days" role="tablist">
+        <div className="worker-days" role="tablist" ref={strip}>
           {days.map((k) => {
             const c = dayChip(k, i18n.language)
             return (
