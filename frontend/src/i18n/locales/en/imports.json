@@ -71,5 +71,21 @@
   "toDecisions": "Needs a decision: {{n}} — open",
   "identicalBanner": "This file is identical to the previous upload: nothing changed.",
   "appliedFor": "Applied for camp {{camp}}",
-  "pendingFor": "Waiting to apply: {{camp}}"
+  "pendingFor": "Waiting to apply: {{camp}}",
+  "sheetArrival": "Arrival",
+  "sheetDeparture": "Departure",
+  "flow": {
+    "check": {
+      "title": "1. Check",
+      "text": "Every row is checked against staff records. Errors show before anything changes."
+    },
+    "propose": {
+      "title": "2. Proposals",
+      "text": "The system picks beds by the rules and explains each choice."
+    },
+    "confirm": {
+      "title": "3. Confirm",
+      "text": "The commandant confirms; disputed cases go to «Needs decision»."
+    }
+  }
 }

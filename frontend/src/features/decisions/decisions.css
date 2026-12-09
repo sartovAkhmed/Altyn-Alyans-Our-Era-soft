@@ -5,3 +5,28 @@
 .dc-item { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--c-bed-free); align-items: flex-start; flex-wrap: wrap; }
 .dc-actions { justify-content: flex-end; }
 .dc-actions .btn { text-decoration: none; }
+
+/* Each case reads left to right: who — what is wrong — what to do. */
+.dc-kind-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--c-gray-300); flex: none; }
+.dc-kind-dot.no_bed, .dc-kind-dot.guest_shortage { background: var(--c-alarm); }
+.dc-kind-dot.own_bed_busy, .dc-kind-dot.conflict { background: var(--c-orange); }
+.dc-kind-dot.repair { background: var(--c-dark); }
+.dc-kind-dot.newcomer { background: var(--c-yellow); }
+.dc-group-title { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 18px; font-weight: 400; }
+.dc-group-title span { margin-left: auto; font-size: 13px; color: var(--c-gray); }
+.dc-item { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 1.6fr) auto; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--c-gray-100); }
+@media (max-width: 900px) { .dc-item { grid-template-columns: 1fr; } }
+.dc-reason { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 500; line-height: 1.4; }
+.dc-rule { flex: none; font-size: 11px; font-weight: 500; color: var(--c-alarm); border: 1px solid var(--c-alarm); border-radius: 6px; padding: 1px 6px; cursor: help; }
+.dc-clear { display: flex; gap: 20px; align-items: flex-start; padding: 28px; background: var(--c-white); border-radius: var(--r-lg); }
+.dc-clear > svg { color: var(--c-norm); flex: none; }
+.dc-clear h2 { margin: 2px 0 6px; font-size: 24px; font-weight: 300; }
+.dc-clear p { margin: 0 0 12px; color: var(--c-gray); max-width: 70ch; line-height: 1.5; font-size: 14px; }
+.dc-clear ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.dc-clear li { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 12px; border-radius: var(--r-pill); background: var(--c-gray-100); }
+.dc-to { display: flex; align-items: center; gap: 8px; }
+.dc-arrow { color: var(--c-gray); }
+.dc-score { display: flex; align-items: center; gap: 8px; min-width: 90px; }
+.dc-score b { font-weight: 500; font-size: 14px; min-width: 24px; }
+.dc-score span { flex: 1; height: 4px; border-radius: 2px; background: var(--c-gray-100); overflow: hidden; }
+.dc-score i { display: block; height: 100%; background: var(--c-norm); border-radius: 2px; }

@@ -687,3 +687,52 @@ a.bed-chip:hover { background: var(--c-dark); }
 .feed-row.unread .feed-dot { background: var(--c-orange); }
 .feed-row.unread .feed-line { font-weight: 500; }
 .feed-row.read .feed-line { color: var(--c-dark); }
+
+/* Import: drop zone with the file the HR department sends, and what happens next. */
+.imp-hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 14px; margin-bottom: 28px; }
+@media (max-width: 900px) { .imp-hero { grid-template-columns: 1fr; } }
+.imp-drop { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding: 28px; border-radius: var(--r-lg); background: var(--c-white); border: 2px dashed var(--c-gray-300); transition: border-color .15s, background-color .15s; }
+.imp-drop.drag { border-color: var(--c-orange); background: var(--c-yellow-soft); }
+.imp-drop-text { flex: 1; min-width: 200px; }
+.imp-drop-title { font-size: 22px; font-weight: 300; letter-spacing: -0.01em; margin-bottom: 4px; }
+.imp-file { width: 92px; flex: none; transform: rotate(-4deg); }
+.imp-sheet { display: flex; flex-direction: column; gap: 5px; padding: 10px; height: 92px; border-radius: 8px 8px 0 0; background: var(--c-gray-100); border: 1px solid var(--c-gray-200); border-bottom: 0; }
+.imp-sheet span { height: 6px; border-radius: 2px; background: var(--c-gray-300); }
+.imp-sheet span:first-child { background: var(--c-dark); width: 70%; }
+.imp-tabs { display: flex; gap: 2px; }
+.imp-tabs b { flex: 1; font-size: 9px; font-weight: 500; text-align: center; padding: 3px 0; background: var(--c-black); color: var(--c-white); border-radius: 0 0 4px 4px; }
+.imp-tabs b + b { background: var(--c-yellow); color: var(--c-black); }
+.imp-steps { list-style: none; margin: 0; padding: 22px 24px; border-radius: var(--r-lg); background: var(--c-black); color: var(--c-white); display: flex; flex-direction: column; gap: 14px; }
+.imp-steps li { display: flex; flex-direction: column; gap: 3px; padding-left: 14px; border-left: 2px solid var(--c-dark); }
+.imp-steps li:first-child { border-left-color: var(--c-yellow); }
+.imp-steps b { font-weight: 500; font-size: 14px; }
+.imp-steps span { font-size: 13px; color: var(--c-light); line-height: 1.45; }
+.imp-h2 { font-size: 22px; font-weight: 300; margin: 0 0 12px; }
+.imp-name { display: inline-flex; align-items: center; gap: 10px; color: var(--c-black); text-decoration: none; font-weight: 500; }
+.imp-name:hover { text-decoration: underline; }
+.imp-xls { font-size: 9px; font-weight: 500; padding: 3px 5px; border-radius: 4px; background: var(--c-norm); color: var(--c-white); }
+.imp-n { font-size: 14px; font-weight: 500; }
+.imp-n.out { color: var(--c-gray); }
+.imp-n.err { color: var(--c-alarm); }
+.imp-n.ok { color: var(--c-light); }
+
+/* Sport objects as cards with a schematic of the layout. */
+.so-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.so-card { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'thumb thumb' 'body cap' 'actions actions'; gap: 12px; padding: 14px; border-radius: var(--r-lg); background: var(--c-white); }
+.so-thumb { grid-area: thumb; width: 100%; height: auto; border-radius: var(--r-md); background: var(--c-gray-100); padding: 8px; box-sizing: border-box; }
+.so-thumb .cell { fill: var(--c-gray-300); }
+.so-thumb .dot.a { fill: var(--c-yellow); }
+.so-thumb .dot.b { fill: var(--c-dark); }
+.so-thumb .field { fill: var(--c-norm); opacity: .18; }
+.so-thumb .line { stroke: var(--c-norm); stroke-width: 1.5; }
+.so-thumb .line.bar { stroke: var(--c-dark); stroke-width: 3; }
+.so-body { grid-area: body; min-width: 0; }
+.so-name { font-size: 18px; font-weight: 400; }
+.so-sub { font-size: 13px; color: var(--c-gray); margin-top: 2px; }
+.so-cap { grid-area: cap; text-align: right; }
+.so-cap b { display: block; font-size: 26px; font-weight: 300; line-height: 1; }
+.so-cap span { font-size: 11px; color: var(--c-gray); }
+.so-actions { grid-area: actions; display: flex; gap: 6px; padding-top: 10px; border-top: 1px solid var(--c-gray-100); }
+.so-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 220px; border: 2px dashed var(--c-gray-300); background: transparent; font: inherit; font-size: 15px; color: var(--c-gray); cursor: pointer; }
+.so-add span { font-size: 32px; font-weight: 300; color: var(--c-orange); line-height: 1; }
+.so-add:hover { border-color: var(--c-gray-400); color: var(--c-black); }

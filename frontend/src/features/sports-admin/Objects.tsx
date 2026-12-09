@@ -29,23 +29,28 @@ export default function Objects() {
   if (objects.isLoading) return <Loading />
   return (
     <>
-      <PageHeader title={t('objects.title')} actions={<Button onClick={() => { setOriginal(null); setDraft(blank()) }}>{t('add')}</Button>} />
+      <PageHeader title={t('objects.title')} />
       <ErrorBox error={objects.error ?? del.error} />
       {objects.data?.length === 0 && <EmptyState>{t('empty')}</EmptyState>}
-      <div className="card" style={{ padding: '8px 16px' }}><table className="table">
-        <thead><tr><th>{t('objects.name')}</th><th>{t('camp')}</th><th>{t('objects.template')}</th><th>{t('objects.capacity')}</th><th /></tr></thead>
-        <tbody>
-          {objects.data?.map((o) => (
-            <tr key={o.id}>
-              <td>{o.name}</td><td>{campName(o.camp)}</td><td>{t(`templates.${o.layout_template}`)}</td><td>{o.capacity}</td>
-              <td className="row" style={{ justifyContent: 'flex-end' }}>
-                <Button variant="secondary" size="sm" onClick={() => { setOriginal(o.layout_template); setDraft({ id: o.id, name: o.name, camp: o.camp, layout_template: o.layout_template, layout: o.layout, capacity: o.capacity }) }}>{t('edit')}</Button>
-                <Button variant="ghost" size="sm" onClick={() => window.confirm(t('confirmDelete')) && del.mutate(o.id)}>{t('delete')}</Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table></div>
+      <div className="so-grid">
+        {objects.data?.map((o) => (
+          <article key={o.id} className="so-card">
+            <TemplateThumb template={o.layout_template} />
+            <div className="so-body">
+              <div className="so-name">{o.name}</div>
+              <div className="so-sub">{campName(o.camp)} · {t(`templates.${o.layout_template}`)}</div>
+            </div>
+            <div className="so-cap"><b>{o.capacity}</b><span>{t('objects.capacity')}</span></div>
+            <div className="so-actions">
+              <Button variant="secondary" size="sm" onClick={() => { setOriginal(o.layout_template); setDraft({ id: o.id, name: o.name, camp: o.camp, layout_template: o.layout_template, layout: o.layout, capacity: o.capacity }) }}>{t('edit')}</Button>
+              <Button variant="ghost" size="sm" onClick={() => window.confirm(t('confirmDelete')) && del.mutate(o.id)}>{t('delete')}</Button>
+            </div>
+          </article>
+        ))}
+        <button type="button" className="so-card so-add" onClick={() => { setOriginal(null); setDraft(blank()) }}>
+          <span aria-hidden>+</span>{t('add')}
+        </button>
+      </div>
       <Modal
         wide
         open={!!draft}
@@ -88,5 +93,33 @@ export default function Objects() {
         )}
       </Modal>
     </>
+  )
+}
+
+/** Tiny schematic of the booking layout, so a hall and a field are told apart at a glance. */
+function TemplateThumb({ template }: { template: LayoutTemplate }) {
+  return (
+    <svg className={`so-thumb ${template}`} viewBox="0 0 120 72" aria-hidden>
+      {template === 'teams' && (
+        <>
+          <rect x="4" y="4" width="112" height="64" rx="6" className="field" />
+          <line x1="60" y1="4" x2="60" y2="68" className="line" />
+          <circle cx="60" cy="36" r="10" className="line" fill="none" />
+          {[0, 1, 2].map((i) => <circle key={`a${i}`} cx={26 + (i % 2) * 12} cy={18 + i * 18} r="4" className="dot a" />)}
+          {[0, 1, 2].map((i) => <circle key={`b${i}`} cx={94 - (i % 2) * 12} cy={18 + i * 18} r="4" className="dot b" />)}
+        </>
+      )}
+      {template === 'seats' && Array.from({ length: 4 }, (_, r) => Array.from({ length: 9 }, (_, c) => <rect key={`${r}-${c}`} x={10 + c * 11.5} y={12 + r * 13} width="8" height="8" rx="2" className={r === 1 && c < 4 ? 'dot a' : 'cell'} />))}
+      {template === 'cards' && Array.from({ length: 2 }, (_, r) => Array.from({ length: 4 }, (_, c) => <rect key={`${r}-${c}`} x={8 + c * 27} y={10 + r * 28} width="23" height="22" rx="4" className={r === 0 && c === 1 ? 'dot a' : 'cell'} />))}
+      {template === 'gym' && (
+        <>
+          {[0, 1, 2].map((i) => <rect key={`t${i}`} x={10 + i * 22} y="10" width="16" height="28" rx="3" className="cell" />)}
+          <rect x="80" y="10" width="30" height="52" rx="4" className="cell" />
+          <line x1="12" y1="54" x2="66" y2="54" className="line bar" />
+          <rect x="10" y="48" width="6" height="12" rx="1" className="dot a" />
+          <rect x="62" y="48" width="6" height="12" rx="1" className="dot a" />
+        </>
+      )}
+    </svg>
   )
 }

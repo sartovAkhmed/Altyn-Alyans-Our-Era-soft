@@ -20,36 +20,45 @@ export default function ImportList() {
   return (
     <>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
-      <div
-        onDragOver={(e) => {
-          e.preventDefault()
-          setDrag(true)
-        }}
-        onDragLeave={() => setDrag(false)}
-        onDrop={(e) => {
-          e.preventDefault()
-          setDrag(false)
-          send(e.dataTransfer.files[0])
-        }}
-        style={{
-          border: `2px dashed ${drag ? 'var(--c-orange)' : 'var(--c-light)'}`,
-          background: drag ? 'var(--c-bed-free)' : 'var(--c-white)',
-          borderRadius: 'var(--r-lg)',
-          padding: 40,
-          textAlign: 'center',
-          marginBottom: 16,
-        }}
-      >
-        <div style={{ fontSize: 20, fontWeight: 300, marginBottom: 8 }}>{t('dropHere')}</div>
-        <div className="muted" style={{ marginBottom: 16 }}>{t('dropHint')}</div>
-        <input ref={input} type="file" accept=".xlsx" hidden onChange={(e) => send(e.target.files?.[0])} />
-        <Button size="lg" loading={upload.isPending} onClick={() => input.current?.click()}>
-          {t('choose')}
-        </Button>
+      <div className="imp-hero">
+        <div
+          className={`imp-drop ${drag ? 'drag' : ''}`}
+          onDragOver={(e) => {
+            e.preventDefault()
+            setDrag(true)
+          }}
+          onDragLeave={() => setDrag(false)}
+          onDrop={(e) => {
+            e.preventDefault()
+            setDrag(false)
+            send(e.dataTransfer.files[0])
+          }}
+        >
+          <div className="imp-file" aria-hidden>
+            <div className="imp-sheet">{Array.from({ length: 5 }, (_, i) => <span key={i} />)}</div>
+            <div className="imp-tabs"><b>{t('sheetArrival')}</b><b>{t('sheetDeparture')}</b></div>
+          </div>
+          <div className="imp-drop-text">
+            <div className="imp-drop-title">{t('dropHere')}</div>
+            <div className="muted">{t('dropHint')}</div>
+          </div>
+          <input ref={input} type="file" accept=".xlsx" hidden onChange={(e) => send(e.target.files?.[0])} />
+          <Button size="lg" loading={upload.isPending} onClick={() => input.current?.click()}>
+            {t('choose')}
+          </Button>
+        </div>
+        <ol className="imp-steps">
+          {(['check', 'propose', 'confirm'] as const).map((k) => (
+            <li key={k}>
+              <b>{t(`flow.${k}.title`)}</b>
+              <span>{t(`flow.${k}.text`)}</span>
+            </li>
+          ))}
+        </ol>
       </div>
       <ErrorBox error={upload.error} />
 
-      <h2 style={{ marginTop: 24 }}>{t('history')}</h2>
+      <h2 className="imp-h2">{t('history')}</h2>
       <ErrorBox error={list.error} />
       {list.isLoading && <Loading />}
       {list.data?.length === 0 && <EmptyState>{t('noHistory')}</EmptyState>}
@@ -71,16 +80,16 @@ export default function ImportList() {
               {list.data.map((b) => (
                 <tr key={b.id}>
                   <td>
-                    <Link to={`/imports/${b.id}`}>{b.file_name}</Link> {b.is_repeat && <Badge tone="yellow">{t('repeat')}</Badge>}
+                    <Link className="imp-name" to={`/imports/${b.id}`}><span className="imp-xls" aria-hidden>XLSX</span>{b.file_name}</Link> {b.is_repeat && <Badge tone="yellow">{t('repeat')}</Badge>}
                   </td>
                   <td>{b.shift_date ?? '—'}</td>
                   <td>{new Date(b.uploaded_at).toLocaleString()}</td>
                   <td>
                     <Badge tone={b.status === 'applied' ? 'norm' : b.status === 'rejected' ? 'alarm' : undefined}>{t(`statuses.${b.status}`)}</Badge>
                   </td>
-                  <td>{b.stats.arrival}</td>
-                  <td>{b.stats.departure}</td>
-                  <td>{b.stats.errors}</td>
+                  <td><span className="imp-n in">+{b.stats.arrival}</span></td>
+                  <td><span className="imp-n out">−{b.stats.departure}</span></td>
+                  <td><span className={`imp-n ${b.stats.errors ? 'err' : 'ok'}`}>{b.stats.errors}</span></td>
                 </tr>
               ))}
             </tbody>

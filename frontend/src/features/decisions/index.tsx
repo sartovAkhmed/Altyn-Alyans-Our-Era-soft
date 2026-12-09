@@ -4,9 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Badge, Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
 import {
-  PersonCard,
   StructureSelect,
-  StayStatusBadge,
   formatDate,
   formatRange,
   loadSavedSelection,
@@ -23,7 +21,13 @@ import {
   type Stay,
   type StructureValue,
 } from '@/features/housing-shared'
+import { BedChip, Who } from '@/features/housing-shared'
 import './decisions.css'
+
+function personSub(p: { tab_number: string | null; external_id: string | null; department: string | null; organization: string | null; position: string | null }) {
+  const id = p.tab_number ? `№ ${p.tab_number}` : p.external_id
+  return <>{id && <b>{id}</b>}{(p.department || p.organization || p.position) && <> · {p.department || p.organization || p.position}</>}</>
+}
 
 const KIND_ORDER = ['no_bed', 'own_bed_busy', 'conflict', 'repair', 'guest_shortage', 'newcomer', 'warning']
 
@@ -95,7 +99,6 @@ function DecisionsTab({ camp }: { camp: number | null }) {
   const pending = usePendingDecisions(camp)
   const resolve = useResolveDecision()
   const all = useMemo(() => pending.data ?? [], [pending.data])
-  const kinds = useMemo(() => [...new Set(all.map((d) => d.kind))], [all])
   const rules = useMemo(() => [...new Set(all.map((d) => d.rule_code).filter(Boolean))].sort(), [all])
   const list = all.filter(
     (d) =>
@@ -107,17 +110,17 @@ function DecisionsTab({ camp }: { camp: number | null }) {
 
   return (
     <div className="col" style={{ gap: 16 }}>
-      <div className="toolbar">
-        <Field label={t('filters.kind')}>
-          <Select className="select" value={kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="">{t('common:all')}</option>
-            {kinds.map((k) => (
-              <option key={k} value={k}>
-                {t(`housing:decisionKind.${k}`, { defaultValue: k })}
-              </option>
-            ))}
-          </Select>
-        </Field>
+      {all.length > 0 && (
+        <div className="counters" role="group" aria-label={t('filters.kind')}>
+          {['', ...groupByKind(all).map(([k]) => k)].map((k) => (
+            <button key={k || 'all'} type="button" aria-pressed={kind === k} className={`counter ${kind === k ? 'on' : ''}`} onClick={() => setKind(k)}>
+              <b>{k ? all.filter((d) => d.kind === k).length : all.length}</b>
+              <span>{k && <i className={`dc-kind-dot ${k}`} />}{k ? t(`housing:decisionKind.${k}`, { defaultValue: k }) : t('allCases')}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {all.length > 0 && <div className="toolbar">
         <Field label={t('filters.rule')}>
           <Select className="select" value={rule} onChange={(e) => setRule(e.target.value)}>
             <option value="">{t('common:all')}</option>
@@ -131,27 +134,38 @@ function DecisionsTab({ camp }: { camp: number | null }) {
         <Field label={t('filters.search')}>
           <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('filters.searchPlaceholder')} />
         </Field>
-      </div>
+      </div>}
       {pending.isLoading && <Loading />}
       <ErrorBox error={pending.error} />
-      {!pending.isLoading && !list.length && <EmptyState>{t('empty')}</EmptyState>}
-      {groups.map(([k, items]) => (
-        <section key={k} className="card">
-          <div className="row" style={{ marginBottom: 8 }}>
-            <h3 className="grow" style={{ margin: 0 }}>
-              {t(`housing:decisionKind.${k}`, { defaultValue: k })}
-            </h3>
-            <Badge tone="orange">{items.length}</Badge>
+      {!pending.isLoading && !all.length && !pending.error && (
+        <div className="dc-clear">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-6.5" /></svg>
+          <div>
+            <h2>{t('clearTitle')}</h2>
+            <p>{t('clearText')}</p>
+            <ul>
+              {KIND_ORDER.filter((k) => k !== 'warning').map((k) => <li key={k}><i className={`dc-kind-dot ${k}`} />{t(`housing:decisionKind.${k}`)}</li>)}
+            </ul>
           </div>
+        </div>
+      )}
+      {!pending.isLoading && all.length > 0 && !list.length && <EmptyState>{t('empty')}</EmptyState>}
+      {groups.map(([k, items]) => (
+        <section key={k} className={`card dc-group ${k}`}>
+          <h3 className="dc-group-title">
+            <i className={`dc-kind-dot ${k}`} />
+            {t(`housing:decisionKind.${k}`, { defaultValue: k })}
+            <span>{items.length}</span>
+          </h3>
           {items.map((d) => (
             <div key={d.id} className="dc-item">
-              <div className="grow" style={{ minWidth: 0 }}>
-                {d.person ? <PersonCard person={d.person} compact /> : <span className="muted">—</span>}
-                <div className="row wrap" style={{ marginTop: 6 }}>
+              <div className="dc-who">
+                {d.person ? <Who name={d.person.full_name} sex={d.person.sex} guest={d.person.type === 'guest'} sub={personSub(d.person)} /> : <span className="muted">—</span>}
+              </div>
+              <div className="dc-problem">
+                <div className="dc-reason">
                   {d.rule_code && (
-                    <span title={ruleText(d.rule_code)}>
-                      <Badge tone="alarm">{d.rule_code}</Badge>
-                    </span>
+                    <span className="dc-rule" title={ruleText(d.rule_code)}>{d.rule_code}</span>
                   )}
                   <span>{d.reason?.text || (d.rule_code ? ruleText(d.rule_code) : '')}</span>
                 </div>
@@ -265,14 +279,14 @@ function ProposalsTab({ camp }: { camp: number | null }) {
                     <input type="checkbox" checked={selected.has(s.id)} onChange={() => toggle(s.id)} aria-label={s.person.full_name} />
                   </td>
                   <td>
-                    <PersonCard person={s.person} compact />
+                    <Who name={s.person.full_name} sex={s.person.sex} guest={s.person.type === 'guest'} sub={personSub(s.person)} />
                   </td>
-                  <td className="hs-code-badge">
-                    {s.bed.code}
-                    <div>
-                      <StayStatusBadge status={s.status} />
-                      {s.contested && <Badge tone="alarm">{t('housing:contested')}</Badge>}
+                  <td>
+                    <div className="dc-to">
+                      <span className="dc-arrow" aria-hidden>→</span>
+                      <BedChip code={s.bed.code} />
                     </div>
+                    {s.contested && <div style={{ marginTop: 4 }}><Badge tone="alarm">{t('housing:contested')}</Badge></div>}
                   </td>
                   <td style={{ whiteSpace: 'nowrap' }}>{formatRange(s.date_from, s.date_to)}</td>
                   <td>
@@ -288,7 +302,14 @@ function ProposalsTab({ camp }: { camp: number | null }) {
                       ))}
                     </div>
                   </td>
-                  <td>{s.score ?? '—'}</td>
+                  <td>
+                    {s.score != null ? (
+                      <div className="dc-score" title={String(s.score)}>
+                        <b>{s.score}</b>
+                        <span><i style={{ width: `${Math.max(4, Math.min(100, s.score))}%` }} /></span>
+                      </div>
+                    ) : '—'}
+                  </td>
                   <td>
                     <div className="row wrap dc-actions">
                       <Button size="sm" loading={confirm.isPending && confirm.variables === s.id} onClick={() => confirm.mutate(s.id)}>
