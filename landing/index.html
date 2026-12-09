@@ -1211,34 +1211,57 @@ $('#go').addEventListener('click', () => {
 });
 
 
-/* ---------------- STORY: 137 from chaos to order ---------------- */
+/* ---------------- STORY: from one Excel sheet to beds on the plan ---------------- */
 (() => {
   const sec = $('#story'), cv = $('#chaos'), g = cv.getContext('2d');
-  const N = 137, DEPT = ['#FCB018', '#FF760D', '#ffffff', '#00948D', '#A7A7A7'];
-  const dots = [...Array(N)].map((_, i) => ({ d: i % 5, x: Math.random(), y: Math.random(), ph: Math.random() * 6.28, sp: .4 + Math.random() * .8, delay: Math.random() * .35 }));
-  // sort by department so each building fills with colleagues
-  const order = dots.map((d, i) => i).sort((a, b) => dots[a].d - dots[b].d || a - b);
-  let W = 0, H = 0, slots = [], boxes = [], on = false, prog = reduce ? 1 : 0, shown = 0;
+  const N = 137, DAY = [252, 176, 24], NIGHT = [0, 148, 141], RED = '#E22D00';
+  const FAM = ['Сыдыков', 'Иманова', 'Осмонов', 'Кадыров', 'Бакиев', 'Токтогулов', 'Жээнбеков', 'Орозбеков', 'Касымов', 'Исаев', 'Асанов', 'Бекова', 'Турдубаев', 'Мырзаканов', 'Абдыкадыров', 'Сатыбалдиев', 'Алиев', 'Шамшиев', 'Эркинов', 'Мамытов', 'Усенов', 'Джумабаев', 'Кулов', 'Насирова'];
+  const INI = 'АБЭНКЖТМРСДУ';
+  const DEP = ['Буровой участок', 'Фабрика', 'Ремслужба', 'Автобаза', 'Геология', 'ИТР'];
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  // person i sleeps in slot i: even = day half, odd = night half of the same bed
+  const P = [...Array(N)].map((_, i) => ({ name: `${FAM[(i * 7) % FAM.length]} ${INI[(i * 5) % INI.length]}.`, dep: DEP[Math.floor(i / 24) % DEP.length], day: i % 2 === 0 }));
+  // the sheet is in HR order, not bed order
+  const rowOf = [...Array(N).keys()].sort(() => rnd() - .5);
+  const personAtRow = []; rowOf.forEach((r, i) => personAtRow[r] = i);
+  const bad = new Map();
+  for (let k = 0; k < 24; k++) { const r = Math.floor(rnd() * 26); bad.set(r, ['двое в одной смене', 'женщина на мужском этаже', 'комната на ремонте', 'сменщики пересекаются'][k % 4]); }
+  const RULES = ['пол и этаж', 'смена', 'сменщик', 'подразделение', 'группа А/Б', 'ремонт'];
+
+  let W = 0, H = 0, band = null, slots = [], plans = [], on = false, prog = reduce ? 1 : 0, shown = 0, portrait = false;
   function layout() {
     const dpr = Math.min(devicePixelRatio, 2); W = cv.clientWidth; H = cv.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const portrait = W < 760, pad = Math.max(20, W * .05);
-    const cols = portrait ? 12 : 8, rows = portrait ? 4 : 6;
-    const top = portrait ? H * .2 : H * .2, bottom = portrait ? H * .56 : H * .62;
-    boxes = []; slots = [];
+    portrait = W < 760;
+    const pad = Math.max(20, Math.min(64, W * .05));
+    band = { x: pad, y: portrait ? Math.max(176, H * .21) : Math.max(130, H * .2), w: W - pad * 2 };
+    band.h = (portrait ? H * .6 : Math.min(H * .53, H - 380)) - band.y;
+    plans = []; slots = [];
+    const gap = portrait ? 10 : 22;
     for (let b = 0; b < 3; b++) {
-      let x, y, w, h;
-      if (portrait) { w = W - pad * 2; h = (bottom - top - 24) / 3; x = pad; y = top + b * (h + 12); }
-      else { const gap = W * .03; w = (W * .62 - gap * 2) / 3; h = bottom - top; x = W * .34 + b * (w + gap); y = top; }
-      boxes.push({ x, y, w, h, name: 'П' + (b + 1) });
-      const cw = (w - 20) / cols, ch = (h - 34) / rows;
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) slots.push({ x: x + 10 + cw * c + cw / 2, y: y + 26 + ch * r + ch / 2, s: Math.min(cw, ch) * .62 });
+      const w = portrait ? band.w : (band.w - gap * 2) / 3, h = portrait ? (band.h - gap * 2) / 3 : band.h;
+      const x = portrait ? band.x : band.x + b * (w + gap), y = portrait ? band.y + b * (h + gap) : band.y;
+      const top = 18, hh = h - top, hc = hh * .16, rw = w / 6, rh = (hh - hc) / 2, y0 = y + top;
+      const rooms = [];
+      for (let row = 0; row < 2; row++) for (let r = 0; r < 6; r++) {
+        const rx = x + r * rw, ry = row ? y0 + rh + hc : y0;
+        rooms.push({ x: rx, y: ry, w: rw, h: rh, row, num: `${b + 1}${row ? '0' + (r + 7) : '0' + (r + 1)}`.replace(/0(1\d)$/, '$1') });
+        const bw = rw * (portrait ? .27 : .31), bh = rh * (portrait ? .62 : .58);
+        for (let j = 0; j < 2; j++) {
+          const bx = rx + rw * ((portrait ? .17 : .13) + j * (portrait ? .39 : .43)), by = row ? ry + rh - rh * .12 - bh : ry + rh * .12;
+          const bed = { x: bx, y: by, w: bw, h: bh, row };
+          // day = upper-left triangle, night = lower-right
+          slots.push({ bed, day: true, cx: bx + bw / 3, cy: by + bh / 3 });
+          slots.push({ bed, day: false, cx: bx + bw * 2 / 3, cy: by + bh * 2 / 3 });
+        }
+      }
+      plans.push({ x, y, w, h, y0, rh, hc, rw, rooms, name: 'П' + (b + 1) });
     }
   }
   const caps = [
-    ['137 человек.<br><span class="or">Один Excel.</span>', 'Смены, подразделения, женщины и мужчины, сменщики. Раньше это сводили руками.'],
+    ['137 человек.<br><span class="or">Один Excel.</span>', 'Смены, подразделения, женщины и мужчины, сменщики. Раньше сводили руками, и красных ячеек было много.'],
     ['Одна <span class="or">секунда.</span>', 'Система проверяет 6 правил на каждой койке и выбирает лучшую.'],
-    ['Каждый на <span class="or">своей койке.</span>', 'Своя смена, свой корпус, своя бригада. Ни одного нарушения.'],
+    ['Каждый на <span class="or">своей койке.</span>', 'Дневная и ночная смена делят одну койку и не встречаются. Свой корпус, своя бригада. Ни одного нарушения.'],
   ];
   let capI = -1;
   function setCap(i) {
@@ -1246,38 +1269,132 @@ $('#go').addEventListener('click', () => {
     h.style.opacity = p.style.opacity = 0;
     setTimeout(() => { h.innerHTML = caps[i][0]; p.textContent = caps[i][1]; h.style.opacity = p.style.opacity = 1; }, reduce ? 0 : 220);
   }
-  const lerp = (a, b, k) => a + (b - a) * k, sm = k => k * k * (3 - 2 * k);
-  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-  const COLS = DEPT.map(hex), GREY = [90, 90, 90];
+  const lerp = (a, b, k) => a + (b - a) * k, sm = k => k * k * (3 - 2 * k), cl = k => Math.min(1, Math.max(0, k));
+  const tri = (b, day) => { g.beginPath(); if (day) { g.moveTo(b.x, b.y); g.lineTo(b.x + b.w, b.y); g.lineTo(b.x, b.y + b.h); } else { g.moveTo(b.x + b.w, b.y); g.lineTo(b.x + b.w, b.y + b.h); g.lineTo(b.x, b.y + b.h); } g.closePath(); };
+
+  function sheet(alpha, left) {
+    if (alpha <= 0) return { rowY: () => band.y + band.h, rowX: band.x };
+    const rh = Math.max(15, Math.min(22, band.h / 21)), vis = Math.floor(band.h / rh) - 1;
+    const cols = portrait ? [['Сотрудник', .0], ['Смена', .5], ['Койка', .72]] : [['№', 0], ['Сотрудник', .05], ['Подразделение', .24], ['Смена', .43], ['Койка', .53], ['Проверка', .67]];
+    const X = f => band.x + 12 + f * (band.w - 24);
+    g.save(); g.globalAlpha = alpha;
+    g.fillStyle = '#0d0d0d'; g.beginPath(); g.roundRect(band.x, band.y, band.w, band.h, 12); g.fill();
+    g.strokeStyle = '#232323'; g.lineWidth = 1; g.stroke();
+    g.beginPath(); g.roundRect(band.x, band.y, band.w, band.h, 12); g.clip();
+    g.fillStyle = '#161616'; g.fillRect(band.x, band.y, band.w, rh);
+    g.font = `500 ${portrait ? 10 : 11}px Onest, sans-serif`; g.fillStyle = '#7a7a7a'; g.textBaseline = 'middle';
+    cols.forEach(([t, f]) => g.fillText(t.toUpperCase(), X(f), band.y + rh / 2));
+    g.font = `${portrait ? 11 : 12.5}px Onest, sans-serif`;
+    for (let r = 0; r < vis; r++) {
+      const y = band.y + rh * (r + 1), i = personAtRow[r], p = P[i], gone = left(i), a = 1 - gone;
+      g.strokeStyle = '#1c1c1c'; g.beginPath(); g.moveTo(band.x, y + rh); g.lineTo(band.x + band.w, y + rh); g.stroke();
+      if (a <= .02) continue;
+      g.globalAlpha = alpha * a;
+      const why = bad.get(r), cy = y + rh / 2;
+      const cell = (txt, f, col) => { g.fillStyle = col; g.fillText(txt, X(f), cy); };
+      if (!portrait) cell(String(r + 1), 0, '#5a5a5a');
+      cell(p.name, portrait ? 0 : .05, '#d9d6cf');
+      if (!portrait) cell(p.dep, .24, '#8d8a83');
+      cell(p.day ? 'день' : 'ночь', portrait ? .5 : .43, p.day ? '#FCB018' : '#2fc2b9');
+      const bedTxt = why ? `П${1 + r % 3}-${2 + r % 2}0${1 + r % 6}-1` : '?';
+      if (why) { g.fillStyle = 'rgba(226,45,0,.22)'; g.fillRect(X(portrait ? .72 : .53) - 6, y + 2, portrait ? 86 : 96, rh - 4); }
+      cell(bedTxt, portrait ? .72 : .53, why ? '#ff8a6a' : '#5a5a5a');
+      if (why && !portrait) cell(why, .67, '#ff8a6a');
+      g.globalAlpha = alpha;
+    }
+    const fade = g.createLinearGradient(0, band.y + band.h - rh * 3, 0, band.y + band.h);
+    fade.addColorStop(0, 'rgba(13,13,13,0)'); fade.addColorStop(1, 'rgba(13,13,13,1)');
+    g.fillStyle = fade; g.fillRect(band.x, band.y + band.h - rh * 3, band.w, rh * 3);
+    g.restore();
+    return { rowY: r => band.y + rh * (Math.min(r, vis) + 1.5), rowX: X(portrait ? 0 : .05) + 30 };
+  }
+
+  function plan(p, a, k) {
+    if (a <= 0) return;
+    g.save(); g.globalAlpha = a;
+    g.fillStyle = '#0b0b0b'; g.fillRect(p.x, p.y0, p.w, p.h - (p.y0 - p.y));
+    g.fillStyle = '#121212'; g.fillRect(p.x, p.y0 + p.rh, p.w, p.hc);
+    g.strokeStyle = 'rgba(255,255,255,.42)'; g.lineWidth = 1.4;
+    g.strokeRect(p.x, p.y0, p.w, p.h - (p.y0 - p.y));
+    // corridor walls with door gaps, partitions between rooms
+    g.beginPath();
+    for (const yy of [p.y0 + p.rh, p.y0 + p.rh + p.hc]) for (let r = 0; r < 6; r++) {
+      const x0 = p.x + r * p.rw, dw = p.rw * .26;
+      g.moveTo(x0, yy); g.lineTo(x0 + p.rw - dw - p.rw * .08, yy); g.moveTo(x0 + p.rw - p.rw * .08, yy); g.lineTo(x0 + p.rw, yy);
+    }
+    for (let r = 1; r < 6; r++) { const x0 = p.x + r * p.rw; g.moveTo(x0, p.y0); g.lineTo(x0, p.y0 + p.rh); g.moveTo(x0, p.y0 + p.rh + p.hc); g.lineTo(x0, p.y0 + 2 * p.rh + p.hc); }
+    g.stroke();
+    g.fillStyle = '#FCB018'; g.font = '600 12px Onest, sans-serif'; g.textBaseline = 'alphabetic'; g.fillText(p.name, p.x, p.y + 11);
+    g.fillStyle = '#6d6a64'; g.font = '11px Onest, sans-serif'; g.fillText('24 койки · 48 мест', p.x + 26, p.y + 11);
+    if (!portrait) { g.font = '10px Onest, sans-serif'; g.fillStyle = '#4d4b47'; p.rooms.forEach(r => g.fillText(r.num, r.x + 5, r.row ? r.y + 12 : r.y + r.h - 5)); }
+    g.restore();
+  }
+
   function draw(t) {
     if (cv.clientWidth !== W || cv.clientHeight !== H) layout();
     g.clearRect(0, 0, W, H);
-    const k = sm(Math.min(1, Math.max(0, (prog - .12) / .7)));
-    // buildings
-    boxes.forEach((b, i) => {
-      const a = Math.min(1, k * 3 - i * .25); if (a <= 0) return;
-      g.globalAlpha = Math.max(0, a); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1;
-      g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, 14); g.stroke();
-      g.fillStyle = '#FCB018'; g.font = '500 13px Onest, sans-serif'; g.fillText(b.name, b.x + 12, b.y + 18);
-      g.globalAlpha = 1;
+    const k = sm(cl((prog - .14) / .62));           // 0 = sheet, 1 = everyone in bed
+    const scanX = band.x + lerp(-.05, 1.05, cl(k * 1.15)) * band.w;
+    const kk = i => { const s = slots[i]; const d = (portrait ? (s.cy - band.y) / band.h : (s.cx - band.x) / band.w) * .62; return sm(cl((k * 1.25 - d) / .38)); };
+    const sh = sheet(1 - sm(cl(k * 3)), i => cl(kk(i) * 3));
+    const pa = sm(cl(k * 2.2 - .1));
+    plans.forEach(p => plan(p, pa, k));
+    // empty bed outlines
+    g.save(); g.globalAlpha = pa;
+    slots.forEach((s, i) => {
+      if (!s.day) return; const b = s.bed;
+      g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1; g.strokeRect(b.x, b.y, b.w, b.h);
     });
-    slots.forEach((s, i) => { g.fillStyle = 'rgba(255,255,255,' + (.05 * k) + ')'; g.fillRect(s.x - s.s / 2, s.y - s.s / 2, s.s, s.s); });
+    g.restore();
+    // scan line (only while moving)
+    if (k > .02 && k < .98 && !reduce) {
+      g.save(); g.globalAlpha = Math.sin(k * Math.PI) * .9;
+      if (portrait) { const y = band.y + lerp(-.05, 1.05, cl(k * 1.15)) * band.h; const gr = g.createLinearGradient(0, y - 40, 0, y); gr.addColorStop(0, 'rgba(0,148,141,0)'); gr.addColorStop(1, 'rgba(0,148,141,.5)'); g.fillStyle = gr; g.fillRect(band.x, y - 40, band.w, 40); g.fillStyle = '#3ff2e6'; g.fillRect(band.x, y, band.w, 1.5); }
+      else { const gr = g.createLinearGradient(scanX - 60, 0, scanX, 0); gr.addColorStop(0, 'rgba(0,148,141,0)'); gr.addColorStop(1, 'rgba(0,148,141,.45)'); g.fillStyle = gr; g.fillRect(scanX - 60, band.y, 60, band.h); g.fillStyle = '#3ff2e6'; g.fillRect(scanX, band.y - 8, 1.5, band.h + 16); }
+      g.restore();
+    }
+    // people: rows of the sheet fly to their half of a bed
     let arrived = 0;
-    order.forEach((di, i) => {
-      const d = dots[di], sl = slots[i] || slots[slots.length - 1];
-      const kk = sm(Math.min(1, Math.max(0, (k - d.delay) / (1 - d.delay))));
-      const wob = (1 - kk) * 18;
-      const cx = d.x * W + Math.sin(t * d.sp + d.ph) * wob, cy = (.12 + d.y * .62) * H + Math.cos(t * d.sp * 1.3 + d.ph) * wob;
-      const x = lerp(cx, sl.x, kk), y = lerp(cy, sl.y, kk);
-      const col = COLS[d.d].map((c, j) => Math.round(lerp(GREY[j], c, kk)));
-      const r = lerp(4, sl.s / 2, kk);
-      g.fillStyle = `rgb(${col})`;
-      if (kk > .98) { g.fillRect(x - r, y - r, r * 2, r * 2); arrived++; }
-      else { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
-    });
+    for (let i = 0; i < N; i++) {
+      const s = slots[i], q = kk(i), b = s.bed, col = s.day ? DAY : NIGHT;
+      if (q <= 0) continue;
+      if (q >= .999) {
+        g.fillStyle = `rgb(${col})`; tri(b, s.day); g.fill(); arrived++;
+        const pw = b.h * .16; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(b.x + b.w * .15, b.row ? b.y + b.h - pw - 2 : b.y + 2, b.w * .7, pw);
+        continue;
+      }
+      const r = rowOf[i], x0 = sh.rowX + (i % 7) * 6, y0 = sh.rowY(r);
+      const x = lerp(x0, s.cx, q), y = lerp(y0, s.cy, q) - Math.sin(q * Math.PI) * 40;
+      g.fillStyle = `rgba(${col},${.35 + q * .65})`;
+      g.beginPath(); g.arc(x, y, lerp(2.5, Math.min(b.w, b.h) * .22, q), 0, 6.283); g.fill();
+    }
+    // free spots: what is left after 137 people
+    if (k > .9) {
+      g.save(); g.globalAlpha = (k - .9) * 10; g.setLineDash([3, 3]); g.strokeStyle = '#8a8a8a';
+      for (let i = N; i < slots.length; i++) { tri(slots[i].bed, slots[i].day); g.stroke(); }
+      g.restore();
+    }
+    // rules: tick as the scan goes, legend once everyone is in
+    const ry = band.y + band.h + (portrait ? 18 : 26);
+    g.save(); g.font = `${portrait ? 11 : 13}px Onest, sans-serif`; g.textBaseline = 'middle';
+    if (k < .9 && !portrait) {
+      let x = band.x; g.globalAlpha = sm(cl(prog / .14));
+      RULES.forEach((t, i) => {
+        const ok = k > .1 + i * .12;
+        g.fillStyle = ok ? '#2fc2b9' : '#5a5a5a'; g.fillText(ok ? '✓' : '·', x, ry); g.fillStyle = ok ? '#e9e6df' : '#6a6a6a'; g.fillText(t, x + 16, ry);
+        x += 16 + g.measureText(t).width + 26;
+      });
+    } else if (k >= .9) {
+      g.globalAlpha = (k - .9) * 10; let x = band.x;
+      const key = (draw, label) => { draw(x, ry); g.fillStyle = '#bdbab3'; g.fillText(label, x + 22, ry); x += 22 + g.measureText(label).width + (portrait ? 14 : 28); };
+      key((x, y) => { g.fillStyle = `rgb(${DAY})`; tri({ x, y: y - 7, w: 14, h: 14 }, true); g.fill(); }, 'дневная смена');
+      key((x, y) => { g.fillStyle = `rgb(${NIGHT})`; tri({ x, y: y - 7, w: 14, h: 14 }, false); g.fill(); }, 'ночная смена');
+      if (!portrait) key((x, y) => { g.setLineDash([3, 3]); g.strokeStyle = '#8a8a8a'; g.strokeRect(x, y - 7, 14, 14); g.setLineDash([]); }, 'свободно: 7 мест');
+    }
+    g.restore();
     if (arrived !== shown) { shown = arrived; $('#meterN').textContent = arrived; }
     $('#rail').style.width = (prog * 100) + '%';
-    setCap(prog < .3 ? 0 : prog < .72 ? 1 : 2);
+    setCap(prog < .2 ? 0 : prog < .74 ? 1 : 2);
   }
   function frame(now) {
     if (!on) return;
