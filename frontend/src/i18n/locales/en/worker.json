@@ -31,6 +31,8 @@
     "noLayout": "Layout unavailable",
     "seat": "Seat",
     "team": "Team {{n}}",
+    "arena3d": "Sports complex in 3D: team locker rooms",
+    "hint3d": "Tap a locker room, then a white locker. Drag to rotate.",
     "title": {
       "seats": "Choose a seat",
       "teams": "Choose a team and position",
