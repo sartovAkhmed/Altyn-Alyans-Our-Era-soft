@@ -53,6 +53,7 @@ cd backend
 python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # Linux/macOS: .venv/bin/pip
 .venv/Scripts/python manage.py migrate
 .venv/Scripts/python manage.py seed_materials                           # загрузка data/materials + демо-пользователи
+.venv/Scripts/python manage.py demo_bed_states                          # демо: на этаже демо-вахтовика койки во всех состояниях (гость, бронь, ждёт подтверждения, сменщик, ремонт)
 .venv/Scripts/python manage.py runserver                                # http://localhost:8000
 
 # frontend (в другом терминале)

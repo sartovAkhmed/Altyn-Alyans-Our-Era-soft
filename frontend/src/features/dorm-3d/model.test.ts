@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { FloorMap, MapBed, MapRoom } from '@/features/housing-shared'
-import { buildModel, locateBed, roomFurniture, roomState, shortCode, ROOM_D, ROOM_W } from './model'
+import { bedLook, buildModel, locateBed, roomFurniture, roomState, shortCode, ROOM_D, ROOM_W } from './model'
 
 const bed = (id: number, state: MapBed['state']): MapBed => ({ id, code: `B${id}`, number: id, state, is_assigned: false, partners: [], stay: null, next_stay: null })
 const room = (id: number, code: string, beds: MapBed[], status: MapRoom['status'] = 'active'): MapRoom => ({
@@ -97,4 +97,16 @@ test('locateBed finds the bed inside its room on its floor', () => {
   expect(Math.abs(loc.position[0] - loc.room.x)).toBeLessThan(ROOM_W / 2)
   expect(Math.abs(loc.position[2] - loc.room.z)).toBeLessThan(ROOM_D / 2)
   expect(locateBed(model, 999, false)).toBeNull()
+})
+
+describe('bedLook', () => {
+  it('shows booking and pending confirmation on top of the server state', () => {
+    expect(bedLook({ state: 'free', booked: true })).toBe('booked')
+    expect(bedLook({ state: 'partner_away', booked: true })).toBe('booked')
+    expect(bedLook({ state: 'occupied', pending: true })).toBe('pending')
+    expect(bedLook({ state: 'occupied', booked: true })).toBe('occupied')
+    expect(bedLook({ state: 'guest', pending: true })).toBe('guest')
+    expect(bedLook({ state: 'repair', booked: true })).toBe('repair')
+    expect(bedLook({ state: 'free' })).toBe('free')
+  })
 })

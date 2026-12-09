@@ -186,9 +186,25 @@ export function roomFurniture(room: MapRoom, side: Side): Furniture {
 }
 
 /** Status color of a bed: a plate on the floor under the bed, readable from far away. Free = «Норма». */
-export const BED_STATUS: Record<MapBed['state'], string> = {
+/** What a bed looks like in 3D: the server state, refined by booking and confirmation. */
+export type BedLook = MapBed['state'] | 'booked' | 'pending'
+
+export function bedLook(b: Pick<MapBed, 'state' | 'booked' | 'pending'>): BedLook {
+  if (b.state === 'repair' || b.state === 'guest') return b.state
+  if (b.pending) return 'pending'
+  if (b.booked && b.state !== 'occupied') return 'booked'
+  return b.state
+}
+
+/** Order of states in legends. */
+export const BED_LOOKS: BedLook[] = ['free', 'booked', 'occupied', 'pending', 'partner_away', 'guest', 'repair']
+
+/** Plate color under a bed, one brand color per look. */
+export const BED_STATUS: Record<BedLook, string> = {
   free: colors.norm,
+  booked: colors.lightGray,
   occupied: colors.darkGray,
+  pending: colors.yellowSoft,
   partner_away: colors.yellow,
   guest: colors.orange,
   repair: colors.alarm,

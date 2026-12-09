@@ -39,7 +39,9 @@
     "occupied": "Occupied",
     "partner_away": "Partner on shift",
     "guest": "Guest",
-    "repair": "Repair"
+    "repair": "Repair",
+    "booked": "Booked",
+    "pending": "Awaiting confirmation"
   },
   "shift": {
     "DAY": "day shift",
