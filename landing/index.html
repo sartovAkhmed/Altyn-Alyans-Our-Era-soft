@@ -337,14 +337,34 @@ h2 + p.sub{margin-top:22px;max-width:620px;font-size:clamp(17px,2.1vw,22px);colo
 .gal figcaption{font-size:14px;color:var(--g6);padding:12px 6px 4px}
 .gal figcaption b{color:var(--k)}
 
-/* ---------- final ---------- */
-.final{position:relative;background:#000;color:#fff;overflow:hidden;text-align:center;padding:clamp(100px,16vw,180px) 0}
-.final .orb{top:100%;width:140vmax;height:140vmax}
-.final h2{margin:0 auto;max-width:12ch;font-size:clamp(46px,9vw,120px)}
-.final p{margin:24px auto 0;max-width:560px;font-size:clamp(17px,2.2vw,22px);color:rgba(255,255,255,.7)}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:36px}
-.chips span{padding:10px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.2);font-size:14px;background:rgba(0,0,0,.35);backdrop-filter:blur(6px)}
-.final .wrap{position:relative;z-index:2}
+/* ---------- final: what works tomorrow, what comes next ---------- */
+.final{position:relative;background:#0b0b0b;color:#fff;padding:clamp(80px,11vw,140px) 0 clamp(64px,8vw,100px)}
+.final .head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end}
+.final h2{font-size:clamp(44px,7vw,96px);max-width:none}
+.final .head p{margin-top:18px;max-width:560px;font-size:clamp(16px,1.8vw,19px);color:rgba(255,255,255,.62)}
+.tally{text-align:right}
+.tally b{display:block;font-size:clamp(64px,9vw,128px);font-weight:300;line-height:.9;letter-spacing:-.04em;color:var(--y);font-variant-numeric:tabular-nums}
+.tally span{font-size:14px;color:rgba(255,255,255,.5)}
+.roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:48px;align-items:start}
+.role{background:#151515;border:1px solid #232323;border-radius:20px;padding:20px 18px 12px}
+.role h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:18px;font-weight:500;padding-bottom:12px;border-bottom:1px solid #262626}
+.role h3 small{font-size:12px;font-weight:500;color:#0b0b0b;background:var(--y);border-radius:99px;padding:2px 8px}
+.role ul{list-style:none;margin-top:6px}
+.role li{display:grid;grid-template-columns:18px 1fr;gap:10px;padding:9px 0;font-size:14px;line-height:1.35;color:#e9e6df;border-bottom:1px solid #1d1d1d}
+.role li:last-child{border-bottom:0}
+.role li::before{content:"";width:16px;height:16px;margin-top:1px;border-radius:5px;background:var(--n) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.3l2.6 2.5L12 5.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.role li small{display:block;font-size:12px;color:#8a857b;margin-top:2px}
+.next{margin-top:56px;border-top:1px solid #262626;padding-top:40px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);gap:24px 48px}
+.next h3{font-size:clamp(28px,3.4vw,42px);font-weight:300;line-height:1.05;letter-spacing:-.03em}
+.next h3 span{color:var(--o)}
+.next > div > p{margin-top:12px;font-size:15px;color:rgba(255,255,255,.55);max-width:320px}
+.road{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.road div{border:1px dashed #3a3a3a;border-radius:16px;padding:16px 16px 14px;transition:border-color .3s,background .3s}
+.road div:hover{border-color:var(--o);background:#141414}
+.road b{display:block;font-size:16px;font-weight:500}
+.road span{display:block;font-size:13px;color:#8a857b;margin-top:4px;line-height:1.4}
+.road i{font-style:normal;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--o);display:block;margin-bottom:6px}
+.honest{margin-top:28px;font-size:13px;color:#77726a;max-width:760px}
 footer{background:#000;color:#6b6b6b;font-size:13px;padding:26px var(--pad) calc(26px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #1a1a1a}
 footer img{height:26px;opacity:.8}
 
@@ -422,6 +442,8 @@ footer img{height:26px;opacity:.8}
   .ctas{margin-top:24px}
   .ctr3{gap:6px}.ctr3 button{padding:8px 12px;font-size:13px}.ctr3 .sep{display:none}
   .stage3{height:min(560px,118vw)}
+  .roles{grid-template-columns:1fr 1fr}
+  .next{grid-template-columns:1fr}
   .story .meter{bottom:auto;top:84px}
 }
 @media (max-width:640px){
@@ -442,6 +464,10 @@ footer img{height:26px;opacity:.8}
   .cols,.brow{grid-template-columns:auto 1fr}
   .top img{height:28px}
   .gal{grid-template-columns:1fr 1fr;gap:10px}
+  .roles{grid-template-columns:1fr}
+  .road{grid-template-columns:1fr}
+  .final .head{grid-template-columns:1fr}
+  .tally{text-align:left}
   .gal figure{padding:8px;border-radius:18px}
   .gal figure.wide,.gal figure.ph{grid-column:span 1}
   .gal figure:first-child{grid-column:span 2}
@@ -672,13 +698,27 @@ footer img{height:26px;opacity:.8}
 </section>
 
 <!-- FINAL -->
-<section class="final">
-  <div class="orb"></div>
+<section class="final" id="tomorrow">
   <div class="wrap">
+    <div class="head">
+      <div>
         <h2 class="rv">Завтра <span class="or">работает.</span></h2>
-    <p class="rv">Свой сервер и Wi-Fi лагеря. Интернет не нужен.</p>
-    <div class="chips rv">
-      <span>Загрузка Excel</span><span>Расселение по 6 правилам</span><span>Схема этажа</span><span>Ручная правка</span><span>Запись в зал</span><span>Отметка инструктора</span><span>Без интернета</span>
+        <p class="rv">Всё ниже уже есть в прототипе и проверено тестами. На защите покажем вживую с телефона и ноутбука.</p>
+      </div>
+      <div class="tally rv"><b id="tally">36</b><span>функций в прототипе</span></div>
+    </div>
+    <div class="roles">
+      <div class="role rv"><h3>Комендант<small>13</small></h3><ul><li><div>Загрузка Excel от отдела кадров<small>ошибочные строки не ломают файл, правятся прямо в приложении</small></div></li><li><div>Повторная загрузка показывает только изменения<small>было в системе и пришло в файле, выбор по строке</small></div></li><li><div>Расселение по правилам за секунду<small>6 жёстких правил кейса плюс мягкие баллы: группа, подразделение, ИТР</small></div></li><li><div>«Требует решения» с причиной<small>наугад система никого не селит</small></div></li><li><div>Подтверждение всех предложений одной кнопкой<small>спорные случаи вынесены отдельно</small></div></li><li><div>Схема этажа<small>выбрал человека, допустимые койки подсвечены</small></div></li><li><div>Перетаскивание с проверкой правил<small>красным, если нельзя, и почему</small></div></li><li><div>Групповое расселение<small>несколько коек за раз</small></div></li><li><div>Корпус в 3D на живых данных<small>этажи, комнаты, кто где спит</small></div></li><li><div>Календарь занятости коек<small>заезды, брони гостей, пересечения</small></div></li><li><div>Брони гостей<small>вход гостя по номеру брони и 6-значному коду</small></div></li><li><div>Дашборд лагеря<small>заполненность, заезды и выезды на 7 дней, спорт сегодня</small></div></li><li><div>Поиск по Ctrl+K<small>человек, комната, бронь</small></div></li></ul></div>
+      <div class="role rv"><h3>Вахтовик и гость<small>9</small></h3><ul><li><div>Пропуск с койкой крупно<small>корпус, комната, смена, группа, дата вахты</small></div></li><li><div>QR для охраны на КПП</div></li><li><div>Сменщик и сосед по комнате<small>без звонков коменданту</small></div></li><li><div>Запись в зал в 2 касания<small>свой лагерь и дни своей вахты</small></div></li><li><div>Подсказка по смене<small>«меньше 60 минут до смены, можете не успеть»</small></div></li><li><div>Очередь, если мест нет<small>освободится место, придёт уведомление</small></div></li><li><div>Регулярная запись на всю вахту<small>одной кнопкой</small></div></li><li><div>Работает без связи<small>койка, расписание и записи на телефоне, отправка при появлении сети</small></div></li><li><div>Русский, кыргызский, английский</div></li></ul></div>
+      <div class="role rv"><h3>Спорт<small>6</small></h3><ul><li><div>Лимит мест защищён базой данных<small>50 нажатий одновременно, ровно столько записей, сколько мест</small></div></li><li><div>Секции, объекты, расписание<small>свободное посещение и секции с инструктором</small></div></li><li><div>Окно отмены по секции<small>по умолчанию за 1 час</small></div></li><li><div>Отметка посещения инструктором<small>с 15 минут до начала до 2 часов после</small></div></li><li><div>Учёт неявок<small>блокировку после N неявок можно включить</small></div></li><li><div>Уведомление «освободилось место»<small>админу и инструктору со списком желающих</small></div></li></ul></div>
+      <div class="role rv"><h3>Админ и отдел кадров<small>8</small></h3><ul><li><div>Структура лагерей<small>лагерь, корпус, этаж, комната, койка; ремонт блокирует заселение</small></div></li><li><div>Редактор плана этажа<small>комнаты можно двигать, план сохраняется</small></div></li><li><div>Справочник сотрудников<small>уволенный деактивируется, история остаётся</small></div></li><li><div>Правила как настройки<small>мягкое правило можно сделать жёстким или выключить</small></div></li><li><div>7 ролей с правами<small>суперадмин, комендант, отдел кадров, спорт, инструктор, вахтовик, гость</small></div></li><li><div>Выгрузки в xlsx, csv, pdf<small>поля галочками, наборы сохраняются как шаблоны</small></div></li><li><div>Журнал всех изменений<small>кто, когда, было и стало, причина</small></div></li><li><div>Уведомления в приложении и на почту</div></li></ul></div>
+    </div>
+    <div class="next">
+      <div>
+        <h3 class="rv">Что <span>добавим</span> дальше</h3>
+        <p class="rv">Каркас под это уже заложен: роли, уведомления, журнал, структура лагерей.</p>
+      </div>
+      <div class="road rv"><div><i>следующим</i><b>Сканер QR на КПП</b><span>охрана сканирует пропуск, заезд отмечается по факту, а не по списку</span></div><div><i>следующим</i><b>Telegram-бот</b><span>койка, запись в зал и «освободилось место» прямо в мессенджере</span></div><div><i>следующим</i><b>Сервер в самом лагере</b><span>расселение и спорт продолжают работать, даже если внешний канал упал</span></div><div><i>следующим</i><b>Ежедневные бэкапы</b><span>копия базы вне сервера, восстановление за минуты</span></div><div><i>после пилота</i><b>Звонки и SMS желающим</b><span>освободилось место в зале, человек узнаёт сразу</span></div><div><i>после пилота</i><b>Прогноз заполненности</b><span>сколько коек понадобится на 30 дней вперёд по графику вахт</span></div><div><i>после пилота</i><b>Заявки на ремонт из комнаты</b><span>вахтовик отмечает поломку, комендант видит её на схеме</span></div><div><i>после пилота</i><b>Уборка и бельё</b><span>комендант видит, какие комнаты готовы к заезду</span></div></div>
     </div>
   </div>
 </section>
