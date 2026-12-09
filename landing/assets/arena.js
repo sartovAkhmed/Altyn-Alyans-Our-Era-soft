@@ -79,7 +79,7 @@ function labelCanvas() {
 function drawLabel(L, name, a, b, state) {
   const g = L.c.getContext('2d'); g.clearRect(0, 0, 1024, 160);
   g.font = '700 64px Onest, system-ui, sans-serif'; g.textBaseline = 'middle';
-  const head = name.toUpperCase(), cnt = `${a}/${b}`;
+  const head = (window.T ? window.T(name) : name).toUpperCase(), cnt = `${a}/${b}`;
   const w1 = g.measureText(head).width; g.font = '400 64px Onest, system-ui, sans-serif';
   const w2 = g.measureText(cnt).width, x0 = (1024 - w1 - 34 - w2) / 2;
   if (state === 'sel') { g.fillStyle = '#FF760D'; g.beginPath(); g.roundRect(x0 - 28, 22, w1 + w2 + 90, 116, 58); g.fill(); }
@@ -88,7 +88,7 @@ function drawLabel(L, name, a, b, state) {
   L.t.needsUpdate = true;
 }
 
-export function sportArena(canvas, { onPick, onHover } = {}) {
+export function sportArena(canvas, { onPick, onHover, onGoal } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -157,12 +157,17 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
   const SHIRT = [new THREE.MeshStandardMaterial({ color: RED, roughness: .7 }), new THREE.MeshStandardMaterial({ color: 0x1d1d1d, roughness: .8 })];
   const SHORTS = new THREE.MeshStandardMaterial({ color: 0xf4f4f4, roughness: .8 });
   const LEGG = new THREE.BoxGeometry(.07, .26, .07), BODYG = new THREE.CapsuleGeometry(.11, .2, 4, 10), HEADG = new THREE.SphereGeometry(.085, 14, 10);
+  const HAT = new THREE.MeshStandardMaterial({ color: 0xFCB018, roughness: .45 });
+  const HATG = new THREE.SphereGeometry(.1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), BRIMG = new THREE.CylinderGeometry(.125, .125, .016, 18), RIDGEG = new THREE.BoxGeometry(.022, .03, .19);
   const people = [];
   function person(side) {
     const g = new THREE.Group(), legs = [];
     for (const lx of [-.055, .055]) { const pv = new THREE.Group(); pv.position.set(lx, .28, 0); const l = new THREE.Mesh(LEGG, SHORTS); l.position.y = -.13; l.castShadow = true; pv.add(l); g.add(pv); legs.push(pv); }
     const b = new THREE.Mesh(BODYG, SHIRT[side]); b.position.y = .44; b.castShadow = true; g.add(b);
     const h = new THREE.Mesh(HEADG, SKIN); h.position.y = .68; h.castShadow = true; g.add(h);
+    const hat = new THREE.Mesh(HATG, HAT); hat.position.y = .71; hat.castShadow = true; g.add(hat);
+    const brim = new THREE.Mesh(BRIMG, HAT); brim.position.set(0, .715, .02); g.add(brim);
+    const ridge = new THREE.Mesh(RIDGEG, HAT); ridge.position.y = .805; g.add(ridge);
     g.position.y = .12; g.scale.setScalar(1.5); field.add(g);
     return { g, legs, side, x: 0, z: 0, hx: 0, hz: 0, ph: Math.random() * 6, jump: 0, sp: 0 };
   }
@@ -202,10 +207,20 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
       B.t = Math.min(1, B.t + dt / B.dur);
       ball.position.lerpVectors(B.from, B.to, B.t); ball.position.y = .26 + Math.sin(B.t * Math.PI) * B.h;
       if (B.target) { B.to.x += (B.target.x - B.to.x) * .1; B.to.z += (B.target.z - B.to.z) * .1; }
-      if (B.t >= 1) { B.holder = B.target; B.hold = pSport === 'volleyball' ? .05 : .5 + Math.random() * .7; if (pSport === 'volleyball' && B.holder) B.holder.jump = 1; }
+      if (B.t >= 1 && B.goal) { B.wait = 1.8; B.target = null; people.forEach(p => { if (p.side === B.goal.side) p.cheer = 1.6; }); onGoal && onGoal(B.goal.side); B.goal = null; }
+      else if (B.t >= 1) { B.holder = B.target; B.hold = pSport === 'volleyball' ? .05 : .5 + Math.random() * .7; if (pSport === 'volleyball' && B.holder) B.holder.jump = 1; }
+    } else if (B.wait > 0) {
+      B.wait -= dt;
+      if (B.wait <= 0) { ball.position.set(0, .26, 0); const conc = people.filter(p => p.side !== B.last); const p = (conc.length ? conc : people)[Math.floor(Math.random() * (conc.length || people.length))]; passTo(p, t); }
     } else if (B.holder) {
       const h = B.holder; B.hold -= dt;
       const dir = h.side ? -1 : 1;
+      const gx = dir * (FW / 2 - .26);
+      if (pSport === 'football' && B.hold <= 0 && Math.abs(gx - h.x) < 6.6 && Math.random() < (Math.abs(gx - h.x) < 4.5 ? .5 : .22)) {
+        B.from.copy(ball.position); B.holder = null; B.target = null; B.last = h.side;
+        B.to.set(gx + dir * .3, .26, (Math.random() - .5) * 1.1); B.dur = .55; B.h = .35; B.t = 0; B.goal = { side: h.side };
+        return movePeople(dt, t);
+      }
       ball.position.set(h.x + dir * .2, .26, h.z); ball.rotation.z -= dt * 6;
       if (B.hold <= 0) {
         const pool = pSport === 'volleyball' ? people.filter(p => p.side !== h.side) : people.filter(p => p !== h && (p.side === h.side ? Math.random() < .7 : Math.random() < .35));
@@ -213,7 +228,9 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
         if (pick) passTo(pick, t); else B.hold = 1;
       }
     } else { const p = people[Math.floor(Math.random() * people.length)]; passTo(p, t); }
-    // players
+    movePeople(dt, t);
+  }
+  function movePeople(dt, t) {
     people.forEach(p => {
       let tx = p.hx + Math.sin(t * .7 + p.ph) * .5, tz = p.hz + Math.cos(t * .6 + p.ph) * .5;
       if (pSport === 'football') {
@@ -227,6 +244,7 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
       p.sp += (sp - p.sp) * Math.min(1, dt * 6); p.ph += dt * (4 + p.sp * 5);
       const sw = Math.sin(p.ph) * Math.min(.8, p.sp * .45);
       p.legs[0].rotation.x = sw; p.legs[1].rotation.x = -sw;
+      if (p.cheer > 0) { p.cheer -= dt; if (p.jump <= 0) p.jump = 1; }
       p.jump = Math.max(0, p.jump - dt * 2.2);
       p.g.position.set(p.x, .12 + Math.sin(p.jump * Math.PI) * .45 + Math.abs(Math.sin(p.ph)) * .03 * p.sp, p.z);
     });
@@ -344,7 +362,7 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
         if (p && L.key !== p.num + p.mine) { L.key = p.num + p.mine; L.jersey.material.map = shirt(p.num, p.mine); L.jersey.material.needsUpdate = true; }
       });
       const state = tm.off ? 'off' : sel === t ? 'sel' : '';
-      const lab = `${tm.name}|${tm.players.length}|${tm.cap}|${state}`;
+      const lab = `${window.getLang ? window.getLang() : ""}|${tm.name}|${tm.players.length}|${tm.cap}|${state}`;
       if (lab !== R.lab) { R.lab = lab; drawLabel(R.L, tm.name, Math.min(tm.players.length, tm.cap), tm.cap, state); }
     });
   }
@@ -388,6 +406,6 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
   }, { rootMargin: '100px' }).observe(canvas);
   frame(1, 0);
 
-  function setSport(k) { pSport = k; homes(); B.t = 1; B.holder = null; turfM.map = TEX[k]; turfM.needsUpdate = true; goals.visible = k === 'football'; net.visible = k === 'volleyball'; ball.position.x = k === 'volleyball' ? -2.2 : 0; }
+  function setSport(k) { pSport = k; homes(); B.t = 1; B.holder = null; B.goal = null; B.wait = 0; turfM.map = TEX[k]; turfM.needsUpdate = true; goals.visible = k === 'football'; net.visible = k === 'volleyball'; ball.position.x = k === 'volleyball' ? -2.2 : 0; }
   return { update, pulse, setFocus, setSport };
 }

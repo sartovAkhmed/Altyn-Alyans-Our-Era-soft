@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Вахта без хаоса. Альянс Алтын</title>
+<script src="assets/i18n.js?v=2"></script>
 <meta name="description" content="Расселение и спортзал для вахтовых лагерей «Альянс Алтын»: комендант подтверждает, система расселяет по правилам за секунду.">
 <meta name="theme-color" content="#FCB018">
 <meta property="og:title" content="Вахта без хаоса. Альянс Алтын">
@@ -20,6 +21,10 @@
 @font-face{font-family:Onest;font-weight:400;font-display:swap;src:url(assets/onest-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
 @font-face{font-family:Onest;font-weight:500;font-display:swap;src:url(assets/onest-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
 @font-face{font-family:Onest;font-weight:600;font-display:swap;src:url(assets/onest-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:Onest;font-weight:300;font-display:swap;src:url(assets/onest-cyrillic-ext-300-normal.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C88,U+20B4,U+2DE0-2DFF,U+A640-A69F}
+@font-face{font-family:Onest;font-weight:400;font-display:swap;src:url(assets/onest-cyrillic-ext-400-normal.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C88,U+20B4,U+2DE0-2DFF,U+A640-A69F}
+@font-face{font-family:Onest;font-weight:500;font-display:swap;src:url(assets/onest-cyrillic-ext-500-normal.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C88,U+20B4,U+2DE0-2DFF,U+A640-A69F}
+@font-face{font-family:Onest;font-weight:600;font-display:swap;src:url(assets/onest-cyrillic-ext-600-normal.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C88,U+20B4,U+2DE0-2DFF,U+A640-A69F}
 @font-face{font-family:Onest;font-weight:300;font-display:swap;src:url(assets/onest-latin-300-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2116,U+2190-21FF}
 @font-face{font-family:Onest;font-weight:400;font-display:swap;src:url(assets/onest-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2116,U+2190-21FF}
 @font-face{font-family:Onest;font-weight:500;font-display:swap;src:url(assets/onest-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2116,U+2190-21FF}
@@ -47,6 +52,14 @@ b,strong{font-weight:500}
 .top.solid .lw{display:block}
 .top.solid .lb{display:none}
 .top:not(.solid) a.cta{background:#000;color:var(--y)}
+.lang{margin-left:auto;margin-right:12px;display:flex;gap:2px;padding:3px;border-radius:99px;background:rgba(0,0,0,.07)}
+.lang button{font:500 12px/1 Onest,sans-serif;letter-spacing:.04em;border:0;background:none;color:#000;padding:7px 10px;border-radius:99px;cursor:pointer;opacity:.55}
+.lang button[aria-pressed="true"]{background:#000;color:var(--y);opacity:1}
+.lang button:focus-visible{outline:2px solid var(--y);outline-offset:1px}
+.top.solid .lang{background:rgba(255,255,255,.1)}
+.top.solid .lang button{color:#fff}
+.top.solid .lang button[aria-pressed="true"]{background:var(--y);color:#000}
+@media (max-width:520px){.lang button{padding:7px 8px}.lang{margin-right:8px}}
 .top a.cta{font-size:14px;font-weight:500;color:#000;background:var(--y);padding:9px 16px;border-radius:99px;text-decoration:none}
 
 /* ---------- hero: shift-change board ---------- */
@@ -382,6 +395,8 @@ button.trow:hover b{color:var(--o)}
 .prow2{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f2f2f2;font-size:13.5px}
 .prow2 .tg{padding:6px 10px;border-radius:99px;font-size:12px;box-shadow:inset 0 0 0 1px #d9d9d9;color:#666}
 .prow2 .tg.on{background:var(--n);color:#fff;box-shadow:none}
+.agoal{position:absolute;left:50%;top:20%;transform:translate(-50%,-50%) scale(.6);font:600 clamp(36px,5.5vw,80px)/1 Onest,sans-serif;letter-spacing:-.03em;color:var(--o,#FF760D);opacity:0;pointer-events:none;transition:opacity .25s,transform .45s cubic-bezier(.2,1.6,.4,1)}
+.agoal.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .ahint{position:absolute;left:22px;bottom:20px;font-size:13px;color:#8a8a8a;pointer-events:none}
 @media (max-width:900px){
   .astage{height:auto;background:none;box-shadow:none;overflow:visible}
@@ -543,6 +558,7 @@ footer img{height:26px;opacity:.8}
 
 <header class="top" id="top">
   <img class="lb" src="assets/logo-ink.svg" alt="Альянс Алтын"><img class="lw" src="assets/logo-white.svg" alt="">
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-l="ru" aria-pressed="true">RU</button><button type="button" data-l="ky">KG</button><button type="button" data-l="en">EN</button></div>
   <a class="cta" href="#floor">Попробовать</a>
 </header>
 
@@ -718,7 +734,8 @@ footer img{height:26px;opacity:.8}
     <div class="astage rv" id="astage">
       <div class="aview"><canvas id="arenaGL" aria-label="Спортивный комплекс в 3D"></canvas>
       <div class="ahud" id="ahud"></div>
-      <div class="ahint">Ведите, чтобы вращать. Нажмите на раздевалку.</div></div>
+      <div class="ahint">Ведите, чтобы вращать. Нажмите на раздевалку.</div>
+      <div class="agoal" id="agoal" aria-hidden="true">Гол!</div></div>
       <div class="apanel" id="apanel" aria-live="polite"></div>
     </div>
   </div>
@@ -844,16 +861,18 @@ function countUp(el) {
     ['КАСЫМОВ У.', 'ночь', 'П2-308-1'], ['ТУРДУБАЕВ Р.', 'день', 'П2-112-2'], ['ЖОЛДОШЕВА А.', 'день', 'П3-204-2'],
     ['САТЫБАЛДИЕВ Э.', 'день', 'П1-202-1'], ['АБДЫКАДЫРОВ М.', 'ночь', 'П2-302-2'], ['МЫРЗАКАНОВ С.', 'день', 'П1-312-1'],
   ];
-  const AB = 'АБВГДЕЖЗИКЛМНОПРСТУЫЭЯ0123456789-';
+  const LANG = () => (window.getLang ? window.getLang() : 'ru');
+  const ABS = { ru: 'АБВГДЕЖЗИКЛМНОПРСТУЫЭЯ0123456789-', ky: 'АБВГДЕЖЗИКЛМНОҢӨПРСТУҮЫЭЯ0123456789-', en: 'ABCDEFGHIKLMNOPRSTUVYZ0123456789-' };
+  const loc = p => { const l = LANG(); if (l === 'ru') return [p[0], p[1].toUpperCase(), p[2]]; const sh = window.T(p[1]).toUpperCase(); return l === 'en' ? [window.TL(p[0]).toUpperCase(), sh, p[2].replace('П', 'P')] : [p[0], sh, p[2]]; };
   const small = matchMedia('(max-width:640px)').matches;
   const NW = small ? 13 : 14, ROWS = small ? 6 : 8;
   const box = $('#rows');
-  const tw = () => { const w = box.clientWidth, n = NW + 8 + (small ? 0 : 4); return Math.max(11, Math.min(22, Math.floor((w - (small ? 16 : 40) - n * 2) / n))); };
+  const tw = () => { const w = box.clientWidth, n = NW + 9 + (small ? 0 : 4); return Math.max(11, Math.min(22, Math.floor((w - (small ? 16 : 40) - n * 2) / n))); };
   const mk = n => { const d = document.createElement('div'); d.className = 'cells'; for (let i = 0; i < n; i++) { const t = document.createElement('span'); t.className = 't'; d.appendChild(t); } return d; };
   const rows = [];
   for (let r = 0; r < ROWS; r++) {
     const el = document.createElement('div'); el.className = 'brow';
-    const c1 = mk(NW), c2 = mk(4), c3 = mk(8); c1.classList.add('c1'); c2.classList.add('c2'); c3.classList.add('c3');
+    const c1 = mk(NW), c2 = mk(5), c3 = mk(8); c1.classList.add('c1'); c2.classList.add('c2'); c3.classList.add('c3');
     el.append(c1, c2, c3); box.appendChild(el); rows.push({ el, cells: [c1, c2, c3] });
   }
   const size = () => box.closest('.board').style.setProperty('--tw', tw() + 'px');
@@ -862,13 +881,13 @@ function countUp(el) {
   // every tile owns a target char and a number of random flips left
   const tiles = [];
   function setRow(r, p, delay) {
-    const vals = [fit(p[0], NW), p[1].toUpperCase(), p[2]];
+    rows[r].p = p; const q = loc(p), vals = [fit(q[0], NW), q[1], q[2]];
     rows[r].el.classList.remove('ok');
     rows[r].cells.forEach((c, ci) => [...c.children].forEach((t, i) => tiles.push({ t, ch: vals[ci][i] || ' ', at: delay + ci * 120 + i * 28, n: 4 + ((i * 7 + r * 3) % 6), row: r, last: ci === 2 && i === 7 })));
   }
   const still = document.documentElement.classList.contains('still');
   if (still || reduce) {
-    rows.forEach((r, i) => { const p = CREW[i], v = [fit(p[0], NW), p[1].toUpperCase(), p[2]]; r.cells.forEach((c, ci) => [...c.children].forEach((t, k) => t.textContent = v[ci][k] || ' ')); r.el.classList.add('ok'); });
+    rows.forEach((r, i) => { const p = CREW[i], q = loc(p), v = [fit(q[0], NW), q[1], q[2]]; r.cells.forEach((c, ci) => [...c.children].forEach((t, k) => t.textContent = v[ci][k] || ' ')); r.el.classList.add('ok'); });
     $('#bn').innerHTML = '137<small> / 137</small>'; $('#bk').textContent = 'нарушений правил: 0';
     return;
   }
@@ -879,7 +898,7 @@ function countUp(el) {
     const el = now - t0;
     for (let i = tiles.length - 1; i >= 0; i--) {
       const x = tiles[i]; if (el < x.at) continue;
-      if (x.n > 0 && x.ch !== ' ') { x.t.textContent = AB[(Math.random() * AB.length) | 0]; x.n--; x.at = el + 55; }
+      if (x.n > 0 && x.ch !== ' ') { const AB = ABS[LANG()]; x.t.textContent = AB[(Math.random() * AB.length) | 0]; x.n--; x.at = el + 55; }
       else { x.t.textContent = x.ch; if (x.last) rows[x.row].el.classList.add('ok'); tiles.splice(i, 1); }
       x.t.classList.remove('f'); void x.t.offsetWidth; x.t.classList.add('f');
     }
@@ -895,6 +914,7 @@ function countUp(el) {
     if (document.hidden || tiles.length) return;
     const r = (next) % ROWS; setRow(r, CREW[next % CREW.length], performance.now() - t0); next++;
   }, 2600);
+  addEventListener('langchange', () => { tiles.length = 0; const e = performance.now() - t0; rows.forEach((row, r) => setRow(r, row.p, e + r * 90)); });
 })();
 
 /* reveal */
@@ -1220,6 +1240,7 @@ $('#go').addEventListener('click', () => {
 /* ---------------- STORY: from one Excel sheet to beds on the plan ---------------- */
 (() => {
   const sec = $('#story'), cv = $('#chaos'), g = cv.getContext('2d');
+  { const f = g.fillText.bind(g), m = g.measureText.bind(g), T = t => window.T ? window.T(String(t)) : t; g.fillText = (t, ...a) => f(T(t), ...a); g.measureText = t => m(T(t)); }
   const N = 137, DAY = [252, 176, 24], NIGHT = [0, 148, 141], RED = '#E22D00';
   const FAM = ['Сыдыков', 'Иманова', 'Осмонов', 'Кадыров', 'Бакиев', 'Токтогулов', 'Жээнбеков', 'Орозбеков', 'Касымов', 'Исаев', 'Асанов', 'Бекова', 'Турдубаев', 'Мырзаканов', 'Абдыкадыров', 'Сатыбалдиев', 'Алиев', 'Шамшиев', 'Эркинов', 'Мамытов', 'Усенов', 'Джумабаев', 'Кулов', 'Насирова'];
   const INI = 'АБЭНКЖТМРСДУ';
@@ -1289,7 +1310,7 @@ $('#go').addEventListener('click', () => {
     g.beginPath(); g.roundRect(band.x, band.y, band.w, band.h, 12); g.clip();
     g.fillStyle = '#161616'; g.fillRect(band.x, band.y, band.w, rh);
     g.font = `500 ${portrait ? 10 : 11}px Onest, sans-serif`; g.fillStyle = '#7a7a7a'; g.textBaseline = 'middle';
-    cols.forEach(([t, f]) => g.fillText(t.toUpperCase(), X(f), band.y + rh / 2));
+    cols.forEach(([t, f]) => g.fillText((window.T ? window.T(t) : t).toUpperCase(), X(f), band.y + rh / 2));
     g.font = `${portrait ? 11 : 12.5}px Onest, sans-serif`;
     for (let r = 0; r < vis; r++) {
       const y = band.y + rh * (r + 1), i = personAtRow[r], p = P[i], gone = left(i), a = 1 - gone;
@@ -1455,7 +1476,7 @@ if (gl && !still) {
 }
 </script>
 <script type="module">
-import { sportArena } from './assets/arena.js?v=8';
+import { sportArena } from './assets/arena.js?v=11';
 const $ = s => document.querySelector(s);
 const ME = { name: 'Сыдыков А.', bed: 'П1-202-1', num: '10' };
 const SUR = ['Иманова Ж.', 'Осмонов Т.', 'Кадыров А.', 'Бакиев К.', 'Токтогулов Б.', 'Жээнбеков Н.', 'Орозбеков Ж.', 'Касымов У.', 'Исаев Н.', 'Асанов Т.', 'Бекова А.', 'Турдубаев Р.', 'Мырзаканов С.', 'Абдыкадыров М.', 'Сатыбалдиев Э.', 'Алиев Д.', 'Шамшиев Р.', 'Эркинов Б.', 'Мамытов К.', 'Усенов А.'];
@@ -1480,6 +1501,7 @@ if (gl) {
   const hv = $('#hover3');
   A = sportArena($('#arenaGL'), {
     onPick: (t, l) => pick(t, l),
+    onGoal: side => { const g = $('#agoal'); g.style.color = side ? '#1d1d1d' : '#E22D00'; g.classList.add('on'); clearTimeout(g._t); g._t = setTimeout(() => g.classList.remove('on'), 1300); },
     onHover: (t, l, x, y) => {
       if (t < 0) return hv.classList.remove('on');
       const tm = D().teams[t], p = at(tm, l);
@@ -1550,6 +1572,7 @@ function chip(tm, t) {
   if (tm.queue.includes(ME.name)) return '<span class="chip me">вы в очереди</span>';
   return tm.players.length >= tm.cap ? '<span class="chip full">мест нет</span>' : `<span class="chip">свободно ${tm.cap - tm.players.length}</span>`;
 }
+addEventListener('langchange', () => render());
 function render() {
   const d = D(), P = $('#apanel'), t = S.sel, tm = d.teams[t];
   if (A) { A.update(d.teams.map(x => ({ ...x, off: d.off })), t, S.mode === 'worker' ? S.lk : -1); A.setFocus(t); }
