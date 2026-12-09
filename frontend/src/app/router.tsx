@@ -10,6 +10,7 @@ import { WorkerLayout } from './WorkerLayout'
 const LoginPage = lazy(() => import('@/features/auth'))
 const DashboardPage = lazy(() => import('@/features/dashboard'))
 const FloorMapPage = lazy(() => import('@/features/floor-map'))
+const Dorm3DPage = lazy(() => import('@/features/dorm-3d'))
 const DecisionsPage = lazy(() => import('@/features/decisions'))
 const TimelinePage = lazy(() => import('@/features/timeline'))
 const ImportsPage = lazy(() => import('@/features/imports'))
@@ -56,6 +57,7 @@ export function AppRoutes() {
         >
           <Route path="dashboard" element={<Guard roles={[...HOUSING, 'hr']}><DashboardPage /></Guard>} />
           <Route path="floor-map" element={<Guard roles={HOUSING}><FloorMapPage /></Guard>} />
+          <Route path="dorm-3d" element={<Guard roles={HOUSING}><Dorm3DPage /></Guard>} />
           <Route path="decisions" element={<Guard roles={HOUSING}><DecisionsPage /></Guard>} />
           <Route path="timeline" element={<Guard roles={HOUSING}><TimelinePage /></Guard>} />
           <Route path="imports/*" element={<Guard roles={[...HOUSING, 'hr']}><ImportsPage /></Guard>} />

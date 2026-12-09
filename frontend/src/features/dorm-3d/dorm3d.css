@@ -1,0 +1,71 @@
+/* «Общежитие 3D». Brandbook: modular grid with «+» marks, caps captions, light headings, Lato numbers. */
+.d3-page { display: flex; flex-direction: column; gap: 16px; height: calc(100vh - 64px - 64px); min-height: 620px; }
+.d3-head { display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+.d3-title { flex: 1; min-width: 260px; }
+.d3-title h1 { margin: 6px 0 4px; font-weight: 300; font-size: 40px; }
+.d3-filters { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.d3-filters .hs-select-row { display: flex; gap: 12px; }
+.d3-filters .field { min-width: 170px; }
+
+.d3-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--c-gray-200); }
+.d3-toolbar .tabs { background: var(--c-white); border-radius: var(--r-md); padding: 3px; }
+.d3-toolbar .tab { padding: 8px 14px; }
+.d3-sep { width: 1px; align-self: stretch; background: var(--c-gray-200); }
+
+.d3-body { flex: 1; min-height: 0; display: flex; gap: 16px; }
+.d3-stage { position: relative; flex: 1; min-width: 0; background: var(--c-white); border-radius: var(--r-card); overflow: hidden; touch-action: none; }
+.d3-stage canvas { display: block; }
+
+/* «+» marks in the stage corners (brandbook modular grid). */
+.d3-corner { position: absolute; width: 14px; height: 14px; z-index: 2; pointer-events: none; }
+.d3-corner::before, .d3-corner::after { content: ''; position: absolute; background: var(--c-orange); }
+.d3-corner::before { left: 0; right: 0; top: 6px; height: 2px; }
+.d3-corner::after { top: 0; bottom: 0; left: 6px; width: 2px; }
+.d3-corner.tl { top: 16px; left: 16px; }
+.d3-corner.tr { top: 16px; right: 16px; }
+.d3-corner.bl { bottom: 16px; left: 16px; }
+.d3-corner.br { bottom: 16px; right: 16px; }
+
+.d3-hud { position: absolute; top: 24px; left: 44px; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.d3-hud-value { font-size: 44px; }
+.d3-hud-of { font-size: 22px; color: var(--c-light); }
+
+.d3-hover { position: absolute; top: 24px; right: 44px; background: var(--c-black); color: var(--c-white); border-radius: var(--r-md); padding: 8px 12px; display: flex; flex-direction: column; font-size: 14px; pointer-events: none; }
+.d3-hover .muted { color: var(--c-light); }
+
+.d3-legend { position: absolute; left: 44px; bottom: 22px; right: 140px; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--c-dark); pointer-events: none; }
+.d3-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.d3-legend-chip { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+.d3-zoom { position: absolute; right: 44px; bottom: 16px; display: flex; gap: 6px; }
+.d3-zoom-btn { width: 40px; height: 40px; border-radius: var(--r-pill); border: 0; background: var(--c-inverted); color: var(--c-white); font-size: 20px; line-height: 1; cursor: pointer; }
+.d3-zoom-btn:hover { background: var(--c-inverted-hover); }
+
+.d3-panel { width: 360px; flex-shrink: 0; background: var(--c-white); border-radius: var(--r-card); overflow: auto; }
+.d3-panel-inner { min-height: 100%; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.d3-room-code { font-size: 36px; font-weight: 300; line-height: 1.1; margin: 4px 0 2px; letter-spacing: -0.01em; }
+.d3-small { font-size: 13px; }
+
+.d3-beds { display: flex; flex-direction: column; gap: 8px; }
+.d3-bed { display: flex; gap: 12px; padding: 12px; border-radius: var(--r-md); background: var(--c-gray-100); }
+.d3-bed-chip { width: 10px; align-self: stretch; border-radius: 3px; flex: none; }
+.d3-bed-code { font-weight: 500; font-size: 13px; }
+.d3-bed-name { font-weight: 500; }
+
+.d3-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.d3-stat { background: var(--c-gray-100); border-radius: var(--r-md); padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+
+.d3-floor-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; background: transparent; padding: 10px; border-radius: var(--r-md); cursor: pointer; font: inherit; color: inherit; }
+.d3-floor-row:hover { background: var(--c-gray-100); }
+.d3-floor-row.active { background: var(--c-yellow-soft); }
+.d3-floor-n { font-size: 24px; width: 28px; }
+.d3-floor-row .grow { display: flex; flex-direction: column; gap: 4px; }
+.d3-bar { display: block; height: 6px; border-radius: 3px; background: var(--c-gray-200); overflow: hidden; }
+.d3-bar > span { display: block; height: 100%; background: var(--c-yellow); }
+
+@media (max-width: 1100px) {
+  .d3-page { height: auto; }
+  .d3-body { flex-direction: column; }
+  .d3-stage { height: 560px; flex: none; }
+  .d3-panel { width: 100%; }
+}

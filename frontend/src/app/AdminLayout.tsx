@@ -14,6 +14,7 @@ type NavItem = { to: string; key: string; roles: Role[] }
 const NAV: NavItem[] = [
   { to: '/dashboard', key: 'dashboard', roles: ['superadmin', 'commandant', 'hr'] },
   { to: '/floor-map', key: 'floorMap', roles: ['superadmin', 'commandant'] },
+  { to: '/dorm-3d', key: 'dorm3d', roles: ['superadmin', 'commandant'] },
   { to: '/decisions', key: 'decisions', roles: ['superadmin', 'commandant'] },
   { to: '/timeline', key: 'timeline', roles: ['superadmin', 'commandant'] },
   { to: '/imports', key: 'imports', roles: ['superadmin', 'commandant', 'hr'] },

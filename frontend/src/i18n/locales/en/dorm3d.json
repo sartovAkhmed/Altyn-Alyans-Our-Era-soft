@@ -1,0 +1,66 @@
+{
+  "kicker": "Housing",
+  "title": "Dormitory 3D",
+  "subtitle": "The whole building on the selected date. Drag to rotate, pick a floor to see beds or a room to see residents.",
+  "date": "Date",
+  "mode": {
+    "label": "Mode",
+    "occupancy": "Occupancy",
+    "shift": "Shifts"
+  },
+  "floors": "Floors",
+  "allFloors": "All floors",
+  "explode": "Explode",
+  "assemble": "Assemble",
+  "resetView": "Reset view",
+  "noFloors": "The building has no floors",
+  "floor": "Floor {{n}}",
+  "floorFemale": "Floor {{n}} · female",
+  "hud": {
+    "busy": "Beds occupied",
+    "free": "Free: {{n}}"
+  },
+  "hoverBeds": "{{busy}} of {{total}} occupied",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "roomKicker": "Floor {{n}} · room",
+  "capacity_one": "{{count}} bed",
+  "capacity_other": "{{count}} beds",
+  "close": "Close",
+  "state": {
+    "free": "Free",
+    "partial": "Has free beds",
+    "full": "Full",
+    "guest": "Guests",
+    "repair": "Repair"
+  },
+  "bedState": {
+    "free": "free",
+    "occupied": "occupied",
+    "partner_away": "partner on shift",
+    "guest": "guest",
+    "repair": "repair"
+  },
+  "shift": {
+    "DAY": "day shift",
+    "NIGHT": "night shift",
+    "none": "No shift set"
+  },
+  "noOne": "Nobody",
+  "until": "until {{date}}",
+  "proposed": "proposed",
+  "next": "Next: {{name}} from {{date}}",
+  "settle": "Assign a free bed",
+  "openPlan": "Open on the floor plan",
+  "building": "Building",
+  "stat": {
+    "busy": "occupied",
+    "free": "free",
+    "guests": "guests",
+    "repair": "repair"
+  },
+  "floorLine": "{{busy}} of {{total}} · {{free}} free",
+  "female": "female",
+  "hint": "Click a room to see beds and residents. Mouse wheel zooms, right button pans.",
+  "selected": "Selected"
+}
