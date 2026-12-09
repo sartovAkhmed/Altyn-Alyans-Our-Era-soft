@@ -31,7 +31,14 @@ import {
 
 const TagScale = createContext(1)
 
-export type SceneHandle = { reset: () => void; zoom: (dir: 1 | -1) => void }
+export type SceneHandle = {
+  reset: () => void
+  zoom: (dir: 1 | -1) => void
+  /** Turn the building around by 45°. */
+  rotate: (dir: 1 | -1) => void
+  /** Plan view from above (true) or back to the usual angle (false). */
+  top: (on: boolean) => void
+}
 
 type Props = {
   model: Building3D
@@ -51,6 +58,8 @@ type Props = {
   onSelectRoom: (room: Room3D | null) => void
   onSelectBed?: (bedId: number, room: Room3D) => void
   onHoverRoom: (room: Room3D | null) => void
+  /** Click on a floor caption or on a faded floor isolates that floor. */
+  onFocusFloor?: (floorId: number) => void
 }
 
 // ---------- shared GPU resources (one geometry / material per kind for the whole scene) ----------
@@ -63,6 +72,24 @@ function rounded(w: number, h: number, d: number, r: number) {
   if (!g) {
     g = new RoundedBoxGeometry(w, h, d, 3, r)
     roundedCache.set(key, g)
+  }
+  return g
+}
+const pillCache = new Map<string, THREE.BufferGeometry>()
+/** Flat stadium shape (rounded ends), centred at the origin. */
+function pill(w: number, h: number) {
+  const key = `${w.toFixed(3)}:${h.toFixed(3)}`
+  let g = pillCache.get(key)
+  if (!g) {
+    const r = h / 2
+    const sh = new THREE.Shape()
+    sh.moveTo(-w / 2 + r, -r)
+    sh.lineTo(w / 2 - r, -r)
+    sh.absarc(w / 2 - r, 0, r, -Math.PI / 2, Math.PI / 2, false)
+    sh.lineTo(-w / 2 + r, r)
+    sh.absarc(-w / 2 + r, 0, r, Math.PI / 2, (Math.PI * 3) / 2, false)
+    g = new THREE.ShapeGeometry(sh, 16)
+    pillCache.set(key, g)
   }
   return g
 }
@@ -135,7 +162,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
     const hd = model.depth / 2 + 0.4
     if (floorIndex >= 0) {
       const y = floorY(floorIndex, exploded)
-      return { box: new THREE.Box3(new THREE.Vector3(-hw, y, -hd), new THREE.Vector3(hw, y + ROOM_H, hd)), azimuth: 0.5, polar: 0.82, zoom: 0.62 }
+      return { box: new THREE.Box3(new THREE.Vector3(-hw, y, -hd), new THREE.Vector3(hw, y + ROOM_H, hd)), azimuth: 0.5, polar: 0.82, zoom: 0.8 }
     }
     const top = floorY(Math.max(0, model.floors.length - 1), exploded) + ROOM_H
     return { box: new THREE.Box3(new THREE.Vector3(-hw, 0, -hd), new THREE.Vector3(hw, top, hd)), azimuth: 0.62, polar: 0.95, zoom: 0.72 }
@@ -154,6 +181,8 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
   useImperativeHandle(ref, () => ({
     reset: () => apply(true),
     zoom: (dir) => void controls.current?.dolly(dir * Math.max(1, model.width * 0.12), true),
+    rotate: (dir) => void controls.current?.rotate(dir * (Math.PI / 4), 0, true),
+    top: (on) => void controls.current?.rotatePolarTo(on ? 0.08 : frame.polar, true),
   }))
 
   const hw = model.width / 2 + 0.06
@@ -304,14 +333,34 @@ function FloorGroup({ floor, targetY, ghost, focusRoom, ...p }: FloorProps) {
   const hw = w / 2
   const hd = d / 2
 
+  const pickFloor = p.onFocusFloor
+    ? {
+        onClick: (e: ThreeEvent<MouseEvent>) => {
+          e.stopPropagation()
+          if (e.delta > 4) return
+          p.onFocusFloor!(floor.id)
+        },
+        onPointerOver: (e: ThreeEvent<PointerEvent>) => {
+          e.stopPropagation()
+          document.body.style.cursor = 'pointer'
+        },
+        onPointerOut: () => {
+          document.body.style.cursor = ''
+        },
+      }
+    : {}
+  const caption = p.floorLabel(floor.number, floor.isFemale)
+  const pick = p.onFocusFloor ? () => p.onFocusFloor!(floor.id) : undefined
+
   if (ghost) {
     return (
-      <group ref={group} position={[0, targetY, 0]}>
+      <group ref={group} position={[0, targetY, 0]} {...pickFloor}>
         <Line points={[[-hw, 0, -hd], [hw, 0, -hd], [hw, 0, hd], [-hw, 0, hd], [-hw, 0, -hd]]} color={colors.lightGray} lineWidth={1} dashed dashSize={0.12} gapSize={0.08} />
         <mesh rotation-x={-Math.PI / 2} position={[0, 0.006, 0]}>
           <planeGeometry args={[w, d]} />
           <meshBasicMaterial color={colors.gray100} transparent opacity={0.35} depthWrite={false} />
         </mesh>
+        <FloorTag text={caption} x={-hw} z={hd} tone="ghost" onPick={pick} />
       </group>
     )
   }
@@ -362,9 +411,7 @@ function FloorGroup({ floor, targetY, ghost, focusRoom, ...p }: FloorProps) {
           lineWidth={1.5}
         />
       )}
-      <Label font={onestUrl} position={[-hw - 0.08, -SLAB / 2, hd]} fontSize={0.12} anchorX="right" anchorY="middle" letterSpacing={0.08} color={floor.isFemale ? colors.orange : colors.gray}>
-        {p.floorLabel(floor.number, floor.isFemale).toUpperCase()}
-      </Label>
+      <FloorTag text={caption} x={-hw} z={hd} tone={floor.isFemale ? 'female' : 'plain'} onPick={pick} />
       {floor.rooms.map((r) => (
         <RoomModel
           key={r.room.id}
@@ -380,6 +427,55 @@ function FloorGroup({ floor, targetY, ghost, focusRoom, ...p }: FloorProps) {
           onHoverRoom={p.onHoverRoom}
         />
       ))}
+    </group>
+  )
+}
+
+/** Floor caption: a camera-facing pill over the left end of the floor's front wall. It keeps the same size on screen at any zoom. */
+function FloorTag({ text, x, z, tone, onPick }: { text: string; x: number; z: number; tone: 'plain' | 'female' | 'ghost'; onPick?: () => void }) {
+  const g = useRef<THREE.Group>(null)
+  const [hover, setHover] = useState(false)
+  const at = useMemo(() => new THREE.Vector3(), [])
+  useFrame(({ camera }) => {
+    const o = g.current
+    if (!o) return
+    o.getWorldPosition(at)
+    o.scale.setScalar(camera.position.distanceTo(at) * 0.028)
+  })
+  const size = 0.5
+  const w = text.length * size * 0.56 + size * 1.8
+  const h = size * 1.9
+  const bg = hover && onPick ? colors.yellow : tone === 'female' ? colors.orange : tone === 'ghost' ? colors.gray200 : colors.black
+  const fg = hover && onPick ? colors.black : tone === 'ghost' ? colors.darkGray : colors.white
+  return (
+    <group position={[x + 0.7, ROOM_H * 0.5, z + 0.05]}>
+      <Billboard>
+        <group ref={g}>
+          <mesh
+            geometry={pill(w, h)}
+            renderOrder={8}
+            onClick={(e) => {
+              e.stopPropagation()
+              if (e.delta <= 4) onPick?.()
+            }}
+            onPointerOver={(e) => {
+              e.stopPropagation()
+              if (!onPick) return
+              setHover(true)
+              document.body.style.cursor = 'pointer'
+            }}
+            onPointerOut={() => {
+              setHover(false)
+              document.body.style.cursor = ''
+            }}
+          >
+            <meshBasicMaterial color={bg} depthTest={false} transparent />
+          </mesh>
+          <Label font={onestUrl} fontSize={size} color={fg} anchorX="center" anchorY="middle" position={[0, 0, 0.01]} renderOrder={9} material-depthTest={false}>
+            {text}
+          </Label>
+        </group>
+      </Billboard>
     </group>
   )
 }
@@ -501,10 +597,10 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selected
         font={onestUrl}
         position={[doorX, 0.008, -o * (D / 2 + 0.09)]}
         rotation={[-Math.PI / 2, 0, 0]}
-        fontSize={0.075}
+        fontSize={0.095}
         anchorX="center"
         anchorY="middle"
-        color={selected ? colors.orange : colors.gray}
+        color={selected ? colors.orange : hover ? colors.black : colors.darkGray}
       >
         {shortCode(r.room.code)}
       </Label>

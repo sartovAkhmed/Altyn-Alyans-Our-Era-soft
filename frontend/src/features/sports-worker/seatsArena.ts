@@ -1,11 +1,11 @@
 // 3D hall for layout_template "seats": tiered rows facing a stage, one chair per seat code.
 // Chair colour is the state — white free, red taken (someone in a yellow hard hat sits there),
-// orange yours, peach the one you picked. Plain three.js, no React: Seats3D.tsx owns it.
+// orange yours, yellow the one you picked. Plain three.js, no React: Seats3D.tsx owns it.
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
 export type SeatsState = { seats: string[]; cols?: number; taken: string[]; mine: string | null; selected: string | null; rowLabel: (n: number) => string }
-export type SeatsHandle = { update: (s: SeatsState) => void; dispose: () => void }
+export type SeatsHandle = { update: (s: SeatsState) => void; dispose: () => void; rotate: (dir: 1 | -1) => void; zoom: (dir: 1 | -1) => void; reset: () => void }
 
 /** "r2c5" -> row 2, col 5; other codes are laid out by index across `cols`. */
 export function seatGrid(seats: string[], cols?: number): { code: string; row: number; col: number }[] {
@@ -128,6 +128,15 @@ export function createSeatsArena(canvas: HTMLCanvasElement, { onPick, reduceMoti
     W = w; H = h; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); fit()
   }
   size(); fit(true)
+
+  // view buttons: turn by 45°, zoom in steps, back to the start framing
+  const UP = new THREE.Vector3(0, 1, 0)
+  let spin = 0, zoomK = 1
+  const view = {
+    rotate: (dir: 1 | -1) => { spin += dir * (Math.PI / 4) },
+    zoom: (dir: 1 | -1) => { zoomK = Math.min(1.6, Math.max(0.45, zoomK * (dir > 0 ? 0.8 : 1.25))) },
+    reset: () => { spin = 0; zoomK = 1; fit(true) },
+  }
   const ro = new ResizeObserver(size); ro.observe(canvas)
 
   let state: SeatsState | null = null
@@ -153,7 +162,7 @@ export function createSeatsArena(canvas: HTMLCanvasElement, { onPick, reduceMoti
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('pointermove', onMove)
 
-  const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(0xe22d00), mine: new THREE.Color(0xff760d), pick: new THREE.Color(0xffd9b3) }
+  const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(0xe22d00), mine: new THREE.Color(0xff760d), pick: new THREE.Color(0xfcb018) }
   function update(s: SeatsState) {
     state = s
     const key = `${s.cols}|${s.seats.join(',')}`
@@ -170,8 +179,9 @@ export function createSeatsArena(canvas: HTMLCanvasElement, { onPick, reduceMoti
   function frame(dt: number, t: number) {
     size()
     const k = 1 - Math.pow(0.002, dt)
-    dist += (goalDist - dist) * k
+    dist += (goalDist * zoomK - dist) * k
     const off = cam.position.clone().sub(controls.target).setLength(dist)
+    if (Math.abs(spin) > 1e-4) { const d = spin * k; spin -= d; off.applyAxisAngle(UP, d) }
     cam.position.copy(controls.target).add(off)
     controls.update()
     for (const c of chairs) {
@@ -196,6 +206,7 @@ export function createSeatsArena(canvas: HTMLCanvasElement, { onPick, reduceMoti
 
   return {
     update,
+    ...view,
     dispose() {
       on = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect()
       canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointermove', onMove)

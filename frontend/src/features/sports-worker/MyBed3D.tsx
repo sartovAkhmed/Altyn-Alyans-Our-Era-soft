@@ -7,6 +7,7 @@ import { useCachedQuery } from '@/offline/useCachedQuery'
 import type { FloorMap, MapBed } from '@/features/housing-shared'
 import { BED_STATUS, bedLook, buildModel, shortCode, type Room3D } from '@/features/dorm-3d/model'
 import type { SceneHandle } from '@/features/dorm-3d/Scene'
+import { SceneDock } from '@/features/dorm-3d/Controls'
 import '@/features/dorm-3d/dorm3d.css'
 
 const DormScene = lazy(() => import('@/features/dorm-3d/Scene').then((m) => ({ default: m.DormScene })))
@@ -107,6 +108,7 @@ export function MyBed3D() {
             onHoverRoom={noop as (r: Room3D | null) => void}
           />
         </Suspense>
+        <SceneDock scene={scene} touch />
       </div>
       {picked && !picked.mine && (
         <div className="wk3d-picked">

@@ -1,6 +1,6 @@
 // 3D sports complex for team sessions (layout_template "teams"): a field with one locker
 // room per team. Each locker is one position of the team (seat code "<team>-<n>").
-// White = free, red = taken, orange = yours, peach = the one you picked. Booked players
+// White = free, red = taken, orange = yours, yellow = the one you picked. Booked players
 // run on the field in yellow hard hats. Plain three.js, no React: Arena3D.tsx owns it.
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -9,7 +9,7 @@ export type ArenaSport = 'football' | 'volleyball'
 export type ArenaTeam = { code: string; label: string; size: number; taken: number[]; mine: number | null }
 export type ArenaState = { teams: ArenaTeam[]; selected: string | null }
 export type ArenaOptions = { sport: ArenaSport; onPick: (seat: string | null) => void; reduceMotion?: boolean }
-export type ArenaHandle = { update: (s: ArenaState) => void; dispose: () => void }
+export type ArenaHandle = { update: (s: ArenaState) => void; dispose: () => void; rotate: (dir: 1 | -1) => void; zoom: (dir: 1 | -1) => void; reset: () => void }
 
 const ORA = 0xff760d
 const RED = 0xe22d00
@@ -390,6 +390,15 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, red
   cam.position.copy(DIR).multiplyScalar(dist); controls.target.copy(goalT); controls.update()
   const ro = new ResizeObserver(size); ro.observe(canvas)
 
+  // view buttons: turn by 45°, zoom in steps, back to the start framing
+  const UP = new THREE.Vector3(0, 1, 0)
+  let spin = 0, zoomK = 1
+  const view = {
+    rotate: (dir: 1 | -1) => { spin += dir * (Math.PI / 4) },
+    zoom: (dir: 1 | -1) => { zoomK = Math.min(1.6, Math.max(0.45, zoomK * (dir > 0 ? 0.8 : 1.25))) },
+    reset: () => { spin = 0; zoomK = 1; setFocus(-1); off.copy(DIR).multiplyScalar(dist); cam.position.copy(controls.target).add(off) },
+  }
+
   // picking
   let state: ArenaState = { teams: [], selected: null }
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2()
@@ -426,7 +435,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, red
     if (!shirts.has(k)) shirts.set(k, keep(shirtTexture(num, mine ? '#d95e00' : '#b52400')))
     return shirts.get(k)!
   }
-  const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(RED), mine: new THREE.Color(ORA), pick: new THREE.Color(0xffd9b3) }
+  const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(RED), mine: new THREE.Color(ORA), pick: new THREE.Color(0xfcb018) }
 
   function update(s: ArenaState) {
     state = s
@@ -463,7 +472,9 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, red
     size()
     const k = 1 - Math.pow(0.002, dt)
     controls.target.lerp(goalT, k * 0.9)
-    off.copy(cam.position).sub(controls.target); dist += (goalDist - dist) * k * 0.9; off.setLength(dist); cam.position.copy(controls.target).add(off)
+    off.copy(cam.position).sub(controls.target); dist += (goalDist * zoomK - dist) * k * 0.9; off.setLength(dist)
+    if (Math.abs(spin) > 1e-4) { const d = spin * k; spin -= d; off.applyAxisAngle(UP, d) }
+    cam.position.copy(controls.target).add(off)
     controls.update()
     fog.near = dist * 1.05; fog.far = dist * 2.1
     for (const R of rooms) {
@@ -490,6 +501,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, red
 
   return {
     update,
+    ...view,
     dispose() {
       on = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect()
       canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointermove', onMove)

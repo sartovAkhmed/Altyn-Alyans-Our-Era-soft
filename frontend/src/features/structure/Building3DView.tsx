@@ -9,6 +9,8 @@ import { housingKeys, type FloorMap } from '@/features/housing-shared'
 import { todayISO } from '@/features/housing-shared/dates'
 import { buildModel, type Room3D } from '@/features/dorm-3d/model'
 import type { SceneHandle } from '@/features/dorm-3d/Scene'
+import { HoverChip, SceneDock, useSceneKeys } from '@/features/dorm-3d/Controls'
+import { Legend } from '@/features/dorm-3d/Panels'
 import '@/features/dorm-3d/dorm3d.css'
 import type { Floor } from './api'
 
@@ -23,6 +25,8 @@ export function Building3DView({ floors, focusFloor, onFocusFloor, selectedRoom,
   const { t } = useTranslation('structure')
   const scene = useRef<SceneHandle>(null)
   const [exploded, setExploded] = useState(false)
+  const [hover, setHover] = useState<Room3D | null>(null)
+  const keys = useSceneKeys(scene)
   const date = todayISO()
   const maps = useQueries({
     queries: floors.map((f) => ({
@@ -49,10 +53,9 @@ export function Building3DView({ floors, focusFloor, onFocusFloor, selectedRoom,
         </div>
         <span className="grow" />
         <button type="button" className="st-link" disabled={focusFloor != null} onClick={() => setExploded((v) => !v)}>{exploded ? t('assemble') : t('explode')}</button>
-        <button type="button" className="st-link" onClick={() => scene.current?.reset()}>{t('resetView')}</button>
       </div>
       <div className="st3d-row" ref={stageRef}>
-      <div className="d3-stage" style={{ height }}>
+      <div className="d3-stage" style={{ height }} tabIndex={0} onKeyDown={keys} aria-label={t('dorm3d:ctl.stage')}>
         <span className="d3-corner tl" />
         <span className="d3-corner tr" />
         <span className="d3-corner bl" />
@@ -72,11 +75,19 @@ export function Building3DView({ floors, focusFloor, onFocusFloor, selectedRoom,
               bedTag={(b) => b.code.split('-').pop() ?? b.code}
               floorLabel={(n, female) => (female ? `${t('floorN', { n })} · ${t('female')}` : t('floorN', { n }))}
               onSelectRoom={(r: Room3D | null) => r && onSelectRoom(r.room.id)}
-              onHoverRoom={() => {}}
+              onHoverRoom={setHover}
+              onFocusFloor={onFocusFloor}
             />
           </Suspense>
         )}
-        {!side && <div className="st3d-hint">{t('hint3d')}</div>}
+        {model && (
+          <>
+            {!side && <div className="st3d-hint">{t('hint3d')}</div>}
+            <HoverChip room={hover} except={selectedRoom} />
+            <Legend mode="occupancy" />
+            <SceneDock scene={scene} help={t('hint3d')} />
+          </>
+        )}
       </div>
       {side}
       </div>

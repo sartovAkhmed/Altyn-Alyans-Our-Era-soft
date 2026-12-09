@@ -69,5 +69,41 @@
     "title": "Color under the bed",
     "shiftHint": "Blanket: yellow is the day shift, graphite is the night shift"
   },
-  "zoomBed": "Click to zoom to the bed"
+  "zoomBed": "Click to zoom to the bed",
+  "ctl": {
+    "label": "View controls",
+    "stage": "3D building model. Arrows turn it, plus and minus zoom, T shows the plan view, 0 resets the view",
+    "left": "Turn left",
+    "right": "Turn right",
+    "top": "View from above",
+    "full": "Full screen",
+    "exitFull": "Exit full screen",
+    "help": "How to move around",
+    "how": {
+      "turn": {
+        "what": "Turn",
+        "how": "Drag left or right, or press ← →"
+      },
+      "tilt": {
+        "what": "Tilt",
+        "how": "Drag up or down. The square button shows the view from above (T)"
+      },
+      "zoom": {
+        "what": "Zoom",
+        "how": "Mouse wheel or + −"
+      },
+      "pan": {
+        "what": "Move",
+        "how": "Right mouse button or two fingers"
+      },
+      "floor": {
+        "what": "Floor",
+        "how": "Click a floor caption or a faded floor"
+      },
+      "reset": {
+        "what": "Reset",
+        "how": "The frame button or 0. Esc closes the room"
+      }
+    }
+  }
 }

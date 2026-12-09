@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ArenaFrame } from './ArenaFrame'
 import { createGymArena, type GymHandle, type GymMachine } from './gymArena'
 
 type Props = { machines: GymMachine[]; taken: string[]; mine: string | null; value: string | null; onChange: (code: string) => void }
@@ -37,10 +38,5 @@ export function Gym3D({ machines, taken, mine, value, onChange }: Props) {
   }, [machines, taken, mine, value, ok])
 
   if (!ok || machines.length === 0) return null
-  return (
-    <div className="arena3d">
-      <canvas ref={ref} aria-label={t('picker.gym3d')} style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
-      <div className="arena3d-hint">{t('picker.hintGym3d')}</div>
-    </div>
-  )
+  return <ArenaFrame canvasRef={ref} view={gym} label={t('picker.gym3d')} hint={t('picker.hintGym3d')} />
 }

@@ -1,13 +1,13 @@
 // 3D gym for layout_template "gym": every machine stands on its own mat. The mat colour is the
 // state — white free, red taken (someone in a yellow hard hat is training), orange yours,
-// peach the one you picked. The model comes from the machine kind chosen by the admin. Plain three.js, no React: Gym3D.tsx owns it.
+// yellow the one you picked. The model comes from the machine kind chosen by the admin. Plain three.js, no React: Gym3D.tsx owns it.
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { MachineKind } from './types'
 
 export type GymMachine = { code: string; name: string; kind: MachineKind }
 export type GymState = { machines: GymMachine[]; taken: string[]; mine: string | null; selected: string | null }
-export type GymHandle = { update: (s: GymState) => void; dispose: () => void }
+export type GymHandle = { update: (s: GymState) => void; dispose: () => void; rotate: (dir: 1 | -1) => void; zoom: (dir: 1 | -1) => void; reset: () => void }
 
 const PER_ROW = 4
 const SX = 3.1
@@ -160,6 +160,15 @@ export function createGymArena(canvas: HTMLCanvasElement, { onPick, reduceMotion
     W = w; H = h; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); fit()
   }
   size(); fit(true)
+
+  // view buttons: turn by 45°, zoom in steps, back to the start framing
+  const UP = new THREE.Vector3(0, 1, 0)
+  let spin = 0, zoomK = 1
+  const view = {
+    rotate: (dir: 1 | -1) => { spin += dir * (Math.PI / 4) },
+    zoom: (dir: 1 | -1) => { zoomK = Math.min(1.6, Math.max(0.45, zoomK * (dir > 0 ? 0.8 : 1.25))) },
+    reset: () => { spin = 0; zoomK = 1; fit(true) },
+  }
   const ro = new ResizeObserver(size); ro.observe(canvas)
 
   // picking
@@ -187,7 +196,7 @@ export function createGymArena(canvas: HTMLCanvasElement, { onPick, reduceMotion
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('pointermove', onMove)
 
-  const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(0xe22d00), mine: new THREE.Color(0xff760d), pick: new THREE.Color(0xffd9b3) }
+  const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(0xe22d00), mine: new THREE.Color(0xff760d), pick: new THREE.Color(0xfcb018) }
   function update(s: GymState) {
     state = s
     const key = s.machines.map((m) => `${m.code}:${m.name}:${m.kind}`).join('|')
@@ -206,8 +215,9 @@ export function createGymArena(canvas: HTMLCanvasElement, { onPick, reduceMotion
   function frame(dt: number, t: number) {
     size()
     const k = 1 - Math.pow(0.002, dt)
-    dist += (goalDist - dist) * k
+    dist += (goalDist * zoomK - dist) * k
     const off = cam.position.clone().sub(controls.target).setLength(dist)
+    if (Math.abs(spin) > 1e-4) { const d = spin * k; spin -= d; off.applyAxisAngle(UP, d) }
     cam.position.copy(controls.target).add(off)
     controls.update()
     for (const s of stations) {
@@ -233,6 +243,7 @@ export function createGymArena(canvas: HTMLCanvasElement, { onPick, reduceMotion
 
   return {
     update,
+    ...view,
     dispose() {
       on = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect()
       canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointermove', onMove)

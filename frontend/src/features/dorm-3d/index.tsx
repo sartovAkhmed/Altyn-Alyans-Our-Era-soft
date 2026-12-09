@@ -22,6 +22,7 @@ import {
 import { bedLook, buildModel, shortCode, type Room3D, type ViewMode } from './model'
 import { RoomPanel, BuildingPanel, Legend } from './Panels'
 import type { SceneHandle } from './Scene'
+import { HoverChip, SceneDock, useSceneKeys } from './Controls'
 import './dorm3d.css'
 
 const DormScene = lazy(() => import('./Scene').then((m) => ({ default: m.DormScene })))
@@ -78,10 +79,13 @@ export default function Dorm3DPage() {
     setSelectedBed(bedId)
   }, [])
   const bedTag = useCallback((b: MapBed) => `${shortCode(b.code)} · ${t(`bedState.${bedLook(b)}`)}`, [t])
-  const resetView = () => {
+
+  const keys = useSceneKeys(scene, () => selectRoom(null))
+  const focusOn = useCallback((id: number) => {
+    setSelected(null)
     setSelectedBed(null)
-    scene.current?.reset()
-  }
+    setFocusFloor(id)
+  }, [])
 
   const floorLabel = useCallback((n: number, female: boolean) => (female ? t('floorFemale', { n }) : t('floor', { n })), [t])
   const building = model && sel.building != null ? { camp: sel.camp, building: sel.building } : null
@@ -121,15 +125,12 @@ export default function Dorm3DPage() {
         <button className={`btn btn-sm ${exploded ? 'btn-inverted' : 'btn-secondary'}`} onClick={() => setExploded((v) => !v)} disabled={!model || focusFloor != null}>
           {exploded ? t('assemble') : t('explode')}
         </button>
-        <button className="btn btn-sm btn-secondary" onClick={resetView} disabled={!model}>
-          {t('resetView')}
-        </button>
       </div>
 
       <ErrorBox error={error} />
 
       <div className="d3-body">
-        <div className="d3-stage">
+        <div className="d3-stage" tabIndex={0} onKeyDown={keys} aria-label={t('ctl.stage')}>
           <span className="d3-corner tl" />
           <span className="d3-corner tr" />
           <span className="d3-corner bl" />
@@ -151,6 +152,7 @@ export default function Dorm3DPage() {
                 onSelectRoom={selectRoom}
                 onSelectBed={selectBed}
                 onHoverRoom={setHover}
+                onFocusFloor={focusOn}
               />
             </Suspense>
           )}
@@ -164,21 +166,9 @@ export default function Dorm3DPage() {
                 </span>
                 <span className="muted">{t('hud.free', { n: model.freeBeds })}</span>
               </div>
-              {hover && hover.room.id !== selectedRoom?.room.id && (
-                <div className="d3-hover">
-                  <b>{hover.room.code}</b>
-                  <span className="muted">{t('hoverBeds', { busy: hover.busy, total: hover.capacity })}</span>
-                </div>
-              )}
+              <HoverChip room={hover} except={selectedRoom?.room.id} />
               <Legend mode={mode} />
-              <div className="d3-zoom">
-                <button className="d3-zoom-btn" aria-label={t('zoomOut')} onClick={() => scene.current?.zoom(-1)}>
-                  −
-                </button>
-                <button className="d3-zoom-btn" aria-label={t('zoomIn')} onClick={() => scene.current?.zoom(1)}>
-                  +
-                </button>
-              </div>
+              <SceneDock scene={scene} />
             </>
           )}
         </div>

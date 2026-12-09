@@ -7,6 +7,7 @@ import { Loading } from '@/brand/components'
 import { housingKeys, useFloors, type FloorMap } from '@/features/housing-shared'
 import { BED_STATUS, buildModel, type Room3D } from './model'
 import type { SceneHandle } from './Scene'
+import { SceneDock, useSceneKeys } from './Controls'
 import './dorm3d.css'
 
 const DormScene = lazy(() => import('./Scene').then((m) => ({ default: m.DormScene })))
@@ -26,10 +27,11 @@ export function Building3DPreview({ buildingId, date, height = 440 }: { building
   const key = maps.map((q) => q.dataUpdatedAt).join(',')
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const model = useMemo(() => (ready ? buildModel(maps.map((q) => q.data!)) : null), [ready, key])
+  const keys = useSceneKeys(scene)
 
   return (
     <div className="d3-preview">
-      <div className="d3-stage" style={{ height }}>
+      <div className="d3-stage" style={{ height }} tabIndex={0} onKeyDown={keys} aria-label={t('ctl.stage')}>
         <span className="d3-corner tl" />
         <span className="d3-corner tr" />
         {!model ? (
@@ -49,6 +51,7 @@ export function Building3DPreview({ buildingId, date, height = 440 }: { building
             />
           </Suspense>
         )}
+        {model && <SceneDock scene={scene} floorPick={false} />}
       </div>
       <div className="d3-preview-legend">
         {(['free', 'occupied', 'partner_away', 'guest', 'repair'] as const).map((k) => (

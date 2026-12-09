@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ArenaFrame } from './ArenaFrame'
 import { createSeatsArena, type SeatsHandle } from './seatsArena'
 
 type Props = { seats: string[]; cols?: number; taken: string[]; mine: string | null; value: string | null; onChange: (code: string) => void }
@@ -37,10 +38,5 @@ export function Seats3D({ seats, cols, taken, mine, value, onChange }: Props) {
   }, [seats, cols, taken, mine, value, ok])
 
   if (!ok || seats.length === 0) return null
-  return (
-    <div className="arena3d">
-      <canvas ref={ref} aria-label={t('picker.seats3d')} style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
-      <div className="arena3d-hint">{t('picker.hintSeats3d')}</div>
-    </div>
-  )
+  return <ArenaFrame canvasRef={ref} view={hall} label={t('picker.seats3d')} hint={t('picker.hintSeats3d')} />
 }

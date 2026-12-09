@@ -33,7 +33,7 @@
 .d3-hover { position: absolute; top: 24px; right: 44px; background: var(--c-black); color: var(--c-white); border-radius: var(--r-md); padding: 8px 12px; display: flex; flex-direction: column; font-size: 14px; pointer-events: none; }
 .d3-hover .muted { color: var(--c-light); }
 
-.d3-legend { position: absolute; left: 44px; bottom: 22px; right: 140px; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--c-dark); pointer-events: none; }
+.d3-legend { position: absolute; left: 44px; bottom: 22px; right: 72px; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--c-dark); pointer-events: none; }
 .d3-legend-item { display: inline-flex; align-items: center; gap: 6px; }
 .d3-legend-chip { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
 
@@ -89,3 +89,27 @@
 .wk3d-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 16px; }
 .wk3d-legend-item { display: inline-flex; align-items: center; gap: 8px; }
 .wk3d-pin { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 12px solid var(--c-orange); display: inline-block; }
+
+/* View dock: one column of round buttons on the right edge of the stage. */
+.d3-stage:focus-visible { outline: 2px solid var(--c-orange); outline-offset: -2px; }
+.d3-stage:fullscreen { height: 100vh !important; border-radius: 0; }
+.d3-dock { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; background: var(--c-white); border-radius: var(--r-pill); box-shadow: 0 2px 10px #0000001f, 0 0 0 1px var(--c-gray-200); }
+.d3-dock-btn { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--c-dark); cursor: pointer; transition: background .15s, color .15s; }
+.d3-dock-btn:hover { background: var(--c-gray-100); color: var(--c-black); }
+.d3-dock-btn:focus-visible { outline: 2px solid var(--c-orange); outline-offset: 1px; }
+.d3-dock-btn[aria-pressed='true'] { background: var(--c-yellow); color: var(--c-black); }
+.d3-dock-sep { width: 20px; height: 1px; background: var(--c-gray-200); margin: 3px 0; }
+.d3-dock-touch { top: auto; bottom: 12px; right: 12px; transform: none; flex-direction: row; }
+.d3-dock-touch .d3-dock-btn { width: 56px; height: 56px; }
+.d3-dock-touch .d3-dock-btn svg { width: 26px; height: 26px; }
+.d3-dock-touch .d3-dock-sep { width: 1px; height: 28px; margin: 0 3px; }
+
+.d3-help { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); z-index: 4; width: 340px; max-height: calc(100% - 32px); overflow: auto; background: var(--c-white); border-radius: var(--r-card); padding: 16px 18px; box-shadow: 0 8px 30px #00000029; font-size: 14px; }
+.d3-help-x { border: 0; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; color: var(--c-gray); padding: 0 4px; }
+.d3-help-lead { margin: 8px 0 0; color: var(--c-dark); }
+.d3-help dl { margin: 10px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.d3-help dl > div { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
+.d3-help dt { font-weight: 500; }
+.d3-help dd { margin: 0; color: var(--c-gray); }
+.d3-help kbd { font: inherit; font-size: 12px; padding: 0 5px; border-radius: 4px; background: var(--c-gray-100); border: 1px solid var(--c-gray-200); }
+

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ArenaFrame } from './ArenaFrame'
 import { createSportArena, teamsFromSeats, type ArenaHandle, type ArenaSport } from './sportArena'
 
 type Props = { sport: ArenaSport; seats: string[]; taken: string[]; mine: string | null; value: string | null; onChange: (code: string) => void }
@@ -40,10 +41,5 @@ export function Arena3D({ sport, seats, taken, mine, value, onChange }: Props) {
   }, [teams, value, ok, sport])
 
   if (!ok || teams.length === 0) return null
-  return (
-    <div className="arena3d">
-      <canvas ref={ref} aria-label={t('picker.arena3d')} style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
-      <div className="arena3d-hint">{t('picker.hint3d')}</div>
-    </div>
-  )
+  return <ArenaFrame canvasRef={ref} view={arena} label={t('picker.arena3d')} hint={t('picker.hint3d')} />
 }
