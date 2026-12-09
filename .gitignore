@@ -5,3 +5,9 @@ node_modules/
 dist/
 .venv/
 *.sqlite3
+dev-dist/
+playwright-report/
+test-results/
+backend/staticfiles/
+backend/media/
+*.log

@@ -1,0 +1,84 @@
+{
+  "loading": "Loading…",
+  "warnSp7": "You may not make it after the session before your shift",
+  "wantToJoin": "I want to join",
+  "interestedDone": "You are on the waiting list",
+  "schedule": {
+    "title": "Schedule",
+    "recurring": "Book regularly",
+    "empty": "No sessions in the coming days",
+    "free": "Seats: {{count}}",
+    "book": "Book",
+    "noSeats": "no seats left"
+  },
+  "status": {
+    "booked": "You are booked",
+    "pending": "Awaiting confirmation",
+    "cancelled": "Cancelled",
+    "attended": "Attended",
+    "no_show": "No show",
+    "rejected": "Rejected"
+  },
+  "sheet": {
+    "queuedTitle": "Saved offline",
+    "doneTitle": "You are booked",
+    "ok": "Done",
+    "queuedText": "The booking is awaiting confirmation. It will be sent when the connection returns. If no seats are left, we will tell you.",
+    "back": "Back",
+    "book": "Book"
+  },
+  "picker": {
+    "noLayout": "Layout unavailable",
+    "seat": "Seat",
+    "team": "Team {{n}}",
+    "title": { "seats": "Choose a seat", "teams": "Choose a team and position", "gym": "Choose a machine" }
+  },
+  "bed": {
+    "title": "My bed",
+    "none": "No bed assigned yet",
+    "bed": "Bed",
+    "room": "Room",
+    "building": "Building",
+    "proposed": "Awaiting commandant confirmation",
+    "partner": "Shift partner",
+    "roommates": "Roommates",
+    "next": "Next stay"
+  },
+  "bookings": {
+    "title": "My bookings",
+    "empty": "No bookings yet",
+    "place": "seat",
+    "rejectedNoReason": "The server rejected the booking",
+    "dismiss": "Got it, remove",
+    "pendingHint": "Will be sent when the connection returns",
+    "cancel": "Cancel booking",
+    "tooLate": "cancellation is possible no later than {{min}} min before the start (until {{time}}). Contact the sports admin.",
+    "cancelTitle": "Cancel booking?",
+    "cancelConfirm": "Yes, cancel"
+  },
+  "recurring": {
+    "title": "Book regularly",
+    "offline": "Connection to the server is required",
+    "section": "Section",
+    "weekdays": "Weekdays",
+    "until": "Until date (optional)",
+    "untilHint": "If empty, until the end of your rotation",
+    "submit": "Book all days",
+    "created": "Sessions booked: {{count}}",
+    "failed": "Could not book: {{count}}"
+  },
+  "profile": {
+    "title": "Profile",
+    "language": "Language",
+    "sync": "Synchronisation",
+    "online": "Online",
+    "offline": "Offline",
+    "pending": "Waiting to send: {{count}}",
+    "lastSync": "Last sync: {{time}}",
+    "neverSynced": "No sync yet",
+    "syncError": "Could not send, will retry",
+    "syncNow": "Send now",
+    "logout": "Log out"
+  },
+  "sync": { "done": "Bookings sent: {{booked}}" }
+}

@@ -2,7 +2,7 @@
 
 Цифровая платформа для вахтовых лагерей «Альянс Алтын» на месторождении Джеруй: расселение вахтовиков и гостей по правилам, запись на спорт с телефона, управление структурой лагерей.
 
-**Статус:** спецификация и план утверждены, разработка не начата.
+**Статус:** в разработке.
 
 ## Документы
 
@@ -31,10 +31,36 @@ Django + DRF + PostgreSQL, React + Vite + TypeScript + PWA, Docker Compose. По
 
 ## Запуск
 
-Появится на этапе 0 плана:
+### Через Docker (рекомендуется для демо)
 
 ```bash
 cp .env.example .env
 docker compose up --build
-# open http://localhost:8080 and use demo login
+# откройте http://localhost:8080 и войдите через демо-вход (DEMO_LOGIN=true)
 ```
+
+Контейнеры: `db` (PostgreSQL 16), `backend` (gunicorn; при старте выполняет миграции и один раз загружает материалы кейса — `SEED_ON_START=false` отключает), `frontend` (nginx со статикой SPA, проксирует `/api`, `/admin`, `/static` на backend). Для PDF-выгрузок в образе backend есть шрифт DejaVu (кириллица).
+
+### Локально без Docker
+
+Нужны Python 3.12+, Node 20+ и PostgreSQL (по умолчанию `localhost:5433`, пользователь `postgres`, база `altyn`).
+
+```bash
+cp .env.example .env                      # при необходимости поправьте POSTGRES_*
+
+# backend
+cd backend
+python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # Linux/macOS: .venv/bin/pip
+.venv/Scripts/python manage.py migrate
+.venv/Scripts/python manage.py seed_materials                           # загрузка data/materials + демо-пользователи
+.venv/Scripts/python manage.py runserver                                # http://localhost:8000
+
+# frontend (в другом терминале)
+cd frontend
+npm install
+npm run dev                                                             # http://localhost:5173
+```
+
+Проверки перед коммитом: `ruff check` и `pytest` в `backend`, `npm run lint` и `npm test` в `frontend`. Для параллельной работы тесты можно гонять в отдельной БД: `TEST_DB_NAME=test_altyn_me pytest`.
+
+Переменная `EXPORT_PDF_FONT` задаёт путь к TTF-шрифту с кириллицей для PDF-выгрузок (по умолчанию ищутся Arial / DejaVu / Liberation).

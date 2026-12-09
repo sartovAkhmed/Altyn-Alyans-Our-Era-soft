@@ -1,0 +1,63 @@
+{
+  "title": "Floor map",
+  "subtitle": "Pick a person on the left — allowed beds light up. Drag a resident to move them.",
+  "confirmAll": "Confirm all proposals",
+  "chooseFloor": "Choose a camp, building and floor",
+  "noRooms": "No rooms on this floor",
+  "corridor": "corridor",
+  "proposedOnFloor": "Proposals on floor: {{count}}",
+  "room": { "capacityTitle": "Occupied / beds" },
+  "legend": { "allowed": "Allowed bed" },
+  "filters": {
+    "shift": "Shift",
+    "sex": "Sex",
+    "male": "Men",
+    "female": "Women",
+    "department": "Department",
+    "search": "Name or tab No.",
+    "searchPlaceholder": "Find on the map",
+    "reset": "Reset"
+  },
+  "pending": {
+    "title": "Needs decision",
+    "search": "Search the list",
+    "empty": "No open cases",
+    "groupHint": "Tick people, then click a bed for each of them in turn"
+  },
+  "selection": {
+    "placing": "Placing:",
+    "moving": "Moving:",
+    "allowedCount": "Allowed beds on this floor: {{count}}",
+    "clear": "Cancel (Esc)"
+  },
+  "group": {
+    "enter": "Group placement",
+    "exit": "Leave group mode",
+    "mode": "Group:",
+    "pickPeople": "tick people in the list on the left",
+    "pickBedFor": "Bed for: {{name}}",
+    "review": "Check and assign ({{count}})",
+    "title": "Group assignment: {{count}}",
+    "person": "Person",
+    "ok": "Allowed",
+    "assigned": "Assigned",
+    "assignAll": "Assign all",
+    "blocked": "Hard rules are violated — choose other beds"
+  },
+  "placement": {
+    "assignTitle": "Assign to bed {{bed}}",
+    "moveTitle": "Move to bed {{bed}}",
+    "assign": "Assign",
+    "move": "Move",
+    "moveFrom": "Move from date"
+  },
+  "drag": {
+    "hint": "hover over a bed",
+    "allowed": "allowed"
+  },
+  "bulk": {
+    "title": "Confirm all proposals",
+    "text": "All regular proposals of the camp will be confirmed. Disputed cases stay in “Needs decision”.",
+    "done": "Confirmed: {{count}}"
+  }
+}

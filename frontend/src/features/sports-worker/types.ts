@@ -1,0 +1,64 @@
+// Response shapes of the sports API (docs/API.md, section "Спорт"). Shared by worker, admin and instructor screens.
+export type LayoutTemplate = 'cards' | 'seats' | 'teams' | 'gym'
+
+/** Layout JSON as stored by the backend (services.layout_slots):
+ *  seats: {seats: [{code}], rows?, cols?}   teams: {teams: [{code, size}]} (seat code "T1-3")   gym: {machines: [{code, name}]} */
+export type Layout = {
+  rows?: number
+  cols?: number
+  seats?: { code: string }[]
+  teams?: { code: string; size: number }[]
+  machines?: { code: string; name: string }[]
+}
+
+export type SessionItem = {
+  id: number
+  section: { id: number; name: string; activity_type: string; layout_template: LayoutTemplate; instructor_name?: string | null }
+  object: { id: number; name: string }
+  starts_at: string
+  ends_at: string
+  capacity: number
+  booked: number
+  free: number
+  my_booking: { id: number; status: BookingStatus; seat_code: string | null } | null
+  can_book: boolean
+  block: { rule_code: string; text: string } | null
+  warning: { rule_code: string; text: string } | null
+  interested: boolean
+}
+
+export type SessionDetail = SessionItem & { layout?: Layout | null; seats?: string[]; taken_seats?: string[] }
+
+export type BookingStatus = 'booked' | 'pending' | 'cancelled' | 'rejected'
+
+export type Booking = {
+  id: number
+  session: number
+  status: BookingStatus
+  seat_code: string
+  attendance: '' | 'attended' | 'no_show'
+  warning?: { rule_code: string; text: string } | null
+  session_info?: {
+    id: number
+    starts_at: string
+    ends_at: string
+    is_cancelled: boolean
+    cancel_window_minutes: number
+    section: { id: number; name: string }
+    object: { id: number; name: string }
+  }
+}
+
+export type Person = { id: number; full_name: string; tab_number?: string | null; sex?: string; department?: string | null; shift?: string | null }
+
+export type MyBed = {
+  stay: { id: number; bed: { id: number; code: string; room_code: string; building_code: string; camp_id: number }; date_from: string; date_to: string; status: string } | null
+  next_stay: { id: number; bed: { code: string; room_code: string; building_code: string }; date_from: string; date_to: string } | null
+  partner: Person | null
+  roommates: Person[]
+}
+
+export type RecurringResult = {
+  created: Booking[]
+  failed: { session_id: number; starts_at: string; rule_code: string; text: string }[]
+}

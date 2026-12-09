@@ -1,0 +1,830 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: altyn-alyans\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: accounts/services.py:105
+msgid "Demo login is disabled"
+msgstr "Демо-вход отключён"
+
+#: accounts/services.py:132
+msgid "Provide username or role"
+msgstr "Укажите имя пользователя или роль"
+
+#: accounts/services.py:134
+msgid "Demo user not found"
+msgstr "Демо-пользователь не найден"
+
+#: accounts/services.py:147
+msgid "Google login is not configured"
+msgstr "Вход через Google не настроен"
+
+#: accounts/services.py:151
+msgid "Invalid Google token"
+msgstr "Недействительный токен Google"
+
+#: accounts/services.py:153
+msgid "Google email is not verified"
+msgstr "Email в Google не подтверждён"
+
+#: accounts/services.py:168 staff/services.py:166
+msgid "Email is required"
+msgstr "Требуется email"
+
+#: accounts/services.py:172 accounts/services.py:179
+msgid "Account is deactivated"
+msgstr "Учётная запись деактивирована"
+
+#: accounts/services.py:177
+msgid "Email is not in the directory. Administrator has been notified."
+msgstr "Email нет в справочнике. Администратор уведомлён."
+
+#: accounts/services.py:230
+msgid "Not found"
+msgstr "Не найдено"
+
+#: accounts/services.py:256
+msgid "Invalid booking number or code"
+msgstr "Неверный номер брони или код"
+
+#: accounts/services.py:260
+msgid "The code is valid only during the booking dates"
+msgstr "Код действует только в даты брони"
+
+#: camps/services.py:48
+msgid "Cannot delete: someone lives here now or a future stay exists"
+msgstr "Нельзя удалить: здесь сейчас живут или есть будущее проживание"
+
+#: camps/services.py:67
+msgid "Only a superadmin can create camps"
+msgstr "Лагеря может создавать только суперадминистратор"
+
+#: camps/services.py:77 camps/services.py:94 camps/services.py:149
+msgid "An object with the same code already exists"
+msgstr "Объект с таким кодом уже существует"
+
+#: camps/services.py:100
+msgid "Only a superadmin can delete camps"
+msgstr "Лагеря может удалять только суперадминистратор"
+
+#: camps/services.py:179
+msgid "Unknown room status"
+msgstr "Неизвестный статус комнаты"
+
+#: core/exceptions.py:44
+msgid "Rule violated"
+msgstr "Правило нарушено"
+
+#: dashboard/services.py:25
+msgid "Invalid date, expected YYYY-MM-DD"
+msgstr "Неверная дата, ожидается ГГГГ-ММ-ДД"
+
+#: exports/reports.py:193
+msgid "Housing on a date"
+msgstr "Размещение на дату"
+
+#: exports/reports.py:194 exports/reports.py:200 exports/reports.py:204
+#: exports/reports.py:211 exports/reports.py:215
+msgid "Camp"
+msgstr "Лагерь"
+
+#: exports/reports.py:194 exports/reports.py:200
+msgid "Building"
+msgstr "Корпус"
+
+#: exports/reports.py:194 exports/reports.py:200
+msgid "Floor"
+msgstr "Этаж"
+
+#: exports/reports.py:194 exports/reports.py:201
+msgid "Room"
+msgstr "Комната"
+
+#: exports/reports.py:194 exports/reports.py:201 exports/reports.py:211
+msgid "Bed"
+msgstr "Койка"
+
+#: exports/reports.py:195
+msgid "Type"
+msgstr "Тип"
+
+#: exports/reports.py:195 exports/reports.py:204
+msgid "Tab number / booking"
+msgstr "Табельный № / бронь"
+
+#: exports/reports.py:195 exports/reports.py:204 exports/reports.py:209
+msgid "Full name"
+msgstr "ФИО"
+
+#: exports/reports.py:195 exports/reports.py:209
+msgid "Sex"
+msgstr "Пол"
+
+#: exports/reports.py:196
+msgid "Department / organization"
+msgstr "Подразделение / организация"
+
+#: exports/reports.py:196 exports/reports.py:210
+msgid "Shift"
+msgstr "Смена"
+
+#: exports/reports.py:196 exports/reports.py:205
+msgid "From"
+msgstr "С"
+
+#: exports/reports.py:197 exports/reports.py:205
+msgid "To"
+msgstr "По"
+
+#: exports/reports.py:197
+msgid "Status"
+msgstr "Статус"
+
+#: exports/reports.py:199
+msgid "Free beds"
+msgstr "Свободно коек"
+
+#: exports/reports.py:200
+msgid "Female floor"
+msgstr "Женский этаж"
+
+#: exports/reports.py:201
+msgid "Assigned to"
+msgstr "Закреплена за"
+
+#: exports/reports.py:203
+msgid "Not enough beds (needs a decision)"
+msgstr "Не хватает коек (нужно решение)"
+
+#: exports/reports.py:204
+msgid "Kind"
+msgstr "Вид"
+
+#: exports/reports.py:205
+msgid "Rule"
+msgstr "Правило"
+
+#: exports/reports.py:205
+msgid "Reason"
+msgstr "Причина"
+
+#: exports/reports.py:206
+msgid "Created"
+msgstr "Создано"
+
+#: exports/reports.py:208
+msgid "Employees directory"
+msgstr "Справочник сотрудников"
+
+#: exports/reports.py:209 exports/reports.py:216
+msgid "Tab number"
+msgstr "Табельный номер"
+
+#: exports/reports.py:209
+msgid "Department"
+msgstr "Подразделение"
+
+#: exports/reports.py:210
+msgid "Position"
+msgstr "Должность"
+
+#: exports/reports.py:210
+msgid "Category"
+msgstr "Категория"
+
+#: exports/reports.py:211
+msgid "Rotation group"
+msgstr "Вахтовая группа"
+
+#: exports/reports.py:211
+msgid "Email"
+msgstr "Email"
+
+#: exports/reports.py:212
+msgid "Active"
+msgstr "Активен"
+
+#: exports/reports.py:214
+msgid "Sport attendance"
+msgstr "Посещаемость спорта"
+
+#: exports/reports.py:215
+msgid "Date"
+msgstr "Дата"
+
+#: exports/reports.py:215
+msgid "Time"
+msgstr "Время"
+
+#: exports/reports.py:215
+msgid "Sport object"
+msgstr "Спортивный объект"
+
+#: exports/reports.py:216
+msgid "Section"
+msgstr "Секция"
+
+#: exports/reports.py:216
+msgid "Person"
+msgstr "Человек"
+
+#: exports/reports.py:216
+msgid "Seat"
+msgstr "Место"
+
+#: exports/reports.py:217
+msgid "Booking status"
+msgstr "Статус брони"
+
+#: exports/reports.py:217
+msgid "Attendance"
+msgstr "Посещение"
+
+#: exports/services.py:27
+msgid "Unknown report"
+msgstr "Неизвестный отчёт"
+
+#: exports/services.py:29
+msgid "Unknown format"
+msgstr "Неизвестный формат"
+
+#: exports/services.py:35
+msgid "Unknown fields"
+msgstr "Неизвестные поля"
+
+#: exports/services.py:37
+msgid "Select at least one field"
+msgstr "Выберите хотя бы одно поле"
+
+#: exports/services.py:48
+msgid "Invalid filters"
+msgstr "Некорректные фильтры"
+
+#: exports/writers.py:33
+msgid "Yes"
+msgstr "Да"
+
+#: exports/writers.py:33
+msgid "No"
+msgstr "Нет"
+
+#: housing/messages.py:13
+msgid "Своя закреплённая койка %(bed)s (H3)"
+msgstr ""
+
+#: housing/messages.py:14
+msgid "Лучший балл %(score)s среди %(candidates)s допустимых коек"
+msgstr ""
+
+#: housing/messages.py:15
+msgid "Назначено вручную"
+msgstr ""
+
+#: housing/messages.py:16
+msgid "Переселение"
+msgstr ""
+
+#: housing/messages.py:17
+msgid "Гость: назначено комендантом"
+msgstr ""
+
+#: housing/messages.py:18
+msgid "Гость: группа %(organization)s размещена рядом"
+msgstr ""
+
+#: housing/messages.py:19
+msgid "Исходное заселение"
+msgstr ""
+
+#: housing/messages.py:21
+msgid "Своя койка %(bed)s занята до %(until)s"
+msgstr ""
+
+#: housing/messages.py:22
+msgid "Своя койка %(bed)s недоступна: %(rule_text)s"
+msgstr ""
+
+#: housing/messages.py:23
+msgid "Нет свободных женских коек на %(dates)s"
+msgstr ""
+
+#: housing/messages.py:24
+msgid "Нет свободных коек вне женского этажа на %(dates)s"
+msgstr ""
+
+#: housing/messages.py:25
+msgid "Нет коек в лагере сотрудника на %(dates)s"
+msgstr ""
+
+#: housing/messages.py:26
+msgid "Нет свободных коек на %(dates)s"
+msgstr ""
+
+#: housing/messages.py:27
+msgid "Нет комнат своей смены со свободными местами на %(dates)s"
+msgstr ""
+
+#: housing/messages.py:28
+msgid "Все подходящие комнаты на ремонте на %(dates)s"
+msgstr ""
+
+#: housing/messages.py:29
+msgid "Все подходящие комнаты заполнены на %(dates)s"
+msgstr ""
+
+#: housing/messages.py:30
+msgid "Нет коек, проходящих правило %(rule)s, на %(dates)s"
+msgstr ""
+
+#: housing/messages.py:31
+msgid "Нет ни одной койки в лагере"
+msgstr ""
+
+#: housing/messages.py:32
+msgid "У человека уже есть проживание, пересекающееся с %(dates)s"
+msgstr ""
+
+#: housing/messages.py:33
+msgid "Предложение отменено комендантом"
+msgstr ""
+
+#: housing/messages.py:34
+msgid "Комната %(room)s переведена в ремонт"
+msgstr ""
+
+#: housing/messages.py:35
+msgid "Не хватает %(missing)s коек для гостей на %(date)s"
+msgstr ""
+
+#: housing/messages.py:36
+msgid "Не хватает %(missing)s женских коек на %(date)s"
+msgstr ""
+
+#: housing/messages.py:38
+msgid "Койка в другом лагере: сотрудник работает в другом лагере"
+msgstr ""
+
+#: housing/messages.py:39
+msgid ""
+"В комнате %(room)s живут люди другой смены (%(other_shift)s) на эти даты"
+msgstr ""
+
+#: housing/messages.py:40
+msgid "Комната %(room)s закреплена за сменой %(other_shift)s"
+msgstr ""
+
+#: housing/messages.py:41
+msgid "У сотрудника есть своя свободная койка %(bed)s"
+msgstr ""
+
+#: housing/messages.py:42
+msgid "Женщин можно селить только на женский этаж"
+msgstr ""
+
+#: housing/messages.py:43
+msgid "Мужчин нельзя селить на женский этаж"
+msgstr ""
+
+#: housing/messages.py:44
+msgid "Комната %(room)s на ремонте"
+msgstr ""
+
+#: housing/messages.py:45
+msgid "Койка %(bed)s занята с %(date_from)s по %(date_to)s"
+msgstr ""
+
+#: housing/messages.py:46
+msgid ""
+"В комнате %(room)s нет свободных мест: занято %(occupied)s из %(capacity)s"
+msgstr ""
+
+#: housing/messages.py:48
+msgid "Корпус соответствует подразделению"
+msgstr ""
+
+#: housing/messages.py:49
+msgid "Корпус не соответствует подразделению (подходит: %(buildings)s)"
+msgstr ""
+
+#: housing/messages.py:50
+msgid "В комнате та же вахтовая группа"
+msgstr ""
+
+#: housing/messages.py:51
+msgid "В комнате другая вахтовая группа"
+msgstr ""
+
+#: housing/messages.py:52
+msgid "Одноместная комната для рабочего"
+msgstr ""
+
+#: housing/messages.py:53
+msgid "В комнате то же подразделение"
+msgstr ""
+
+#: housing/messages.py:54
+msgid "В комнате другое подразделение"
+msgstr ""
+
+#: housing/messages.py:55
+msgid "Комната уже начата: жильцов %(occupants)s"
+msgstr ""
+
+#: housing/messages.py:56
+msgid "Закреплённая койка чужой пары сменщиков"
+msgstr ""
+
+#: housing/messages.py:59
+msgid "дневная"
+msgstr ""
+
+#: housing/messages.py:59
+msgid "ночная"
+msgstr ""
+
+#: housing/services.py:189
+msgid "Сотрудник не найден"
+msgstr ""
+
+#: housing/services.py:191 imports/messages.py:29
+msgid "Сотрудник деактивирован"
+msgstr ""
+
+#: housing/services.py:195
+msgid "Бронь не найдена"
+msgstr ""
+
+#: housing/services.py:242
+msgid "Нарушены мягкие правила: укажите причину"
+msgstr ""
+
+#: housing/services.py:460 housing/services.py:524 housing/services.py:576
+#: housing/services.py:594
+msgid "Проживание отменено"
+msgstr ""
+
+#: housing/services.py:527
+msgid "Дата переселения вне периода проживания"
+msgstr ""
+
+#: housing/services.py:578
+msgid "Дата выезда должна быть раньше текущей"
+msgstr ""
+
+#: housing/services.py:596 imports/messages.py:17
+msgid "Дата выезда должна быть позже даты заезда"
+msgstr ""
+
+#: housing/services.py:618
+msgid "Можно отменить только предложение или будущее проживание"
+msgstr ""
+
+#: housing/services.py:735
+msgid "Бронь отменена"
+msgstr ""
+
+#: imports/messages.py:7
+msgid "Файл не читается как Excel (.xlsx)"
+msgstr ""
+
+#: imports/messages.py:8
+msgid "Нет листа «%(sheet)s»"
+msgstr ""
+
+#: imports/messages.py:9
+msgid "На листе «%(sheet)s» не найдена строка заголовков"
+msgstr ""
+
+#: imports/messages.py:10
+msgid "На листе «%(sheet)s» нет колонок: %(columns)s"
+msgstr ""
+
+#: imports/messages.py:12
+msgid "Не указан табельный номер"
+msgstr ""
+
+#: imports/messages.py:13
+msgid "Пол должен быть М или Ж, а не «%(value)s»"
+msgstr ""
+
+#: imports/messages.py:14
+msgid "Смена должна быть Дневная или Ночная, а не «%(value)s»"
+msgstr ""
+
+#: imports/messages.py:15
+msgid "Лагерь «%(value)s» не найден"
+msgstr ""
+
+#: imports/messages.py:16
+msgid "Дата «%(value)s» не в формате ДД.ММ.ГГГГ"
+msgstr ""
+
+#: imports/messages.py:18
+msgid "Табельный номер %(tab)s повторяется в листе (строки %(rows)s)"
+msgstr ""
+
+#: imports/messages.py:19
+msgid "Сменщик %(partner)s тоже заезжает на эти даты (H7)"
+msgstr ""
+
+#: imports/messages.py:20
+msgid "Строку не удалось разобрать"
+msgstr ""
+
+#: imports/messages.py:22
+msgid "Данные отличаются от справочника: %(fields)s"
+msgstr ""
+
+#: imports/messages.py:23
+msgid "Поле правили вручную, выберите значение: %(fields)s"
+msgstr ""
+
+#: imports/messages.py:24
+msgid "Новый сотрудник: будет создан в справочнике"
+msgstr ""
+
+#: imports/messages.py:25
+msgid "Сотрудник с таким же ФИО уже есть (таб. № %(tabs)s)"
+msgstr ""
+
+#: imports/messages.py:26
+msgid "Человек есть и в «Заезде», и в «Выезде»"
+msgstr ""
+
+#: imports/messages.py:27
+msgid "Сотрудника нет в справочнике: выезд пропущен"
+msgstr ""
+
+#: imports/messages.py:28
+msgid "Сотрудник не живёт в системе на дату выезда"
+msgstr ""
+
+#: imports/messages.py:33
+msgid "ФИО"
+msgstr ""
+
+#: imports/messages.py:34
+msgid "пол"
+msgstr ""
+
+#: imports/messages.py:35
+msgid "подразделение"
+msgstr ""
+
+#: imports/messages.py:36
+msgid "должность"
+msgstr ""
+
+#: imports/messages.py:37
+msgid "смена"
+msgstr ""
+
+#: imports/messages.py:38
+msgid "лагерь"
+msgstr ""
+
+#: imports/messages.py:39
+msgid "таб. №"
+msgstr ""
+
+#: imports/messages.py:40
+msgid "дата заезда"
+msgstr ""
+
+#: imports/messages.py:41
+msgid "дата выезда"
+msgstr ""
+
+#: imports/services.py:282
+msgid "Партия не может быть изменена"
+msgstr ""
+
+#: imports/services.py:284
+msgid "Строка уже применена"
+msgstr ""
+
+#: imports/services.py:286
+msgid "Строка удалена из файла"
+msgstr ""
+
+#: imports/services.py:299
+msgid "Выбор должен быть system или file"
+msgstr ""
+
+#: imports/services.py:410
+msgid "Файл отклонён, применять нечего"
+msgstr ""
+
+#: imports/services.py:412
+msgid "Есть более новая загрузка этого списка"
+msgstr ""
+
+#: imports/services.py:414
+msgid "Список уже применён"
+msgstr ""
+
+#: sports/services.py:216
+msgid "Layout must be an object"
+msgstr "Схема должна быть объектом"
+
+#: sports/services.py:220
+msgid "Seat codes in the layout must be unique"
+msgstr "Коды мест в схеме должны быть уникальными"
+
+#: sports/services.py:256
+msgid "No such seat in the layout"
+msgstr "В схеме нет такого места"
+
+#: sports/services.py:258
+msgid "This seat is already taken"
+msgstr "Это место уже занято"
+
+#: sports/services.py:273
+msgid "No free seats left in the chosen place"
+msgstr "В выбранном месте не осталось свободных мест"
+
+#: sports/services.py:280
+msgid "Booking for this session is closed: it has already started"
+msgstr "Запись на это занятие закрыта: оно уже началось"
+
+#: sports/services.py:356 sports/services.py:770 sports/services.py:807
+msgid "This session belongs to another camp"
+msgstr "Это занятие относится к другому лагерю"
+
+#: sports/services.py:358
+msgid "This session is cancelled"
+msgstr "Это занятие отменено"
+
+#: sports/services.py:362
+msgid "Booking is blocked because of missed sessions"
+msgstr "Запись заблокирована из-за пропущенных занятий"
+
+#: sports/services.py:365 sports/services.py:815
+msgid "You can book only on the days of your stay at the camp"
+msgstr "Записаться можно только на дни проживания в лагере"
+
+#: sports/services.py:368 sports/services.py:688 sports/services.py:776
+msgid "You are already booked for this session"
+msgstr "Вы уже записаны на это занятие"
+
+#: sports/services.py:372
+msgid "The session overlaps with your work shift"
+msgstr "Занятие пересекается с вашей рабочей сменой"
+
+#: sports/services.py:376
+msgid "The session overlaps with another of your bookings"
+msgstr "Занятие пересекается с другой вашей записью"
+
+#: sports/services.py:378
+msgid "No free places left"
+msgstr "Свободных мест не осталось"
+
+#: sports/services.py:391
+msgid ""
+"Less than %(limit)s minutes between the session and your shift: you may not "
+"make it in time"
+msgstr ""
+"Менее %(limit)s минут между занятием и вашей сменой: вы можете не успеть"
+
+#: sports/services.py:404
+msgid "Weeks must be between 1 and 52"
+msgstr "Количество недель должно быть от 1 до 52"
+
+#: sports/services.py:468 sports/services.py:582 sports/services.py:622
+#: sports/services.py:664
+msgid "You cannot manage sport data of this camp"
+msgstr "Вы не можете управлять спортивными данными этого лагеря"
+
+#: sports/services.py:503
+msgid ""
+"The layout can be changed only while nobody is booked for future sessions"
+msgstr "Схему можно менять, только пока никто не записан на будущие занятия"
+
+#: sports/services.py:507
+msgid "Weekday must be 0 (Monday) .. 6 (Sunday)"
+msgstr "День недели должен быть от 0 (понедельник) до 6 (воскресенье)"
+
+#: sports/services.py:509
+msgid "Start and end must differ"
+msgstr "Начало и конец должны отличаться"
+
+#: sports/services.py:548
+msgid "The object is in use and cannot be deleted"
+msgstr "Объект используется и не может быть удалён"
+
+#: sports/services.py:573 sports/services.py:971
+msgid "Session not found"
+msgstr "Занятие не найдено"
+
+#: sports/services.py:588
+msgid "Capacity must be positive"
+msgstr "Вместимость должна быть положительной"
+
+#: sports/services.py:591
+msgid "Capacity cannot exceed the number of seats in the layout"
+msgstr "Вместимость не может превышать число мест в схеме"
+
+#: sports/services.py:601
+msgid "End must be after start"
+msgstr "Конец должен быть позже начала"
+
+#: sports/services.py:612
+msgid "Session time changed: %(name)s"
+msgstr "Время занятия изменено: %(name)s"
+
+#: sports/services.py:624 sports/services.py:758 sports/services.py:983
+msgid "A reason is required"
+msgstr "Требуется указать причину"
+
+#: sports/services.py:639
+msgid "Session cancelled: %(name)s"
+msgstr "Занятие отменено: %(name)s"
+
+#: sports/services.py:657
+msgid "Only a sport administrator can book other people"
+msgstr "Записывать других людей может только администратор спорта"
+
+#: sports/services.py:671
+msgid "A reason is required to book after the session has started"
+msgstr "Для записи после начала занятия требуется причина"
+
+#: sports/services.py:714
+msgid "A place became free: %(name)s. Interested: %(count)s"
+msgstr "Освободилось место: %(name)s. Желающих: %(count)s"
+
+#: sports/services.py:742 sports/services.py:748 sports/services.py:991
+msgid "Booking not found"
+msgstr "Запись не найдена"
+
+#: sports/services.py:750
+msgid "The booking is not active"
+msgstr "Запись не активна"
+
+#: sports/services.py:755
+msgid ""
+"Cancellation is possible no later than %(minutes)s minutes before the start"
+msgstr "Отмена возможна не позднее чем за %(minutes)s минут до начала"
+
+#: sports/services.py:774
+msgid "There are free places: book the session instead"
+msgstr "Есть свободные места: запишитесь на занятие"
+
+#: sports/services.py:805
+msgid "Section not found"
+msgstr "Секция не найдена"
+
+#: sports/services.py:810
+msgid "Weekdays must be 0 (Monday) .. 6 (Sunday)"
+msgstr "Дни недели должны быть от 0 (понедельник) до 6 (воскресенье)"
+
+#: sports/services.py:842
+msgid "client_id is required"
+msgstr "Требуется client_id"
+
+#: sports/services.py:881
+msgid "Your offline booking was rejected: %(reason)s"
+msgstr "Ваша офлайн-запись отклонена: %(reason)s"
+
+#: sports/services.py:937
+msgid "Your bookings were cancelled automatically (%(count)s): %(reason)s"
+msgstr "Ваши записи отменены автоматически (%(count)s): %(reason)s"
+
+#: sports/services.py:976
+msgid "Attendance can be marked from 15 minutes before the start"
+msgstr "Посещаемость можно отметить за 15 минут до начала"
+
+#: sports/services.py:980
+msgid ""
+"The attendance window is closed; only the sport administrator can mark it "
+"now"
+msgstr ""
+"Окно отметки посещаемости закрыто; сейчас отметить может только "
+"администратор спорта"
+
+#: sports/services.py:993
+msgid "Unknown attendance value"
+msgstr "Неизвестное значение посещаемости"
+
+#: staff/services.py:57
+msgid "An employee with the same full name exists"
+msgstr "Сотрудник с таким же ФИО уже существует"
+
+#: staff/services.py:69
+msgid "Tab number is already used"
+msgstr "Табельный номер уже используется"
+
+#: staff/services.py:78
+msgid "Email is already used"
+msgstr "Email уже используется"
+
+#: staff/services.py:95 staff/services.py:124
+msgid "Tab number or email is already used"
+msgstr "Табельный номер или email уже используется"
+
+#: staff/services.py:162
+msgid "Employee not found"
+msgstr "Сотрудник не найден"

@@ -1,0 +1,87 @@
+{
+  "person": {
+    "tab": "Tab No.",
+    "department": "Department",
+    "position": "Position",
+    "category": "Category",
+    "shift": "Shift",
+    "group": "Group",
+    "organization": "Organization",
+    "employee": "Employee",
+    "guest": "Guest",
+    "bed": "Bed",
+    "noBed": "No bed"
+  },
+  "shiftShort": { "DAY": "day", "NIGHT": "night" },
+  "stayStatus": { "proposed": "Proposed", "confirmed": "Confirmed", "cancelled": "Cancelled" },
+  "bedState": {
+    "free": "Free",
+    "occupied": "Occupied",
+    "partner_away": "Assigned, partner at home",
+    "guest": "Guest",
+    "repair": "Repair",
+    "selected": "Selected",
+    "proposed": "Proposal",
+    "femaleFloor": "Female floor"
+  },
+  "check": {
+    "title": "Rule check",
+    "checking": "Checking rules…",
+    "ok": "All hard rules are satisfied",
+    "violations": "Hard rules violated",
+    "warnings": "Soft rules",
+    "points": "{{count}} pts",
+    "score": "Score: {{score}}",
+    "reasonRequired": "A soft rule is violated — enter a reason",
+    "reasonPlaceholder": "Why this bed was chosen",
+    "notAllowed": "Not allowed here"
+  },
+  "bedCard": {
+    "title": "Bed {{code}}",
+    "room": "Room {{code}}, beds: {{capacity}}",
+    "roomRepair": "Room under repair",
+    "current": "Living now",
+    "nobody": "Nobody",
+    "partners": "Shift partners",
+    "noPartners": "Bed is not assigned",
+    "history": "History",
+    "future": "Upcoming stays",
+    "noHistory": "Empty",
+    "reason": "Assignment reason",
+    "rulesApplied": "Rules applied",
+    "dates": "Dates",
+    "score": "Score",
+    "confirmedBy": "Confirmed by",
+    "actions": {
+      "confirm": "Confirm",
+      "checkout": "Early checkout",
+      "extend": "Extend",
+      "cancel": "Cancel proposal",
+      "move": "Move"
+    },
+    "checkoutDate": "Checkout date",
+    "extendTo": "New checkout date",
+    "reasonLabel": "Reason (required)",
+    "apply": "Apply",
+    "done": "Done"
+  },
+  "select": {
+    "camp": "Camp",
+    "building": "Building",
+    "floor": "Floor",
+    "floorN": "Floor {{n}}",
+    "choose": "— choose —",
+    "female": "♀ female"
+  },
+  "decisionKind": {
+    "newcomer": "Newcomers",
+    "no_bed": "No bed",
+    "own_bed_busy": "Own bed busy",
+    "conflict": "Conflicts",
+    "repair": "Room repair",
+    "warning": "Warnings",
+    "guest_shortage": "Guest shortage"
+  },
+  "contested": "Disputed",
+  "dates": { "from": "Check-in", "to": "Check-out" }
+}

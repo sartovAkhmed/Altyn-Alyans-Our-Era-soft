@@ -1,0 +1,7 @@
+.dc-tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--c-bed-free); }
+.dc-tabs button { background: none; border: 0; padding: 10px 16px; cursor: pointer; font-size: 15px; display: inline-flex; gap: 8px; align-items: center;
+  border-bottom: 3px solid transparent; color: var(--c-gray); }
+.dc-tabs button.active { color: var(--c-black); border-bottom-color: var(--c-yellow); font-weight: 500; }
+.dc-item { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--c-bed-free); align-items: flex-start; flex-wrap: wrap; }
+.dc-actions { justify-content: flex-end; }
+.dc-actions .btn { text-decoration: none; }

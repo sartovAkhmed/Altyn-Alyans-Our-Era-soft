@@ -1,0 +1,17 @@
+{
+  "title": "Exports",
+  "subtitle": "Build a report: choose fields, filters and format",
+  "builder": "Builder",
+  "report": "Report",
+  "fields": "Fields",
+  "selectAll": "Select all",
+  "clear": "Clear",
+  "filtersTitle": "Filters",
+  "filters": { "date": "On date", "from": "From", "to": "To", "date_from": "From", "date_to": "To", "camp": "Camp", "building": "Building", "female_only": "Female floor only", "kind": "Kind", "resolved": "Resolved", "section": "Section", "status": "Status" },
+  "format": "Format",
+  "download": "Download",
+  "templates": "Templates",
+  "templateName": "Template name",
+  "noTemplates": "No saved templates",
+  "load": "Load"
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Needs decision",
+  "subtitle": "Disputed cases with reasons and system proposals awaiting confirmation",
+  "tabs": { "decisions": "Needs decision", "proposals": "Proposals" },
+  "filters": { "kind": "Kind", "rule": "Rule", "search": "Search", "searchPlaceholder": "Name, tab No., reason" },
+  "empty": "No open cases",
+  "created": "created {{date}}",
+  "importBatch": "import #{{id}}",
+  "openOnMap": "Open on the map",
+  "resolve": "Resolved",
+  "resolveTitle": "Close case: {{name}}",
+  "resolution": "How it was resolved",
+  "noProposals": "No proposals to confirm",
+  "confirmAll": "Confirm all proposals",
+  "confirmAllText": "All regular proposals of the camp will be confirmed. Disputed cases stay in “Needs decision”.",
+  "confirmSelected": "Confirm selected ({{count}})",
+  "confirmedCount": "Confirmed: {{count}}",
+  "selectAll": "Select all",
+  "cancelProposal": "Cancel",
+  "cancelTitle": "Cancel proposal: {{name}}",
+  "cancelReason": "Reason (the person returns to “Needs decision”)",
+  "cols": { "person": "Person", "bed": "Bed", "dates": "Dates", "reason": "Reason and rules", "score": "Score" }
+}
