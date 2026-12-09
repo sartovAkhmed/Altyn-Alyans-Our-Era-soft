@@ -23,7 +23,8 @@ function toRows(bookings: Booking[], queue: QueueItem[]): Row[] {
   return rows.sort((a, b) => a.starts_at.localeCompare(b.starts_at))
 }
 
-export default function Bookings() {
+/** `embedded`: shown under the Sport schedule (title is the section caption instead of a page heading). */
+export default function Bookings({ embedded = false }: { embedded?: boolean }) {
   const { t, i18n } = useTranslation('worker')
   const q = useMyBookings()
   const queue = useQueueItems()
@@ -42,8 +43,8 @@ export default function Bookings() {
   }
 
   return (
-    <div className="col" style={{ gap: 16 }}>
-      <h1 style={{ margin: 0 }}>{t('bookings.title')}</h1>
+    <div className="col" style={{ gap: 12 }}>
+      {embedded ? <h3 className="caps" style={{ fontSize: 14, margin: '8px 0 0' }}>{t('sport.myBookings')}</h3> : <h1 style={{ margin: 0 }}>{t('bookings.title')}</h1>}
       {rows.length === 0 && <div className="muted">{t('bookings.empty')}</div>}
       {rows.map((r) => {
         const rejected = r.queued?.status === 'rejected'
@@ -51,7 +52,7 @@ export default function Bookings() {
         const cs = r.booking && r.starts_at ? cancelState({}, r.starts_at, windowMin) : { allowed: true, deadline: new Date() }
         const active = !rejected && (r.status === 'booked' || r.status === 'pending')
         return (
-          <div key={r.key} className="card" style={{ border: `1px solid ${rejected ? 'var(--c-alarm)' : 'var(--c-light)'}`, opacity: r.status === 'cancelled' ? 0.6 : 1 }}>
+          <div key={r.key} className="card" style={{ padding: '14px 16px', borderRadius: 20, boxShadow: rejected ? 'inset 0 0 0 1px var(--c-alarm)' : 'none', opacity: r.status === 'cancelled' ? 0.6 : 1 }}>
             <div className="row" style={{ alignItems: 'flex-start' }}>
               <div className="grow">
                 <div style={{ fontSize: 20, fontWeight: 500 }}>{r.starts_at && formatDateTime(r.starts_at, i18n.language)}</div>

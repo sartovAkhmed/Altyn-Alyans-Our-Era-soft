@@ -27,7 +27,7 @@ export default function Recurring() {
   if (q.isLoading) return <Loading />
   const result = rec.data
   return (
-    <div className="col" style={{ gap: 16 }}>
+    <div className="worker-body" style={{ gap: 16 }}>
       <Link to=".." relative="path" style={{ textDecoration: 'none' }}>← {t('schedule.title')}</Link>
       <h1 style={{ margin: 0 }}>{t('recurring.title')}</h1>
       {!online && <div className="alert">{t('recurring.offline')}</div>}

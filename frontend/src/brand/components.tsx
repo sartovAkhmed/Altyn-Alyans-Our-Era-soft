@@ -105,6 +105,7 @@ const LOGOS = {
   onDark: new URL('./assets/logo-color-white.svg', import.meta.url).href,
   onLight: new URL('./assets/logo-color-black.svg', import.meta.url).href,
   onYellow: new URL('./assets/logo-mono-black.svg', import.meta.url).href,
+  gradient: new URL('./assets/logo-gradient.svg', import.meta.url).href,
 }
 
 /** Official logo only (design system assets). On yellow backgrounds the black monochrome version is used. */

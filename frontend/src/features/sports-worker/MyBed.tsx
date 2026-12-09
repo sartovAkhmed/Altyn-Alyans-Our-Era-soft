@@ -1,55 +1,127 @@
 import { useTranslation } from 'react-i18next'
-import { Card, ErrorBox, Loading } from '@/brand/components'
-import { formatDate } from './format'
-import { useMyBed } from './hooks'
+import { Link } from 'react-router-dom'
+import { ErrorBox, Loading, Logo } from '@/brand/components'
+import { formatTime } from './format'
+import { useMyBed, useMyBookings } from './hooks'
 import type { Person } from './types'
+import { initials, shortDate } from './ui'
 
-function PersonLine({ p }: { p: Person }) {
+function PersonRow({ p, caption }: { p: Person; caption: string }) {
   return (
-    <div style={{ padding: '6px 0' }}>
-      {p.full_name} {p.department && <span className="muted">· {p.department}</span>}
+    <div className="worker-list-row">
+      <span className="worker-avatar">{initials(p.full_name)}</span>
+      <div className="grow" style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <span className="muted" style={{ fontSize: 14 }}>{caption}</span>
+        <span style={{ fontWeight: 500 }}>{p.full_name}</span>
+      </div>
     </div>
   )
 }
 
+/** Pass screen for shift workers and guests: bed, key facts, QR button. */
 export default function MyBed() {
   const { t, i18n } = useTranslation('worker')
   const q = useMyBed()
+  const bookings = useMyBookings()
   if (q.isLoading) return <Loading />
   if (q.error && !q.data) return <ErrorBox error={q.error} />
   const bed = q.data
+  const me = bed?.me
   const stay = bed?.stay
+  const guest = me?.type === 'guest'
+  const now = new Date().toISOString()
+  const nextBooking = (bookings.data ?? [])
+    .filter((b) => b.status === 'booked' && b.session_info && !b.session_info.is_cancelled && b.session_info.ends_at > now)
+    .sort((a, b) => a.session_info!.starts_at.localeCompare(b.session_info!.starts_at))[0]
+  const lang = i18n.language
+
+  const stats: [string, string][] = guest
+    ? [
+        [t('pass.arrival'), me?.date_from ? shortDate(me.date_from, lang) : '—'],
+        [t('pass.departure'), me?.date_to ? shortDate(me.date_to, lang) : '—'],
+        [t('pass.purpose'), me?.purpose || '—'],
+      ]
+    : [
+        [t('pass.shift'), me?.shift ? t(`shiftName.${me.shift}`, { defaultValue: me.shift }) : '—'],
+        [t('pass.group'), me?.rotation_group || '—'],
+        [t('pass.until'), stay ? shortDate(stay.date_to, lang) : '—'],
+      ]
+
   return (
-    <div className="col" style={{ gap: 16 }}>
-      <h1 style={{ margin: 0 }}>{t('bed.title')}</h1>
-      {!stay && <div className="alert">{t('bed.none')}</div>}
-      {stay && (
-        <Card>
-          <div className="caps" style={{ fontSize: 14 }}>{t('bed.bed')}</div>
-          <div style={{ fontSize: 48, fontWeight: 300, lineHeight: 1.1 }}>{stay.bed.code}</div>
-          <div style={{ marginTop: 8 }}>{t('bed.room')}: <b>{stay.bed.room_code}</b></div>
-          <div>{t('bed.building')}: <b>{stay.bed.building_code}</b></div>
-          <div className="muted" style={{ marginTop: 8 }}>
-            {formatDate(stay.date_from, i18n.language)} — {formatDate(stay.date_to, i18n.language)}
+    <div className="worker-body" style={{ alignItems: 'stretch' }}>
+      <div className="worker-pass">
+        <div className="row" style={{ gap: 12 }}>
+          <Logo variant="gradient" height={46} />
+          <div className="grow" style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
+            <span style={{ fontSize: 16, fontWeight: 600 }}>Альянс Алтын</span>
+            <span className="sub" style={{ fontSize: 13 }}>{guest ? t('pass.guestPass') : t('pass.workerPass')}</span>
           </div>
-          {stay.status === 'proposed' && <div style={{ color: 'var(--c-orange)', marginTop: 8 }}>{t('bed.proposed')}</div>}
-        </Card>
+          <span
+            aria-hidden
+            style={{ width: 12, height: 12, borderRadius: 999, background: stay?.status === 'proposed' ? 'var(--c-orange)' : stay ? 'var(--c-norm)' : 'var(--c-gray)', boxShadow: `0 0 0 4px ${stay && stay.status !== 'proposed' ? 'rgba(0,148,141,.25)' : 'transparent'}` }}
+          />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <span style={{ fontSize: 26, fontWeight: 500, lineHeight: 1.15 }}>{me?.full_name}</span>
+          <span className="sub" style={{ fontSize: 15 }}>
+            {guest
+              ? [t('pass.guest'), me?.organization].filter(Boolean).join(' · ')
+              : [me?.tab_number && `${t('pass.tabNo')} ${me.tab_number}`, me?.department].filter(Boolean).join(' · ')}
+          </span>
+        </div>
+        {stay ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span className="caps" style={{ color: 'var(--c-light)', letterSpacing: '0.08em' }}>{t('bed.bed')}</span>
+            <span style={{ fontSize: 54, fontWeight: 300, lineHeight: 1, color: 'var(--c-yellow)', whiteSpace: 'nowrap' }}>{stay.bed.code}</span>
+            <span style={{ fontSize: 15 }}>{t('pass.building')} {stay.bed.building_code} · {t('pass.room')} {stay.bed.room_code}</span>
+            {stay.status === 'proposed' && <span style={{ color: 'var(--c-orange)', fontSize: 15 }}>{t('bed.proposed')}</span>}
+          </div>
+        ) : (
+          <div className="sub">{t('bed.none')}</div>
+        )}
+        <div className="worker-stats">
+          {stats.map(([label, value]) => (
+            <div key={label}>
+              <span className="sub" style={{ fontSize: 13 }}>{label}</span>
+              <span className="v">{value}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {stay && me && (
+        <Link to="qr" className="btn" style={{ textDecoration: 'none', gap: 10 }}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />
+            <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M20 20h.01M17 17h3v3" />
+          </svg>
+          {t('pass.showQr')}
+        </Link>
       )}
-      {bed?.partner && (
-        <Card title={t('bed.partner')}>
-          <PersonLine p={bed.partner} />
-        </Card>
-      )}
-      {bed && bed.roommates.length > 0 && (
-        <Card title={t('bed.roommates')}>
-          {bed.roommates.map((p) => <PersonLine key={p.id} p={p} />)}
-        </Card>
-      )}
-      {bed?.next_stay && (
-        <Card title={t('bed.next')}>
-          <div><b>{bed.next_stay.bed.code}</b> · {bed.next_stay.bed.room_code}, {bed.next_stay.bed.building_code}</div>
-          <div className="muted">{formatDate(bed.next_stay.date_from, i18n.language)} — {formatDate(bed.next_stay.date_to, i18n.language)}</div>
-        </Card>
+
+      {(bed?.partner || (bed?.roommates.length ?? 0) > 0 || nextBooking || bed?.next_stay) && (
+        <div className="worker-list">
+          {bed?.partner && <PersonRow p={bed.partner} caption={t('pass.partner')} />}
+          {bed?.roommates.map((p) => <PersonRow key={p.id} p={p} caption={t('pass.roommate')} />)}
+          {nextBooking?.session_info && (
+            <div className="worker-list-row">
+              <span className="worker-avatar" style={{ borderRadius: 12, fontWeight: 600 }}>{formatTime(nextBooking.session_info.starts_at, lang)}</span>
+              <div className="grow" style={{ display: 'flex', flexDirection: 'column' }}>
+                <span className="muted" style={{ fontSize: 14 }}>{t('pass.nextBooking')}</span>
+                <span style={{ fontWeight: 500 }}>{nextBooking.session_info.section.name}</span>
+              </div>
+            </div>
+          )}
+          {bed?.next_stay && (
+            <div className="worker-list-row">
+              <span className="worker-avatar" style={{ borderRadius: 12, fontWeight: 600 }}>{bed.next_stay.bed.code}</span>
+              <div className="grow" style={{ display: 'flex', flexDirection: 'column' }}>
+                <span className="muted" style={{ fontSize: 14 }}>{t('bed.next')}</span>
+                <span style={{ fontWeight: 500 }}>{shortDate(bed.next_stay.date_from, lang)} — {shortDate(bed.next_stay.date_to, lang)}</span>
+              </div>
+            </div>
+          )}
+        </div>
       )}
     </div>
   )

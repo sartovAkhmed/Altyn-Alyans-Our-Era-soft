@@ -290,6 +290,17 @@ def test_my_bed_for_worker(api_client_for, materials_db):
     body = client.get("/api/v1/my/bed", {"date": stay.date_from.isoformat()}).json()
     assert body["stay"]["id"] == stay.id
     assert "roommates" in body and "partner" in body
+    # Pass screen data: the worker's own profile.
+    assert body["me"]["type"] == "employee" and body["me"]["tab_number"] == stay.employee.tab_number
+    assert "shift" in body["me"] and "rotation_group" in body["me"]
+
+
+def test_my_bed_for_guest_has_own_profile(api_client_for, materials_db):
+    g = _guest("T-G-ME", org="ТестОрг")
+    client = api_client_for(role="guest", guest_booking=g)
+    body = client.get("/api/v1/my/bed", {"date": D1.isoformat()}).json()
+    assert body["me"]["type"] == "guest" and body["me"]["external_id"] == "T-G-ME"
+    assert body["me"]["organization"] == "ТестОрг" and body["me"]["date_from"] == D1.isoformat()
 
 
 # --------------------------------------------------------------------------- guests (RULES 1.5)

@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink } from 'react-router-dom'
-import { Logo } from '@/brand/components'
+import { NavLink, useLocation } from 'react-router-dom'
 
-/** Mobile shell for shift workers and guests: big fonts (>=18px), big buttons (>=56px). */
+const icon = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
+
+/** Mobile shell for shift workers and guests: big fonts (>=18px), big buttons (>=56px). Screens render their own header. */
 export function WorkerLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
+  const { pathname } = useLocation()
   const [online, setOnline] = useState(navigator.onLine)
   useEffect(() => {
     const on = () => setOnline(true)
@@ -17,23 +19,31 @@ export function WorkerLayout({ children }: { children: ReactNode }) {
       window.removeEventListener('offline', off)
     }
   }, [])
+  const fullscreen = pathname.endsWith('/qr')
   return (
-    <div className="worker-shell">
+    <div className="worker-shell" style={fullscreen ? { background: 'var(--c-black)' } : undefined}>
       {!online && (
         <div style={{ background: 'var(--c-dark)', color: 'var(--c-white)', padding: '10px 16px' }}>{t('offline')}</div>
       )}
-      <header className="worker-header">
-        <Logo variant="onLight" height={32} />
-      </header>
-      <div style={{ flex: 1, padding: 16 }}>{children}</div>
-      <nav className="worker-tabs">
-        <NavLink to="/m" end>
-          {t('nav.myBed')}
-        </NavLink>
-        <NavLink to="/m/schedule">{t('nav.schedule')}</NavLink>
-        <NavLink to="/m/bookings">{t('nav.myBookings')}</NavLink>
-        <NavLink to="/m/profile">{t('nav.profile')}</NavLink>
-      </nav>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{children}</div>
+      {!fullscreen && (
+        <div className="worker-tabbar">
+          <nav className="worker-tabs">
+            <NavLink to="/m" end>
+              <svg {...icon}><rect x="5" y="6" width="14" height="16" rx="2" /><path d="M10 2h4v4h-4zM9 16h6M12 10v2" /></svg>
+              {t('nav.pass')}
+            </NavLink>
+            <NavLink to="/m/sport">
+              <svg {...icon}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+              {t('nav.sport')}
+            </NavLink>
+            <NavLink to="/m/profile">
+              <svg {...icon}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+              {t('nav.profile')}
+            </NavLink>
+          </nav>
+        </div>
+      )}
     </div>
   )
 }
