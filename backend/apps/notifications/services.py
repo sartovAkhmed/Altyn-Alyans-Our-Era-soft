@@ -1,0 +1,62 @@
+"""Notifications: in-app + email via external provider (django-anymail). Used by all apps.
+
+Contract (stable, other apps depend on it):
+    notify(users, kind, payload, email=True) -> list[Notification]
+    notify_role(role, kind, payload, camp_id=None, email=True)
+
+`payload` is rendered by the client via i18n: {"title_key": "<ns>:<key>", "params": {...}, ...extra}.
+"""
+
+import logging
+from collections.abc import Iterable
+
+from django.conf import settings
+from django.core.mail import send_mail
+from django.utils import timezone
+
+from .models import Notification
+
+logger = logging.getLogger(__name__)
+
+
+def _render_email(n: Notification) -> tuple[str, str]:
+    payload = n.payload or {}
+    subject = payload.get("subject") or "Альянс Алтын: уведомление"
+    body = payload.get("text") or payload.get("title_key", "")
+    params = payload.get("params") or {}
+    if params:
+        body += "\n\n" + "\n".join(f"{k}: {v}" for k, v in params.items())
+    return subject, body
+
+
+def notify(users, kind: str, payload: dict, email: bool = True) -> list[Notification]:
+    if users is None:
+        return []
+    if not isinstance(users, Iterable) or hasattr(users, "pk"):
+        users = [users]
+    created = []
+    for user in users:
+        if user is None:
+            continue
+        n = Notification.objects.create(user=user, kind=kind, payload=payload or {})
+        created.append(n)
+        if email and user.email:
+            try:
+                subject, body = _render_email(n)
+                send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=False)
+                n.emailed_at = timezone.now()
+                n.save(update_fields=["emailed_at"])
+            except Exception:  # email provider failure must not break business operations
+                logger.exception("Email notification failed for user %s", user.pk)
+    return created
+
+
+def notify_role(role: str, kind: str, payload: dict, camp_id=None, email: bool = True) -> list[Notification]:
+    from django.db.models import Q
+
+    from apps.accounts.models import User
+
+    qs = User.objects.filter(role=role, is_active=True)
+    if camp_id is not None:
+        qs = qs.filter(Q(camp_id=camp_id) | Q(camp__isnull=True))
+    return notify(list(qs), kind, payload, email=email)
