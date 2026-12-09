@@ -125,6 +125,14 @@
 - `GET my/bed` (вахтовик/гость) → `{stay: Stay|null, next_stay: Stay|null, partner: Person|null, roommates: [Person]}`.
 - `GET my/floor` (вахтовик/гость) → карта этажа своей текущей (или ближайшей) койки в формате `floors/{id}/map`, но обезличенная: у коек только `state`, `code`, `booked`, `pending` и `mine`, без людей и проживаний; плюс `my_bed_id`, `my_room_id`. Нет койки → `{floor: null, rooms: [], my_bed_id: null, my_room_id: null}`.
 
+## Заявки (service_requests)
+
+- `GET service-requests?status=` → вахтовик и гость: свои заявки; комендант и суперадмин: заявки своего лагеря (суперадмин: `?camp=`). Элемент: `{id, category, description, status, location, has_photo, author_name, resolution_comment, created_at, updated_at, done_at}`. `category`: `broken|water_heat|cleaning|bedding|noise|other`, `status`: `accepted|in_progress|done|cancelled`.
+- `POST service-requests` (multipart: `category`, `description`, `photo` необязательно) — только вахтовик и гость. Нарушения: RQ1, RQ2, RQ4.
+- `POST service-requests/{id}/cancel` — автор, из «принята» (RQ3).
+- `POST service-requests/{id}/set-status {status, comment}` — комендант и суперадмин своего лагеря; только вперёд (RQ3).
+- `GET service-requests/{id}/photo` — файл фото, только автору и коменданту лагеря. Прямого публичного URL у фото нет.
+
 ## Прочее
 
 - `GET dashboard?camp=` → `{occupancy: [{camp_id, camp, building, beds, occupied, free}], arrivals_7d: [{date, arrivals, departures}], pending: {total, by_kind}, sport_today: [{session_id, name, starts_at, booked, capacity}], recent_audit: [AuditLog], occupancy_30d: [{date, occupied, total}], sport_weekly: [{week, attended, no_show}], import_funnel: {uploaded, allocated, pending}}`.

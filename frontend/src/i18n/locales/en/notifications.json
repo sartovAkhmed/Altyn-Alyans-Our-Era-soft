@@ -8,6 +8,8 @@
   "open": "Open",
   "markRead": "Mark read",
   "kinds": {
+    "request_new": "New request: {{category}} · {{location}}",
+    "request_status": "Request: {{category}} — status changed",
     "bed_assigned": "Bed {{bed}} assigned to you ({{date_from}} — {{date_to}})",
     "moved": "You were moved to another bed",
     "session_cancelled": "Session cancelled: {{name}}",

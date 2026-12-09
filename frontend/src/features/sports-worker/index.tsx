@@ -1,4 +1,4 @@
-// Worker and guest app mounted at /m/* inside WorkerLayout (bottom tabs: pass, sport, profile). Nested routes: index, qr, sport, sport/recurring, profile.
+// Worker and guest app mounted at /m/* inside WorkerLayout (bottom tabs: pass, sport, requests, profile). Nested routes: index, qr, sport, sport/recurring, requests, requests/new, profile.
 import { lazy } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, Route, Routes } from 'react-router-dom'
@@ -10,6 +10,8 @@ import QrPass from './QrPass'
 import Schedule from './Schedule'
 
 const Recurring = lazy(() => import('./Recurring'))
+const Requests = lazy(() => import('@/features/service-requests/Requests'))
+const NewRequest = lazy(() => import('@/features/service-requests/NewRequest'))
 
 function SyncBanner() {
   const { t } = useTranslation('worker')
@@ -38,6 +40,8 @@ export default function WorkerApp() {
         <Route path="sport/recurring" element={<Recurring />} />
         <Route path="schedule/*" element={<Navigate to="/m/sport" replace />} />
         <Route path="bookings" element={<Navigate to="/m/sport" replace />} />
+        <Route path="requests" element={<Requests />} />
+        <Route path="requests/new" element={<NewRequest />} />
         <Route path="profile" element={<Profile />} />
         <Route path="*" element={<Navigate to="/m" replace />} />
       </Routes>

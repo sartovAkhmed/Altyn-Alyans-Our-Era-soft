@@ -1,0 +1,67 @@
+{
+  "title": "Заявки",
+  "new": "Новая заявка",
+  "active": "Активные",
+  "finished": "Выполненные",
+  "emptyActive": "Активных заявок нет",
+  "today": "Сегодня",
+  "yesterday": "Вчера",
+  "back": "Назад",
+  "cancel": "Отменить заявку",
+  "cancelTitle": "Отменить заявку?",
+  "cancelConfirm": "Да, отменить",
+  "whatHappened": "Что случилось?",
+  "categoryLabel": "Категория",
+  "what": "Что именно",
+  "place": "Место",
+  "send": "Отправить заявку",
+  "needOnline": "Для заявки нужна связь с сервером",
+  "photo": {
+    "add": "Фото",
+    "remove": "Убрать фото",
+    "size": "Фото больше 5 МБ",
+    "type": "Нужен JPEG, PNG или WebP"
+  },
+  "category": {
+    "broken": "Сломалось",
+    "water_heat": "Вода, тепло",
+    "cleaning": "Уборка",
+    "bedding": "Постельное",
+    "noise": "Шум, сосед",
+    "other": "Другое"
+  },
+  "status": {
+    "accepted": "Принята",
+    "in_progress": "В работе",
+    "done": "Готово",
+    "cancelled": "Отменена"
+  },
+  "notify": {
+    "new": "Новая заявка: $t(requests:category.{{category}}) · {{location}}",
+    "status": {
+      "accepted": "Заявка «$t(requests:category.{{category}})» принята",
+      "in_progress": "Заявка «$t(requests:category.{{category}})» в работе",
+      "done": "Заявка «$t(requests:category.{{category}})» выполнена",
+      "cancelled": "Заявка «$t(requests:category.{{category}})» отменена"
+    }
+  },
+  "admin": {
+    "title": "Заявки вахтовиков",
+    "all": "Все",
+    "empty": "Заявок нет",
+    "created": "Создана",
+    "author": "Автор",
+    "place": "Место",
+    "category": "Категория",
+    "description": "Что случилось",
+    "status": "Статус",
+    "photo": "Фото",
+    "close": "Закрыть",
+    "comment": "Комментарий (необязательно)",
+    "confirm": "Подтвердить",
+    "to": {
+      "in_progress": "Взять в работу",
+      "done": "Выполнена"
+    }
+  }
+}

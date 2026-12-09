@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "apps.imports",
     "apps.sports",
     "apps.notifications",
+    "apps.service_requests",
     "apps.exports",
     "apps.dashboard",
 ]

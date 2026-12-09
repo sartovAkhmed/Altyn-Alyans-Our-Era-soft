@@ -109,6 +109,7 @@ Booking(id, session, user, seat_code?, status, created_offline, attended)
   UNIQUE(session, seat_code) WHERE status in (booked, pending)
 Interest(id, session, user, created_at)                                      # SP10
 
+ServiceRequest(id, user, camp, bed, location, category, description, photo, status[accepted|in_progress|done|cancelled], resolution_comment, handled_by, created_at, updated_at, done_at)
 Notification(id, user, kind, payload JSON, read_at, emailed_at)
 AuditLog(id, actor, action, object_type, object_id, before JSON, after JSON, reason, at)
 ExportTemplate(id, owner, report, fields JSON, format, filters JSON)

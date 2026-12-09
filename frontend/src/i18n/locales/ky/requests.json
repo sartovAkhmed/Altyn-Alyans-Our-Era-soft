@@ -1,0 +1,67 @@
+{
+  "title": "Арыздар",
+  "new": "Жаңы арыз",
+  "active": "Активдүү",
+  "finished": "Аткарылган",
+  "emptyActive": "Активдүү арыз жок",
+  "today": "Бүгүн",
+  "yesterday": "Кечээ",
+  "back": "Артка",
+  "cancel": "Арызды жокко чыгаруу",
+  "cancelTitle": "Арызды жокко чыгарасызбы?",
+  "cancelConfirm": "Ооба, жокко чыгаруу",
+  "whatHappened": "Эмне болду?",
+  "categoryLabel": "Категория",
+  "what": "Так эмне",
+  "place": "Орду",
+  "send": "Арызды жөнөтүү",
+  "needOnline": "Арыз үчүн серверге байланыш керек",
+  "photo": {
+    "add": "Сүрөт",
+    "remove": "Сүрөттү алып салуу",
+    "size": "Сүрөт 5 МБдан чоң",
+    "type": "JPEG, PNG же WebP керек"
+  },
+  "category": {
+    "broken": "Бузулду",
+    "water_heat": "Суу, жылуулук",
+    "cleaning": "Тазалоо",
+    "bedding": "Төшөк-орун",
+    "noise": "Ызы-чуу, кошуна",
+    "other": "Башка"
+  },
+  "status": {
+    "accepted": "Кабыл алынды",
+    "in_progress": "Иште",
+    "done": "Бүттү",
+    "cancelled": "Жокко чыгарылды"
+  },
+  "notify": {
+    "new": "Жаңы арыз: $t(requests:category.{{category}}) · {{location}}",
+    "status": {
+      "accepted": "«$t(requests:category.{{category}})» арызы кабыл алынды",
+      "in_progress": "«$t(requests:category.{{category}})» арызы иште",
+      "done": "«$t(requests:category.{{category}})» арызы аткарылды",
+      "cancelled": "«$t(requests:category.{{category}})» арызы жокко чыгарылды"
+    }
+  },
+  "admin": {
+    "title": "Вахтачылардын арыздары",
+    "all": "Баары",
+    "empty": "Арыз жок",
+    "created": "Түзүлдү",
+    "author": "Автор",
+    "place": "Орду",
+    "category": "Категория",
+    "description": "Эмне болду",
+    "status": "Статус",
+    "photo": "Сүрөт",
+    "close": "Жабуу",
+    "comment": "Комментарий (милдеттүү эмес)",
+    "confirm": "Ырастоо",
+    "to": {
+      "in_progress": "Ишке алуу",
+      "done": "Аткарылды"
+    }
+  }
+}

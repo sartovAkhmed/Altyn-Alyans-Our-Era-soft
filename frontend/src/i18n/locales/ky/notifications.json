@@ -8,6 +8,8 @@
   "open": "Ачуу",
   "markRead": "Окулду",
   "kinds": {
+    "request_new": "Жаңы арыз: {{category}} · {{location}}",
+    "request_status": "Арыз: {{category}} — статусу өзгөрдү",
     "bed_assigned": "Сизге {{bed}} керебети дайындалды ({{date_from}} — {{date_to}})",
     "moved": "Сиз башка керебетке көчүрүлдүңүз",
     "session_cancelled": "Сабак жокко чыгарылды: {{name}}",

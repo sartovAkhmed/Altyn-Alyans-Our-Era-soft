@@ -10,6 +10,8 @@ class NotificationKind(models.TextChoices):
     BOOKING_AUTO_CANCELLED = "booking_auto_cancelled", "Booking auto-cancelled"
     BOOKING_REJECTED = "booking_rejected", "Offline booking rejected"
     SEAT_FREED = "seat_freed", "Seat freed"
+    REQUEST_NEW = "request_new", "New service request"
+    REQUEST_STATUS = "request_status", "Service request status changed"
     UNKNOWN_EMAIL = "unknown_email", "Unknown email login"
     GENERIC = "generic", "Generic"
 

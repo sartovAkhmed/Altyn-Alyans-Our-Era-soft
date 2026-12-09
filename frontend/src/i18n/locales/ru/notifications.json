@@ -8,6 +8,8 @@
   "open": "Открыть",
   "markRead": "Прочитано",
   "kinds": {
+    "request_new": "Новая заявка: {{category}} · {{location}}",
+    "request_status": "Заявка: {{category}} — статус изменён",
     "bed_assigned": "Вам назначена койка {{bed}} ({{date_from}} — {{date_to}})",
     "moved": "Вас переселили",
     "session_cancelled": "Занятие отменено: {{name}}",
