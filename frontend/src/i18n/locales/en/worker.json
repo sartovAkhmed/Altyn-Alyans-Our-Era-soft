@@ -37,7 +37,9 @@
       "seats": "Choose a seat",
       "teams": "Choose a team and position",
       "gym": "Choose a machine"
-    }
+    },
+    "gym3d": "Gym in 3D",
+    "hintGym3d": "Tap a machine on a white mat. Red is taken. You can rotate."
   },
   "bed": {
     "title": "My bed",

@@ -9,6 +9,8 @@ export type Layout = {
   seats?: { code: string }[]
   teams?: { code: string; size: number }[]
   machines?: { code: string; name: string }[]
+  /** teams only: which 3D scene to show; older objects fall back to the object name. */
+  sport?: 'football' | 'volleyball'
 }
 
 export type SessionItem = {

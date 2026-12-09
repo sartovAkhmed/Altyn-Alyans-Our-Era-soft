@@ -95,3 +95,15 @@ export const canConfirm = (tpl: LayoutTemplate, seat: string | null) => !needsPi
 
 /** Backend weekdays: 0 = Monday .. 6 = Sunday. */
 export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const
+
+/** Teams 3D scene: explicit layout.sport wins; older objects are guessed from the name. */
+export function sportOf(objectName: string, layout?: Layout | null): 'football' | 'volleyball' {
+  if (layout?.sport === 'football' || layout?.sport === 'volleyball') return layout.sport
+  return /волей|volley/i.test(objectName) ? 'volleyball' : 'football'
+}
+
+/** Machines for the 3D gym: names from the layout, in the server's seat order. */
+export function gymMachines(layout: Layout | null | undefined, seats: string[] | undefined): { code: string; name: string }[] {
+  const names = new Map((layout?.machines ?? []).map((m) => [m.code, m.name]))
+  return (seats ?? [...names.keys()]).map((code) => ({ code, name: names.get(code) || code }))
+}

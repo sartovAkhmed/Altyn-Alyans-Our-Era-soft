@@ -69,3 +69,20 @@ describe('booking flow: 2 taps', () => {
     expect(flowReducer(st, { type: 'submit' }).step).toBe('submitting')
   })
 })
+
+describe('sport scene choice', () => {
+  it('explicit layout.sport wins over the object name', async () => {
+    const { sportOf, gymMachines } = await import('./helpers')
+    expect(sportOf('Волейбол', { sport: 'football' })).toBe('football')
+    expect(sportOf('Волейбол')).toBe('volleyball')
+    expect(sportOf('Поле')).toBe('football')
+    expect(gymMachines({ machines: [{ code: 'M1', name: 'Беговая дорожка' }] }, ['M1', 'M2'])).toEqual([{ code: 'M1', name: 'Беговая дорожка' }, { code: 'M2', name: 'M2' }])
+  })
+  it('gym machine model is picked by name', async () => {
+    const { machineKind } = await import('./gymArena')
+    expect(machineKind('Беговая дорожка')).toBe('treadmill')
+    expect(machineKind('Скамья для жима')).toBe('bench')
+    expect(machineKind('Силовая рама')).toBe('rack')
+    expect(machineKind('Кроссовер')).toBe('station')
+  })
+})

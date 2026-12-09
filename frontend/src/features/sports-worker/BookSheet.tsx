@@ -4,10 +4,11 @@ import { Badge, ErrorBox, Modal } from '@/brand/components'
 import { Button } from '@/brand/components'
 import { ApiError } from '@/api/client'
 import { formatDay, dayKey, formatTime } from './format'
-import { canConfirm, flowReducer, needsPicker, type FlowState } from './helpers'
+import { canConfirm, flowReducer, gymMachines, needsPicker, sportOf, type FlowState } from './helpers'
 import { errorText, useBook, useInterest, useSessionDetail } from './hooks'
 import { SeatPicker } from './SeatPicker'
 import { Arena3D } from './Arena3D'
+import { Gym3D } from './Gym3D'
 import type { SessionItem } from './types'
 
 /** Confirm sheet. Tap 1 (card button) opens it; tap 2 ("Записаться") confirms. */
@@ -68,7 +69,10 @@ export function BookSheet({ session, onClose }: { session: SessionItem; onClose:
             {detail.isLoading && <div className="muted">{t('loading')}</div>}
             {detail.error && <ErrorBox error={detail.error} />}
             {detail.data && tpl === 'teams' && (
-              <Arena3D objectName={session.object.name} seats={detail.data.seats ?? []} taken={detail.data.taken_seats ?? []} mine={session.my_booking?.seat_code ?? null} value={seat} onChange={(code) => dispatch({ type: 'pick', seat: code })} />
+              <Arena3D objectName={session.object.name} sport={sportOf(session.object.name, detail.data.layout)} seats={detail.data.seats ?? []} taken={detail.data.taken_seats ?? []} mine={session.my_booking?.seat_code ?? null} value={seat} onChange={(code) => dispatch({ type: 'pick', seat: code })} />
+            )}
+            {detail.data && tpl === 'gym' && (
+              <Gym3D machines={gymMachines(detail.data.layout, detail.data.seats)} taken={detail.data.taken_seats ?? []} mine={session.my_booking?.seat_code ?? null} value={seat} onChange={(code) => dispatch({ type: 'pick', seat: code })} />
             )}
             {detail.data && <SeatPicker template={tpl} layout={detail.data.layout} seats={detail.data.seats} taken={detail.data.taken_seats} value={seat} onChange={(code) => dispatch({ type: 'pick', seat: code })} />}
           </>

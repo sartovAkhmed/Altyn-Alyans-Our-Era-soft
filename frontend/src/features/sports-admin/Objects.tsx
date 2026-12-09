@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/app/auth'
 import { Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
 import { LayoutEditor } from './LayoutEditor'
-import { seatCodes } from '../sports-worker/helpers'
+import { gymMachines, seatCodes, sportOf } from '../sports-worker/helpers'
 
 const Arena3D = lazy(() => import('../sports-worker/Arena3D').then((m) => ({ default: m.Arena3D })))
+const Gym3D = lazy(() => import('../sports-worker/Gym3D').then((m) => ({ default: m.Gym3D })))
 const noop = () => {}
 import { useDeleteResource, useResource, useSaveResource, type Camp, type SportObject } from './api'
 import type { Layout, LayoutTemplate } from '../sports-worker/types'
@@ -35,7 +36,7 @@ export default function Objects() {
       <div className="so-grid">
         {objects.data?.map((o) => (
           <article key={o.id} className="so-card">
-            <TemplateThumb template={o.layout_template} />
+            <TemplateThumb template={o.layout_template} volleyball={o.layout_template === 'teams' && sportOf(o.name, o.layout) === 'volleyball'} />
             <div className="so-body">
               <div className="so-name">{o.name}</div>
               <div className="so-sub">{campName(o.camp)} · {t(`templates.${o.layout_template}`)}</div>
@@ -78,14 +79,23 @@ export default function Objects() {
               </Select>
             </Field>
             {original && original !== draft.layout_template && <div className="alert">SP16: {t('objects.sp16')}</div>}
-            <LayoutEditor template={draft.layout_template} layout={draft.layout} capacity={draft.capacity} onChange={(layout, capacity) => setDraft({ ...draft, layout, capacity })} />
+            <LayoutEditor template={draft.layout_template} layout={draft.layout} capacity={draft.capacity} objectName={draft.name} onChange={(layout, capacity) => setDraft({ ...draft, layout, capacity })} />
             {draft.layout_template === 'teams' && seatCodes('teams', draft.layout).length > 0 && (
               <div className="sheet-section">
                 <div className="sheet-section-title">{t('objects.preview3d')}</div>
                 <Suspense fallback={<Loading />}>
-                  <Arena3D objectName={draft.name} seats={seatCodes('teams', draft.layout)} taken={[]} mine={null} value={null} onChange={noop} />
+                  <Arena3D objectName={draft.name} sport={sportOf(draft.name, draft.layout)} seats={seatCodes('teams', draft.layout)} taken={[]} mine={null} value={null} onChange={noop} />
                 </Suspense>
                 <div className="muted" style={{ fontSize: 13 }}>{t('objects.preview3dHint')}</div>
+              </div>
+            )}
+            {draft.layout_template === 'gym' && seatCodes('gym', draft.layout).length > 0 && (
+              <div className="sheet-section">
+                <div className="sheet-section-title">{t('objects.preview3dGym')}</div>
+                <Suspense fallback={<Loading />}>
+                  <Gym3D machines={gymMachines(draft.layout, seatCodes('gym', draft.layout))} taken={[]} mine={null} value={null} onChange={noop} />
+                </Suspense>
+                <div className="muted" style={{ fontSize: 13 }}>{t('objects.preview3dGymHint')}</div>
               </div>
             )}
             <ErrorBox error={save.error} />
@@ -97,14 +107,14 @@ export default function Objects() {
 }
 
 /** Tiny schematic of the booking layout, so a hall and a field are told apart at a glance. */
-function TemplateThumb({ template }: { template: LayoutTemplate }) {
+function TemplateThumb({ template, volleyball }: { template: LayoutTemplate; volleyball?: boolean }) {
   return (
     <svg className={`so-thumb ${template}`} viewBox="0 0 120 72" aria-hidden>
       {template === 'teams' && (
         <>
           <rect x="4" y="4" width="112" height="64" rx="6" className="field" />
-          <line x1="60" y1="4" x2="60" y2="68" className="line" />
-          <circle cx="60" cy="36" r="10" className="line" fill="none" />
+          <line x1="60" y1="4" x2="60" y2="68" className={volleyball ? 'line bar' : 'line'} />
+          {!volleyball && <circle cx="60" cy="36" r="10" className="line" fill="none" />}
           {[0, 1, 2].map((i) => <circle key={`a${i}`} cx={26 + (i % 2) * 12} cy={18 + i * 18} r="4" className="dot a" />)}
           {[0, 1, 2].map((i) => <circle key={`b${i}`} cx={94 - (i % 2) * 12} cy={18 + i * 18} r="4" className="dot b" />)}
         </>

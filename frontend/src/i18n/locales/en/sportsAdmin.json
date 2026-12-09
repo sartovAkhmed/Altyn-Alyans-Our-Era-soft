@@ -27,7 +27,12 @@
     "size": "Players per team",
     "code": "Code",
     "machine": "Machine name",
-    "addMachine": "Add machine"
+    "addMachine": "Add machine",
+    "sport": "Sport",
+    "sports": {
+      "football": "Football",
+      "volleyball": "Volleyball"
+    }
   },
   "objects": {
     "title": "Objects",
@@ -38,7 +43,9 @@
     "new": "New object",
     "sp16": "The layout type can only change while nobody is booked on future sessions. Otherwise the server will refuse.",
     "preview3d": "How the worker will see it",
-    "preview3dHint": "Locker rooms and lockers come from the teams above. Change a number and the scene updates."
+    "preview3dHint": "Locker rooms and lockers come from the teams above. Change a number and the scene updates.",
+    "preview3dGym": "How the worker sees the gym",
+    "preview3dGymHint": "The model is picked by name: treadmill, bike, bench, rack, rower. Anything else is a cable station."
   },
   "templates": {
     "cards": "Cards",
