@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { FloorMap, MapBed, MapRoom } from '@/features/housing-shared'
-import { bedSlots, buildModel, roomState, shortCode, ROOM_D, ROOM_W } from './model'
+import { buildModel, roomFurniture, roomState, shortCode, ROOM_D, ROOM_W } from './model'
 
 const bed = (id: number, state: MapBed['state']): MapBed => ({ id, code: `B${id}`, number: id, state, is_assigned: false, partners: [], stay: null, next_stay: null })
 const room = (id: number, code: string, beds: MapBed[], status: MapRoom['status'] = 'active'): MapRoom => ({
@@ -57,14 +57,27 @@ describe('buildModel', () => {
   })
 })
 
-describe('bedSlots', () => {
-  test('beds stay inside the room footprint', () => {
-    const slots = bedSlots(room(1, '101', [bed(1, 'free'), bed(2, 'free'), bed(3, 'free'), bed(4, 'free')]))
-    expect(slots).toHaveLength(4)
-    for (const s of slots) {
-      expect(Math.abs(s.x) + s.w / 2).toBeLessThanOrEqual(ROOM_W / 2)
-      expect(Math.abs(s.z) + s.d / 2).toBeLessThanOrEqual(ROOM_D / 2)
+describe('roomFurniture', () => {
+  test('beds stay inside the room, headboards at the outer wall, away from the corridor', () => {
+    for (const side of ['top', 'bottom'] as const) {
+      for (const n of [1, 2, 3, 4, 6]) {
+        const f = roomFurniture(room(1, '101', Array.from({ length: n }, (_, i) => bed(i + 1, 'free'))), side)
+        expect(f.beds).toHaveLength(n)
+        expect(f.outer).toBe(side === 'top' ? -1 : 1)
+        for (const s of [...f.beds, ...f.nightstands, ...f.lockers]) {
+          expect(Math.abs(s.x) + s.w / 2).toBeLessThanOrEqual(ROOM_W / 2)
+          expect(Math.abs(s.z) + s.l / 2).toBeLessThanOrEqual(ROOM_D / 2)
+        }
+        expect(Math.sign(f.beds[0].z)).toBe(f.outer)
+      }
     }
+  })
+
+  test('two beds along opposite side walls with a nightstand each', () => {
+    const f = roomFurniture(room(1, '101', [bed(1, 'free'), bed(2, 'free')]), 'bottom')
+    expect(f.beds[0].x).toBeLessThan(0)
+    expect(f.beds[1].x).toBeGreaterThan(0)
+    expect(f.nightstands).toHaveLength(2)
   })
 })
 

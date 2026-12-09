@@ -2,20 +2,21 @@
 // Room positions reuse the floor-map layout (corridor with rooms on both sides), so 3D matches the flat plan.
 import { bedColors, colors } from '@/brand/tokens'
 import type { FloorMap, MapBed, MapRoom } from '@/features/housing-shared'
-import { bedColumns, computeLayout, type Side } from '@/features/floor-map/layout'
+import { computeLayout, type Side } from '@/features/floor-map/layout'
 
 export type RoomState = 'free' | 'partial' | 'full' | 'guest' | 'repair'
 export type ViewMode = 'occupancy' | 'shift'
 
-// Scene units (1 unit ≈ one room width).
+// Scene units (1 unit ≈ 3 m, one room width). Rooms share walls like a real floor plan.
 export const ROOM_W = 1
-export const ROOM_D = 0.78
-export const ROOM_H = 0.4
-export const GAP = 0.08
-export const CORRIDOR = 0.46
-export const SLAB = 0.06
-export const FLOOR_STEP = 0.62
-export const FLOOR_STEP_EXPLODED = 1.5
+export const ROOM_D = 1.2
+export const ROOM_H = 0.34 // wall height (cutaway, no ceiling)
+export const WALL = 0.03
+export const GAP = 0
+export const CORRIDOR = 0.42
+export const SLAB = 0.07
+export const FLOOR_STEP = 0.6
+export const FLOOR_STEP_EXPLODED = 1.35
 
 export type Room3D = {
   room: MapRoom
@@ -137,25 +138,51 @@ export const BED_FILL: Record<MapBed['state'], string> = {
   repair: bedColors.repair.fill,
 }
 
-export type BedSlot = { bed: MapBed; x: number; z: number; w: number; d: number }
+/** Rect on the room floor, relative to the room center. `l` runs along z (bed length), `w` along x. */
+export type Placed = { x: number; z: number; w: number; l: number }
+export type BedSlot = Placed & { bed: MapBed; /** +1: headboard towards +z, -1: towards -z. */ head: 1 | -1 }
+export type Furniture = { beds: BedSlot[]; nightstands: Placed[]; lockers: Placed[]; outer: 1 | -1 }
 
-/** Beds laid out inside a room footprint (same grid as the flat plan). Coordinates are relative to the room center. */
-export function bedSlots(room: MapRoom): BedSlot[] {
+const BED_W = 0.27
+const BED_L = 0.56
+const NIGHTSTAND = 0.12
+const LOCKER = { w: 0.13, l: 0.12 }
+
+/**
+ * Furniture like a real 2-person room: beds along the side walls with the headboard at the outer (window) wall,
+ * a nightstand next to each headboard, lockers by the door. Rooms with more beds get beds side by side,
+ * two rows when needed. Pure function — coordinates relative to the room center.
+ */
+export function roomFurniture(room: MapRoom, side: Side): Furniture {
+  const outer: 1 | -1 = side === 'top' ? -1 : 1 // outer wall: away from the corridor
   const beds = [...room.beds].sort((a, b) => a.number - b.number)
-  const cols = bedColumns(beds.length)
-  const rows = Math.max(1, Math.ceil(beds.length / cols))
-  const pad = 0.1
-  const g = 0.06
-  const cellW = (ROOM_W - 2 * pad - (cols - 1) * g) / cols
-  const cellD = (ROOM_D - 2 * pad - (rows - 1) * g) / rows
-  // A bed keeps bed-like proportions even in a single room.
-  const w = Math.min(cellW, 0.34)
-  const d = Math.min(cellD, 0.56)
-  return beds.map((bed, i) => {
+  const n = beds.length
+  const innerW = ROOM_W - 2 * WALL - 0.04
+  const innerD = ROOM_D - 2 * WALL
+  const cols = n <= 2 ? Math.max(1, n) : n <= 4 ? 2 : 3
+  const rows = Math.max(1, Math.ceil(n / cols))
+  const l = Math.min(BED_L, (innerD - 0.3) / rows - 0.03)
+  const w = Math.min(BED_W, (innerW - (cols - 1) * 0.04 - (cols <= 2 ? NIGHTSTAND * 2 : 0)) / cols)
+  const headZ = outer * (innerD / 2 - 0.01) // headboard touches the outer wall
+  const slots: BedSlot[] = beds.map((bed, i) => {
     const c = i % cols
     const r = Math.floor(i / cols)
-    return { bed, w, d, x: -ROOM_W / 2 + pad + c * (cellW + g) + cellW / 2, z: -ROOM_D / 2 + pad + r * (cellD + g) + cellD / 2 }
+    let x: number
+    if (cols === 1) x = -innerW / 2 + w / 2
+    else if (cols === 2) x = c === 0 ? -innerW / 2 + w / 2 : innerW / 2 - w / 2
+    else x = -innerW / 2 + w / 2 + c * ((innerW - w) / (cols - 1))
+    const z = headZ - outer * (l / 2 + r * (l + 0.05))
+    return { bed, x, z, w, l, head: outer }
   })
+  const nightstands: Placed[] =
+    cols <= 2 && rows === 1
+      ? slots.map((b) => ({ x: b.x + (b.x < 0 ? 1 : -1) * (b.w / 2 + NIGHTSTAND / 2 + 0.01), z: headZ - outer * (NIGHTSTAND / 2 + 0.01), w: NIGHTSTAND, l: NIGHTSTAND }))
+      : []
+  // Lockers by the corridor wall, right of the door.
+  const lockerZ = -outer * (innerD / 2 - LOCKER.l / 2 - 0.005)
+  const lockerX = innerW / 2 - LOCKER.w / 2 - 0.02
+  const lockers: Placed[] = n === 0 ? [] : Array.from({ length: Math.min(2, Math.max(1, Math.ceil(n / 2))) }, (_, i) => ({ x: lockerX - i * (LOCKER.w + 0.01), z: lockerZ, ...LOCKER }))
+  return { beds: slots, nightstands, lockers, outer }
 }
 
 /** Short room label for the 3D roof: "П1-203" → "203". */

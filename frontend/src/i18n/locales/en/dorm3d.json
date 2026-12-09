@@ -62,5 +62,12 @@
   "floorLine": "{{busy}} of {{total}} · {{free}} free",
   "female": "female",
   "hint": "Click a room to see beds and residents. Mouse wheel zooms, right button pans.",
-  "selected": "Selected"
+  "selected": "Selected room",
+  "legend": {
+    "free": "Free bed",
+    "occupied": "Occupied",
+    "partnerAway": "Partner on shift",
+    "guest": "Guest",
+    "repair": "Repair"
+  }
 }
