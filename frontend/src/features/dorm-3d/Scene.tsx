@@ -73,6 +73,7 @@ type Props = {
 // ---------- shared GPU resources (one geometry / material per kind for the whole scene) ----------
 
 const BOX = new THREE.BoxGeometry(1, 1, 1)
+const HEAD = new THREE.SphereGeometry(1, 16, 12)
 const roundedCache = new Map<string, THREE.BufferGeometry>()
 function rounded(w: number, h: number, d: number, r: number) {
   const key = [w, h, d, r].map((v) => v.toFixed(3)).join(':')
@@ -139,6 +140,9 @@ const M = {
   lockerLine: () => mat(colors.gray, { rough: 0.6 }),
   nightstand: () => mat(colors.gray, { rough: 0.7 }),
   rug: () => mat(colors.gray400, { rough: 1 }),
+  skin: () => mat(tint(colors.orange, 0.3), { rough: 0.8 }),
+  hair: () => mat(colors.darkGray, { rough: 0.9 }),
+  shirt: () => mat(colors.white, { rough: 0.9 }),
 }
 
 /** Room floor tinted by the room state: the whole building reads at a glance before any zoom. */
@@ -233,10 +237,9 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
       />
       <directionalLight position={[6, 3, -6]} intensity={0.3} color={colors.yellowSoft} />
 
-      <BrandGrid size={Math.ceil(model.width * 1.5 + 6)} />
       <ContactShadows position={[0, -0.004, 0]} frames={1} opacity={0.3} scale={model.width * 1.6} blur={2.6} far={5} />
 
-      {/* Double click: fly closer to the clicked point. */}
+      {/* Double click on the ground, a slab or the corridor: fly closer to that point (a room opens on a single click). */}
       <group
         onDoubleClick={(e) => {
           e.stopPropagation()
@@ -246,6 +249,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
           void c.dolly(c.distance * 0.45, true)
         }}
       >
+      <BrandGrid size={Math.ceil(model.width * 1.5 + 6)} />
       {model.floors.map((f, i) => (
         <FloorGroup key={f.id} pins={pins} floor={f} targetY={floorY(i, exploded)} ghost={ghostIndex >= 0 && ghostIndex !== i} focusRoom={focus?.room.room.id ?? null} {...props} />
       ))}
@@ -687,7 +691,7 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selected
   const capY = H + 0.002
 
   return (
-    <group position={[r.x, 0, r.z]} onClick={click} onPointerOver={over} onPointerOut={out}>
+    <group position={[r.x, 0, r.z]} onClick={click} onDoubleClick={(e) => e.stopPropagation()} onPointerOver={over} onPointerOut={out}>
       {/* Floor */}
       <Block p={[0, 0.006, 0]} s={[W, 0.012, D]} m={repair ? M.floorRepair() : highlight ? M.floor() : ROOM_FLOOR[r.state]()} />
 
@@ -870,6 +874,8 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
   const y0 = 0.008 // outline just above the status plate
 
   const status = dim ? colors.gray200 : BED_STATUS[look]
+  // A person in the bed shows that it is taken; an empty made bed is booked; a bare mattress is free.
+  const sleeper = !bare && (s.bed.state === 'occupied' || s.bed.state === 'guest')
   const made = !!blanket || look === 'booked' // booked: fresh linen and a pillow, nobody under the blanket yet
   const proposed = look === 'pending' && !dim
   const lit = highlight != null && !dim
@@ -910,17 +916,36 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
           {made && (
             <mesh geometry={rounded(w * 0.7, 0.032, 0.085, 0.015)} material={M.linen()} position={[0, mattY + mattH / 2 + 0.012, hz - head * 0.075]} castShadow />
           )}
-          {blanket && (
+          {blanket && sleeper && (
             <>
-              {/* Blanket: a band across the middle, draped over both sides */}
+              {/* Someone sleeps here: a blanket up to the shoulders, a body under it and a head on the pillow. */}
               <mesh
-                geometry={rounded(w + 0.014, mattH + 0.012, l * 0.34, 0.008)}
+                geometry={rounded(w + 0.014, mattH + 0.012, l * 0.7, 0.008)}
                 material={mat(blanket, { rough: 0.95 })}
-                position={[0, mattY + 0.002, fz + head * l * 0.36]}
+                position={[0, mattY + 0.002, fz + head * l * 0.35]}
                 castShadow
                 receiveShadow
               />
+              <mesh
+                geometry={rounded(w * 0.62, 0.05, l * 0.56, 0.022)}
+                material={mat(blanket, { rough: 0.95 })}
+                position={[0, mattY + mattH / 2 + 0.02, fz + head * l * 0.38]}
+                castShadow
+              />
+              {/* Shoulders peeking out of the blanket, then the head with dark hair towards the pillow. */}
+              <mesh geometry={rounded(w * 0.6, 0.04, 0.07, 0.018)} material={M.shirt()} position={[0, mattY + mattH / 2 + 0.02, fz + head * (l * 0.7 + 0.02)]} castShadow />
+              <mesh geometry={HEAD} material={M.skin()} position={[0, mattY + mattH / 2 + 0.05, hz - head * 0.125]} scale={0.05} castShadow />
+              <mesh geometry={HEAD} material={M.hair()} position={[0, mattY + mattH / 2 + 0.06, hz - head * 0.105]} scale={[0.049, 0.042, 0.04]} castShadow />
             </>
+          )}
+          {blanket && !sleeper && (
+            // The owner is away on shift: the blanket lies folded at the foot, the bed is kept for them.
+            <mesh
+              geometry={rounded(w * 0.88, 0.032, l * 0.17, 0.01)}
+              material={mat(blanket, { rough: 0.95 })}
+              position={[0, mattY + mattH / 2 + 0.016, fz + head * l * 0.13]}
+              castShadow
+            />
           )}
         </>
       )}
@@ -1020,7 +1045,7 @@ function BedTag({ text, dot, mine, selected }: { text: string; dot: string; mine
   const bg = mine ? colors.orange : selected ? colors.black : colors.white
   const fg = mine || selected ? colors.white : colors.black
   return (
-    <Billboard position={[0, 0.27, 0]}>
+    <Billboard position={[0, 0.36, 0]}>
       <mesh geometry={rounded(w, h, 0.004, h / 2 - 0.001)} renderOrder={10}>
         <meshBasicMaterial color={bg} depthTest={false} transparent />
       </mesh>

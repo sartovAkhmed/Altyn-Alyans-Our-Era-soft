@@ -176,7 +176,7 @@ export function BuildingPanel({ model, focusFloor, onFocus }: { model: Building3
   )
 }
 
-/** A bed seen from above in the color of its state: the same picture as the plate under the bed in 3D. */
+/** A bed seen from above in the color of its state, with a sleeper when it is taken: the same picture as in 3D. */
 export function BedIcon({ look, size = 22 }: { look: BedLook; size?: number }) {
   const fill = BED_STATUS[look]
   const dashed = look === 'pending'
@@ -184,7 +184,18 @@ export function BedIcon({ look, size = 22 }: { look: BedLook; size?: number }) {
     <svg className="d3-bed-icon" width={size} height={size} viewBox="0 0 22 22" aria-hidden>
       <rect x="1.5" y="1.5" width="19" height="19" rx="5" fill={fill} stroke={dashed ? colors.orange : 'none'} strokeWidth={dashed ? 1.5 : 0} strokeDasharray={dashed ? '3 2' : undefined} />
       <rect x="6" y="4.5" width="10" height="13" rx="2.5" fill={colors.white} opacity={look === 'repair' ? 0.35 : 0.9} />
-      <rect x="7.5" y="6" width="7" height="2.6" rx="1.3" fill={fill} opacity={0.55} />
+      {look === 'occupied' || look === 'guest' ? (
+        // Someone in the bed: a head on the pillow and a blanket.
+        <>
+          <circle cx="11" cy="7.6" r="2.5" fill={fill} />
+          <rect x="6" y="10.5" width="10" height="7" rx="2.5" fill={fill} />
+        </>
+      ) : (
+        <>
+          <rect x="7.5" y="6" width="7" height="2.6" rx="1.3" fill={fill} opacity={0.55} />
+          {look === 'partner_away' && <rect x="6" y="14.5" width="10" height="3" rx="1.5" fill={fill} />}
+        </>
+      )}
     </svg>
   )
 }
