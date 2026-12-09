@@ -12,8 +12,15 @@
     "bed": "Койка",
     "noBed": "Без койки"
   },
-  "shiftShort": { "DAY": "день", "NIGHT": "ночь" },
-  "stayStatus": { "proposed": "Предложено", "confirmed": "Подтверждено", "cancelled": "Отменено" },
+  "shiftShort": {
+    "DAY": "день",
+    "NIGHT": "ночь"
+  },
+  "stayStatus": {
+    "proposed": "Предложено",
+    "confirmed": "Подтверждено",
+    "cancelled": "Отменено"
+  },
   "bedState": {
     "free": "Свободна",
     "occupied": "Занята",
@@ -71,7 +78,9 @@
     "floor": "Этаж",
     "floorN": "Этаж {{n}}",
     "choose": "— выберите —",
-    "female": "женский"
+    "female": "женский",
+    "on": "на",
+    "where": "Где смотрим"
   },
   "decisionKind": {
     "newcomer": "Новички",
@@ -83,5 +92,8 @@
     "guest_shortage": "Не хватает мест гостям"
   },
   "contested": "Спорное",
-  "dates": { "from": "Заезд", "to": "Выезд" }
+  "dates": {
+    "from": "Заезд",
+    "to": "Выезд"
+  }
 }

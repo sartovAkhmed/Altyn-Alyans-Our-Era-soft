@@ -6,8 +6,12 @@
   "noRooms": "No rooms on this floor",
   "corridor": "corridor",
   "proposedOnFloor": "Proposals on floor: {{count}}",
-  "room": { "capacityTitle": "Occupied / beds" },
-  "legend": { "allowed": "Allowed bed" },
+  "room": {
+    "capacityTitle": "Occupied / beds"
+  },
+  "legend": {
+    "allowed": "Allowed bed"
+  },
   "filters": {
     "shift": "Shift",
     "sex": "Sex",
@@ -59,5 +63,16 @@
     "title": "Confirm all proposals",
     "text": "All regular proposals of the camp will be confirmed. Disputed cases stay in “Needs decision”.",
     "done": "Confirmed: {{count}}"
-  }
+  },
+  "lens": {
+    "title": "Highlight",
+    "all": "All",
+    "day": "Day",
+    "night": "Night",
+    "male": "M",
+    "female": "F",
+    "anyDept": "Any department"
+  },
+  "hint": "Pick a person on the left — allowed beds turn green. Drag a resident to another bed to move them.",
+  "floorTaken": "of {{total}} beds taken on this floor · {{free}} free"
 }

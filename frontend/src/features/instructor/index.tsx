@@ -2,7 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { api } from '@/api/client'
 import { useAuth } from '@/app/auth'
 import { Badge, Button, Card, EmptyState, ErrorBox, Loading, PageHeader } from '@/brand/components'
@@ -50,6 +50,7 @@ function SessionsList() {
 
 function RosterPage() {
   const { t, i18n } = useTranslation('instructor')
+  const { pathname } = useLocation()
   const { id } = useParams()
   const sid = Number(id)
   const { me } = useAuth()
@@ -79,7 +80,7 @@ function RosterPage() {
   const toggle = (b: RosterBooking, v: Attendance) => setEdits({ ...edits, [b.id]: v })
   return (
     <>
-      <Link to="/instructor">← {t('back')}</Link>
+      <Link to={pathname.replace(/\/session\/.*$/, '')}>← {t('back')}</Link>
       <PageHeader title={typeof session.section === 'object' ? session.section.name : t('roster')} subtitle={`${formatDateTime(session.starts_at, i18n.language)} – ${formatTime(session.ends_at, i18n.language)}`} />
       {outside && (
         <div className="alert" style={{ marginBottom: 16, borderLeftColor: 'var(--c-orange)' }}>

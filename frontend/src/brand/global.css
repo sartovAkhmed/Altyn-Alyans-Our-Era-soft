@@ -496,3 +496,30 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--c-orange); wid
 .d3-preview-legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .night-legend-tip { margin-left: auto; color: var(--c-light); }
 .view-switch { align-self: flex-start; width: max-content; max-width: 100%; }
+
+/* «Общежитие» top line: the title is the place you look at — camp / building / floor on a date. */
+.dorm-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin-bottom: 20px; }
+.dorm-bar-where { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dorm-bar-title { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-gray); margin: 0; line-height: 1.4; }
+.dorm-bar-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px; }
+.addr { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px; }
+.addr-select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font: inherit; font-size: 34px; font-weight: 300; letter-spacing: -0.03em; line-height: 1.15; color: var(--c-black); padding: 0 26px 2px 6px; margin-left: -6px; border-radius: var(--r-md); cursor: pointer; max-width: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23646464' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-size: 16px; background-position: right 4px center; transition: background-color .12s; }
+.addr-select:hover { background-color: var(--c-gray-200); }
+.addr-select:focus-visible { outline: 2px solid var(--c-orange); outline-offset: 0; }
+.addr-sep { font-size: 30px; font-weight: 200; color: var(--c-light); padding: 0 6px 0 2px; }
+.addr-date { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 6px 0 12px; border-radius: var(--r-pill); background: var(--c-white); border: 1px solid var(--c-gray-200); font-size: 14px; color: var(--c-gray); align-self: center; }
+.addr-date:hover { border-color: var(--c-gray-400); }
+.addr-date input { border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--c-black); padding: 0; outline: none; }
+.view-switch { margin-bottom: 0; align-self: flex-end; }
+.view-switch button { padding: 6px 14px 6px 6px; gap: 8px; }
+.view-switch-ico { width: 28px; height: 28px; }
+@media (max-width: 640px) { .addr-select { font-size: 24px; } .addr-sep { font-size: 22px; } }
+
+/* Compact segmented buttons for in-card filters. */
+.seg-sm { display: inline-flex; padding: 3px; gap: 2px; border-radius: var(--r-md); background: var(--c-gray-100); border: 1px solid var(--c-gray-200); }
+.seg-sm button { height: 30px; padding: 0 11px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: var(--c-gray); cursor: pointer; }
+.seg-sm button:hover { color: var(--c-black); }
+.seg-sm button[aria-pressed='true'] { background: var(--c-white); color: var(--c-black); box-shadow: 0 1px 2px #0000001f; }
+.addr-select { field-sizing: content; min-width: 2ch; }

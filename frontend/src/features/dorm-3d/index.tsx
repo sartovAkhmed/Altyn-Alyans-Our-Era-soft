@@ -5,7 +5,7 @@ import { useQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '@/api/client'
-import { ErrorBox, Field, Loading, EmptyState } from '@/brand/components'
+import { ErrorBox, Loading, EmptyState } from '@/brand/components'
 import {
   StructureSelect,
   housingKeys,
@@ -17,7 +17,7 @@ import {
   type FloorMap,
   type MapBed,
   type StructureValue,
-  ViewSwitch,
+  DormBar,
 } from '@/features/housing-shared'
 import { bedLook, buildModel, shortCode, type Room3D, type ViewMode } from './model'
 import { RoomPanel, BuildingPanel, Legend } from './Panels'
@@ -88,30 +88,15 @@ export default function Dorm3DPage() {
 
   return (
     <div className="d3-page">
-      <ViewSwitch />
-      <div className="d3-head">
-        <div className="d3-title">
-          <div className="label-accent">{t('kicker')}</div>
-          <h1>{t('title')}</h1>
-          <div className="muted">{t('subtitle')}</div>
-        </div>
-        <div className="d3-filters">
-          <StructureSelect value={sel} onChange={onStructure} levels="building" />
-          <Field label={t('date')}>
-            <input
-              type="date"
-              className="input"
-              value={date}
-              onChange={(e) => {
-                const next = new URLSearchParams(params)
-                if (e.target.value) next.set('date', e.target.value)
-                else next.delete('date')
-                setParams(next, { replace: true })
-              }}
-            />
-          </Field>
-        </div>
-      </div>
+      <DormBar
+        where={<StructureSelect variant="address" value={sel} onChange={onStructure} levels="building" />}
+        date={date}
+        onDate={(d) => {
+          const next = new URLSearchParams(params)
+          next.set('date', d)
+          setParams(next, { replace: true })
+        }}
+      />
 
       <div className="d3-toolbar">
         <div className="tabs" role="tablist" aria-label={t('mode.label')}>

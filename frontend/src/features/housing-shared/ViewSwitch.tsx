@@ -21,13 +21,11 @@ export function ViewSwitch() {
           type="button"
           role="tab"
           aria-selected={pathname.startsWith(v.to)}
+          title={t(`dormViews.${v.key}Hint`)}
           onClick={() => navigate(date ? `${v.to}?date=${date}` : v.to)}
         >
           <span className={`view-switch-ico ${v.key}`} aria-hidden />
-          <span>
-            <b>{t(`dormViews.${v.key}`)}</b>
-            <small>{t(`dormViews.${v.key}Hint`)}</small>
-          </span>
+          <b>{t(`dormViews.${v.key}`)}</b>
         </button>
       ))}
     </div>

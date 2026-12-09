@@ -12,8 +12,15 @@
     "bed": "Керебет",
     "noBed": "Керебети жок"
   },
-  "shiftShort": { "DAY": "күндүз", "NIGHT": "түнкү" },
-  "stayStatus": { "proposed": "Сунушталды", "confirmed": "Ырасталды", "cancelled": "Жокко чыгарылды" },
+  "shiftShort": {
+    "DAY": "күндүз",
+    "NIGHT": "түнкү"
+  },
+  "stayStatus": {
+    "proposed": "Сунушталды",
+    "confirmed": "Ырасталды",
+    "cancelled": "Жокко чыгарылды"
+  },
   "bedState": {
     "free": "Бош",
     "occupied": "Ээленген",
@@ -71,7 +78,9 @@
     "floor": "Кабат",
     "floorN": "{{n}}-кабат",
     "choose": "— тандаңыз —",
-    "female": "аялдар"
+    "female": "аялдар",
+    "on": "күнү",
+    "where": "Кайда"
   },
   "decisionKind": {
     "newcomer": "Жаңы келгендер",
@@ -83,5 +92,8 @@
     "guest_shortage": "Конокторго орун жетишпейт"
   },
   "contested": "Талаштуу",
-  "dates": { "from": "Келүү", "to": "Кетүү" }
+  "dates": {
+    "from": "Келүү",
+    "to": "Кетүү"
+  }
 }

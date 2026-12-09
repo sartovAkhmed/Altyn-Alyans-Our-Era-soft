@@ -101,10 +101,10 @@
   },
   "dormViews": {
     "label": "Dormitory view",
-    "plan": "Floor plan",
-    "planHint": "house and move people",
-    "model": "Building in 3D",
-    "modelHint": "see the whole building"
+    "plan": "Plan",
+    "planHint": "Floor plan: house and move people",
+    "model": "3D",
+    "modelHint": "Building in 3D: the whole block"
   },
   "navHint": {
     "dashboard": "Today at a glance",

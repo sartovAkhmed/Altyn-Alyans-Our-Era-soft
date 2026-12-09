@@ -12,8 +12,15 @@
     "bed": "Bed",
     "noBed": "No bed"
   },
-  "shiftShort": { "DAY": "day", "NIGHT": "night" },
-  "stayStatus": { "proposed": "Proposed", "confirmed": "Confirmed", "cancelled": "Cancelled" },
+  "shiftShort": {
+    "DAY": "day",
+    "NIGHT": "night"
+  },
+  "stayStatus": {
+    "proposed": "Proposed",
+    "confirmed": "Confirmed",
+    "cancelled": "Cancelled"
+  },
   "bedState": {
     "free": "Free",
     "occupied": "Occupied",
@@ -71,7 +78,9 @@
     "floor": "Floor",
     "floorN": "Floor {{n}}",
     "choose": "— choose —",
-    "female": "female"
+    "female": "female",
+    "on": "on",
+    "where": "Location"
   },
   "decisionKind": {
     "newcomer": "Newcomers",
@@ -83,5 +92,8 @@
     "guest_shortage": "Guest shortage"
   },
   "contested": "Disputed",
-  "dates": { "from": "Check-in", "to": "Check-out" }
+  "dates": {
+    "from": "Check-in",
+    "to": "Check-out"
+  }
 }

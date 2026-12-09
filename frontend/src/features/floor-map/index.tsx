@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
-import { Badge, Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader } from '@/brand/components'
+import { Badge, Button, EmptyState, ErrorBox, Loading, Modal } from '@/brand/components'
 import {
   BedCard,
   StructureSelect,
@@ -29,7 +29,7 @@ import {
   type PersonFilters,
   type Stay,
   type StructureValue,
-  ViewSwitch,
+  DormBar,
 } from '@/features/housing-shared'
 import { useCandidates, useFloorMap, useLocatePerson, usePersonLookup } from './api'
 import type { BedContext } from './bedStyle'
@@ -290,79 +290,19 @@ export default function FloorMapPage() {
   )
 
   const floor = map.data?.floor
+  const floorStats = useMemo(() => {
+    if (!map.data) return null
+    const beds = map.data.rooms.flatMap((r) => r.beds)
+    return { total: beds.length, taken: beds.filter((b) => b.stay).length }
+  }, [map.data])
 
   return (
     <div>
-      <ViewSwitch />
-      <PageHeader
-        title={t('title')}
-        subtitle={t('subtitle')}
-        actions={
-          <div className="row">
-            <Button
-              variant={groupMode ? 'accent' : 'secondary'}
-              onClick={() => {
-                setGroupMode((g) => !g)
-                setGroup([])
-                setPairs({})
-              }}
-            >
-              {groupMode ? t('group.exit') : t('group.enter')}
-            </Button>
-            <Button onClick={() => setBulkOpen(true)} disabled={campId == null}>
-              {t('confirmAll')}
-            </Button>
-          </div>
-        }
+      <DormBar
+        where={<StructureSelect variant="address" value={structure} onChange={setStructure} autoSelect={!personRef || hasFloorParam} />}
+        date={date}
+        onDate={(d) => patchParams({ date: d })}
       />
-
-      <div className="fm-toolbar">
-        <StructureSelect value={structure} onChange={setStructure} autoSelect={!personRef || hasFloorParam} />
-        <Field label={t('common:date')}>
-          <input className="input" type="date" value={date} onChange={(e) => e.target.value && patchParams({ date: e.target.value })} />
-        </Field>
-        <Field label={t('filters.shift')}>
-          <select className="select" value={filters.shift ?? ''} onChange={(e) => setFilters((f) => ({ ...f, shift: e.target.value || undefined }))}>
-            <option value="">{t('common:all')}</option>
-            <option value="DAY">{t('common:shift.DAY')}</option>
-            <option value="NIGHT">{t('common:shift.NIGHT')}</option>
-          </select>
-        </Field>
-        <Field label={t('filters.sex')}>
-          <select className="select" value={filters.sex ?? ''} onChange={(e) => setFilters((f) => ({ ...f, sex: e.target.value || undefined }))}>
-            <option value="">{t('common:all')}</option>
-            <option value="M">{t('filters.male')}</option>
-            <option value="F">{t('filters.female')}</option>
-          </select>
-        </Field>
-        <Field label={t('filters.department')}>
-          <select
-            className="select"
-            value={filters.department ?? ''}
-            onChange={(e) => setFilters((f) => ({ ...f, department: e.target.value || undefined }))}
-          >
-            <option value="">{t('common:all')}</option>
-            {departments.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label={t('filters.search')}>
-          <input
-            className="input"
-            placeholder={t('filters.searchPlaceholder')}
-            value={filters.q ?? ''}
-            onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))}
-          />
-        </Field>
-        {filtering && (
-          <Button variant="ghost" size="sm" onClick={() => setFilters({})}>
-            {t('filters.reset')}
-          </Button>
-        )}
-      </div>
 
       <div className="fm-layout">
         <PendingPanel
@@ -416,16 +356,69 @@ export default function FloorMapPage() {
           )}
           <ErrorBox error={candidates.error} />
 
-          {floor && (
-            <div className="fm-floor-head">
-              <h2 style={{ margin: 0 }}>
-                {floor.building.code} · {t('housing:select.floorN', { n: floor.number })}
-              </h2>
-              {floor.is_female && <Badge tone="orange">{t('housing:bedState.femaleFloor')}</Badge>}
-              <span className="grow" />
-              {proposedOnFloor > 0 && <Badge tone="yellow">{t('proposedOnFloor', { count: proposedOnFloor })}</Badge>}
+          <div className="fm-floor-head">
+            {floorStats && (
+              <div className="fm-floor-stat">
+                <b>{floorStats.taken}</b>
+                <span>{t('floorTaken', { total: floorStats.total, free: floorStats.total - floorStats.taken })}</span>
+              </div>
+            )}
+            {floor?.is_female && <Badge tone="orange">{t('housing:bedState.femaleFloor')}</Badge>}
+            {proposedOnFloor > 0 && <Badge tone="yellow">{t('proposedOnFloor', { count: proposedOnFloor })}</Badge>}
+            <span className="grow" />
+            <Button
+              size="sm"
+              variant={groupMode ? 'accent' : 'secondary'}
+              onClick={() => {
+                setGroupMode((g) => !g)
+                setGroup([])
+                setPairs({})
+              }}
+            >
+              {groupMode ? t('group.exit') : t('group.enter')}
+            </Button>
+            <Button size="sm" onClick={() => setBulkOpen(true)} disabled={campId == null}>
+              {t('confirmAll')}
+            </Button>
+          </div>
+
+          <div className="fm-lens" role="group" aria-label={t('lens.title')}>
+            <span className="fm-lens-label">{t('lens.title')}</span>
+            <label className="fm-lens-search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+              <input
+                placeholder={t('filters.searchPlaceholder')}
+                aria-label={t('filters.search')}
+                value={filters.q ?? ''}
+                onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))}
+              />
+            </label>
+            <div className="seg-sm" role="group" aria-label={t('filters.shift')}>
+              {([['', 'all'], ['DAY', 'day'], ['NIGHT', 'night']] as const).map(([v, k]) => (
+                <button key={k} type="button" aria-pressed={(filters.shift ?? '') === v} onClick={() => setFilters((f) => ({ ...f, shift: v || undefined }))}>{t(`lens.${k}`)}</button>
+              ))}
             </div>
-          )}
+            <div className="seg-sm" role="group" aria-label={t('filters.sex')}>
+              {([['', 'all'], ['M', 'male'], ['F', 'female']] as const).map(([v, k]) => (
+                <button key={k} type="button" aria-pressed={(filters.sex ?? '') === v} title={v ? t(`filters.${k}`) : undefined} onClick={() => setFilters((f) => ({ ...f, sex: v || undefined }))}>{t(`lens.${k}`)}</button>
+              ))}
+            </div>
+            <select
+              className="fm-lens-select"
+              aria-label={t('filters.department')}
+              value={filters.department ?? ''}
+              onChange={(e) => setFilters((f) => ({ ...f, department: e.target.value || undefined }))}
+            >
+              <option value="">{t('lens.anyDept')}</option>
+              {departments.map((d) => <option key={d} value={d}>{d}</option>)}
+            </select>
+            {filtering && (
+              <Button variant="ghost" size="sm" onClick={() => setFilters({})}>
+                {t('filters.reset')}
+              </Button>
+            )}
+          </div>
+
           {structure.floor == null && <EmptyState>{t('chooseFloor')}</EmptyState>}
           {map.isLoading && <Loading />}
           <ErrorBox error={map.error} />
@@ -441,8 +434,9 @@ export default function FloorMapPage() {
               onDrop={onDrop}
             />
           )}
-          <div style={{ marginTop: 12 }}>
+          <div className="fm-foot">
             <Legend />
+            <p className="fm-hint">{t('hint')}</p>
           </div>
         </div>
       </div>

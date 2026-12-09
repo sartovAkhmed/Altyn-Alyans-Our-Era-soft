@@ -39,6 +39,7 @@ export function StructureSelect({
   levels = 'floor',
   allowAllBuildings = false,
   autoSelect = true,
+  variant = 'fields',
 }: {
   value: StructureValue
   onChange: (v: StructureValue) => void
@@ -46,6 +47,8 @@ export function StructureSelect({
   allowAllBuildings?: boolean
   /** Off while the page resolves the selection itself (e.g. locating a person from a link). */
   autoSelect?: boolean
+  /** "address": one line «Лагерь / Корпус / Этаж» without field labels, used as the page title. */
+  variant?: 'fields' | 'address'
 }) {
   const { t } = useTranslation('housing')
   const { me } = useAuth()
@@ -68,6 +71,40 @@ export function StructureSelect({
     if (!autoSelect || levels !== 'floor' || value.floor != null || !floors.data?.length) return
     onChange({ ...value, floor: floors.data[0].id })
   }, [autoSelect, floors.data, value, levels, onChange])
+
+  if (variant === 'address') {
+    return (
+      <div className="addr" role="group" aria-label={t('select.where')}>
+        <select className="addr-select" aria-label={t('select.camp')} value={value.camp ?? ''} onChange={(e) => onChange({ camp: num(e.target.value), building: null, floor: null })}>
+          {value.camp == null && <option value="">{t('select.camp')}</option>}
+          {camps.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        {levels !== 'camp' && (
+          <>
+            <span className="addr-sep" aria-hidden>/</span>
+            <select className="addr-select" aria-label={t('select.building')} value={value.building ?? ''} onChange={(e) => onChange({ ...value, building: num(e.target.value), floor: null })}>
+              <option value="">{allowAllBuildings ? t('common:all') : t('select.building')}</option>
+              {buildings.data?.map((b) => <option key={b.id} value={b.id}>{b.code}</option>)}
+            </select>
+          </>
+        )}
+        {levels === 'floor' && (
+          <>
+            <span className="addr-sep" aria-hidden>/</span>
+            <select className="addr-select" aria-label={t('select.floor')} value={value.floor ?? ''} onChange={(e) => onChange({ ...value, floor: num(e.target.value) })}>
+              {value.floor == null && <option value="">{t('select.floor')}</option>}
+              {floors.data?.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {t('select.floorN', { n: f.number })}
+                  {f.is_female ? ` ${t('select.female')}` : ''}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="hs-select-row">

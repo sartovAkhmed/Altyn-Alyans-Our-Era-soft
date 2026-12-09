@@ -57,3 +57,25 @@
 .fm-legend { padding-top: 16px; margin-top: 8px; border-top: 1px solid var(--c-gray-200); color: var(--c-dark); }
 .fm-panel h3 { font-size: 18px; font-weight: 400; }
 .fm-decision { border-color: var(--c-gray-200); padding: 12px; transition: border-color .12s; }
+
+/* Plan card: title + actions, then the «Подсветить» lens, then the plan. */
+.fm-floor-head { flex-wrap: wrap; gap: 8px 10px; margin-bottom: 14px; }
+.fm-floor-title { margin: 0; font-size: 24px; font-weight: 300; letter-spacing: -0.02em; }
+.fm-lens { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 0 14px; margin-bottom: 4px; border-top: 1px solid var(--c-gray-200); }
+.fm-lens-label { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-gray); margin-right: 4px; }
+.fm-lens-search { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: var(--r-md); border: 1px solid var(--c-gray-200); color: var(--c-gray); flex: 1 1 200px; max-width: 280px; }
+.fm-lens-search:focus-within { border-color: var(--c-black); }
+.fm-lens-search input { border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--c-black); min-width: 0; flex: 1; }
+.fm-lens-select { appearance: none; -webkit-appearance: none; height: 38px; padding: 0 34px 0 12px; border-radius: var(--r-md); border: 1px solid var(--c-gray-200); background: var(--c-white); font: inherit; font-size: 13px; cursor: pointer; max-width: 220px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 14px; background-position: right 12px center; }
+.fm-lens-select:hover { border-color: var(--c-gray-400); }
+.fm-foot { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.fm-foot .fm-legend { margin-top: 0; }
+.fm-hint { margin: 0; font-size: 13px; color: var(--c-gray); }
+.fm-panel { top: 88px; }
+
+.fm-floor-stat { display: flex; align-items: baseline; gap: 8px; }
+.fm-floor-stat b { font-size: 28px; font-weight: 300; letter-spacing: -0.03em; line-height: 1; }
+.fm-floor-stat span { font-size: 14px; color: var(--c-gray); }
+.fm-lens-search { flex: 1 1 160px; max-width: 230px; }
+.fm-lens-search { max-width: 200px; flex-basis: 140px; } .fm-lens { gap: 6px; }

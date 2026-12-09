@@ -19,7 +19,7 @@ export default function SportsAdminPage() {
       {/* Setup is a real sequence: each tab needs the one before it. */}
       <nav className="sa-steps" aria-label={t('setupOrderTitle')}>
         {TABS.map((k, i) => (
-          <NavLink key={k} to={k} className="sa-step">
+          <NavLink key={k} to={`/sports/${k}`} className="sa-step">
             <span className="sa-step-n">{i + 1}</span>
             <span className="sa-step-text">
               <span className="sa-step-name">{t(`tabs.${k}`)}</span>
@@ -29,14 +29,14 @@ export default function SportsAdminPage() {
         ))}
       </nav>
       <Routes>
-        <Route index element={<Navigate to="objects" replace />} />
+        <Route index element={<Navigate to="/sports/objects" replace />} />
         <Route path="objects" element={<Objects />} />
         <Route path="types" element={<ActivityTypes />} />
         <Route path="sections" element={<Sections />} />
         <Route path="schedule" element={<Templates />} />
         <Route path="sessions" element={<Sessions />} />
         <Route path="attendance/*" element={<InstructorPage />} />
-        <Route path="*" element={<Navigate to="objects" replace />} />
+        <Route path="*" element={<Navigate to="/sports/objects" replace />} />
       </Routes>
     </div>
   )
