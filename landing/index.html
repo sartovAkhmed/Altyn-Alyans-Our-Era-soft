@@ -373,6 +373,12 @@ button.trow:hover b{color:var(--o)}
 .stp{display:inline-grid;grid-template-columns:30px 30px 30px;align-items:center;gap:4px;flex:none}
 .stp button{width:30px;height:30px;border-radius:8px;box-shadow:inset 0 0 0 1px #dcdcdc;font-size:17px;line-height:1}
 .stp span{text-align:center;font-variant-numeric:tabular-nums}
+.lks{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.lks button{height:34px;border-radius:7px;box-shadow:inset 0 0 0 1px #d9d9d9;font-size:13px;font-variant-numeric:tabular-nums;transition:background .2s,box-shadow .2s}
+.lks button:hover{box-shadow:inset 0 0 0 1.5px var(--o)}
+.lks .busy{background:var(--r);color:#fff;box-shadow:none;cursor:not-allowed}
+.lks .me{background:var(--o);color:#fff;box-shadow:none}
+.lks .sel{background:#ffe3c6;box-shadow:inset 0 0 0 2px var(--o);font-weight:600}
 .prow2{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f2f2f2;font-size:13.5px}
 .prow2 .tg{padding:6px 10px;border-radius:99px;font-size:12px;box-shadow:inset 0 0 0 1px #d9d9d9;color:#666}
 .prow2 .tg.on{background:var(--n);color:#fff;box-shadow:none}
@@ -1449,18 +1455,20 @@ if (gl && !still) {
 }
 </script>
 <script type="module">
-import { sportArena } from './assets/arena.js?v=6';
+import { sportArena } from './assets/arena.js?v=7';
 const $ = s => document.querySelector(s);
 const ME = { name: 'Сыдыков А.', bed: 'П1-202-1', num: '10' };
 const SUR = ['Иманова Ж.', 'Осмонов Т.', 'Кадыров А.', 'Бакиев К.', 'Токтогулов Б.', 'Жээнбеков Н.', 'Орозбеков Ж.', 'Касымов У.', 'Исаев Н.', 'Асанов Т.', 'Бекова А.', 'Турдубаев Р.', 'Мырзаканов С.', 'Абдыкадыров М.', 'Сатыбалдиев Э.', 'Алиев Д.', 'Шамшиев Р.', 'Эркинов Б.', 'Мамытов К.', 'Усенов А.'];
 let si = 0;
-const mk = n => Array.from({ length: n }, () => { const nm = SUR[si++ % SUR.length]; return { name: nm, bed: `П${1 + si % 3}-${2 + si % 2}0${1 + si % 8}-${1 + si % 2}`, num: String(3 + (si * 7) % 21), came: si % 3 === 0 }; });
+const mk = n => Array.from({ length: n }, (_, k) => { const nm = SUR[si++ % SUR.length]; return { slot: k, name: nm, bed: `П${1 + si % 3}-${2 + si % 2}0${1 + si % 8}-${1 + si % 2}`, num: String(3 + (si * 7) % 21), came: si % 3 === 0 }; });
 const team = (name, cap, n, q = []) => ({ name, cap, players: mk(n), queue: q });
 const DATA = {
   football: { title: 'Футбол', time: '18:00', off: false, teams: [team('Буровой участок', 6, 3), team('Ремслужба', 6, 4), team('Автобаза', 6, 6, ['Эркинов Б.']), team('Фабрика', 6, 1)] },
   volleyball: { title: 'Волейбол', time: '20:00', off: false, teams: [team('Буровой участок', 6, 5), team('Ремслужба', 6, 2), team('Автобаза', 6, 0), team('Фабрика', 6, 6)] },
 };
-const S = { sport: 'football', mode: 'worker', sel: -1 };
+const S = { sport: 'football', mode: 'worker', sel: -1, lk: -1 };
+const at = (tm, l) => tm.players.find(p => p.slot === l);
+const freeSlot = tm => { for (let l = 0; l < tm.cap; l++) if (!at(tm, l)) return l; return -1; };
 const D = () => DATA[S.sport];
 const mineIn = () => D().teams.findIndex(t => t.players.some(p => p.mine));
 const queuedIn = () => D().teams.findIndex(t => t.queue.includes(ME.name));
@@ -1474,7 +1482,7 @@ if (gl) {
     onPick: (t, l) => pick(t, l),
     onHover: (t, l, x, y) => {
       if (t < 0) return hv.classList.remove('on');
-      const tm = D().teams[t], p = tm.players[l];
+      const tm = D().teams[t], p = at(tm, l);
       hv.textContent = l >= 0 && l < tm.cap ? `Шкафчик ${l + 1} · ${p ? p.name : 'свободен'}` : l >= tm.cap ? 'Шкафчик закрыт админом' : `${tm.name} · ${tm.players.length}/${tm.cap}`;
       hv.style.left = x + 'px'; hv.style.top = y + 'px'; hv.classList.add('on');
     },
@@ -1484,8 +1492,13 @@ if (gl) {
 
 function pick(t, l) {
   if (t < 0) { S.sel = -1; return render(); }
-  const tm = D().teams[t];
-  if (S.mode === 'admin' && S.sel === t && l >= 0 && tm.players[l] && l < tm.cap) { tm.players[l].came = !tm.players[l].came; A && A.pulse(t, l); }
+  const tm = D().teams[t], p = l >= 0 && l < tm.cap ? at(tm, l) : null;
+  if (S.mode === 'admin' && S.sel === t && p) { p.came = !p.came; A && A.pulse(t, l); }
+  if (S.sel !== t) S.lk = -1;
+  if (S.mode === 'worker' && l >= 0 && l < tm.cap) {
+    if (p) { S.lk = -1; toast(p.mine ? `Шкафчик ${l + 1} ваш.` : `Шкафчик ${l + 1} занят: ${p.name}. Выберите белый.`); }
+    else S.lk = l;
+  }
   S.sel = t; render();
 }
 
@@ -1493,30 +1506,32 @@ function book(t) {
   const d = D(), tm = d.teams[t], cur = mineIn();
   if (d.off) return toast('Занятие отменено, запись закрыта.');
   if (cur >= 0 && cur !== t) return toast(`Вы уже в команде <b>${d.teams[cur].name}</b>. Одна запись на занятие, это проверяет сервер.`);
-  if (tm.players.length >= tm.cap) {
+  const slot = S.lk >= 0 && S.lk < tm.cap && !at(tm, S.lk) ? S.lk : freeSlot(tm);
+  if (slot < 0) {
     const q = queuedIn(); if (q >= 0) d.teams[q].queue = d.teams[q].queue.filter(n => n !== ME.name);
     tm.queue.push(ME.name); render();
     return toast(`Мест нет. Вы <b>${tm.queue.length}-й</b> в очереди, придёт уведомление, когда место освободится.`);
   }
   d.teams.forEach(x => x.queue = x.queue.filter(n => n !== ME.name));
-  tm.players.push({ ...ME, mine: true, came: false });
-  A && A.pulse(t, tm.players.length - 1); render();
-  toast(`Шкафчик <b>${tm.players.length}</b>, команда ${tm.name}. Напомним за час до начала.`);
+  tm.players.push({ ...ME, mine: true, came: false, slot }); S.lk = -1;
+  A && A.pulse(t, slot); render();
+  toast(`Шкафчик <b>${slot + 1}</b> ваш, команда ${tm.name}. Напомним за час до начала.`);
 }
 function unbook(t) {
-  const tm = D().teams[t]; tm.players = tm.players.filter(p => !p.mine);
-  let msg = 'Бронь отменена, шкафчик свободен.';
-  if (tm.queue.length && !tm.players.some(p => p.mine)) { const nm = tm.queue.shift(); tm.players.push({ name: nm, bed: 'П3-104-2', num: '17', came: false }); A && A.pulse(TIdx(tm), tm.players.length - 1); msg = `Бронь отменена. Место сразу занял из очереди: <b>${nm}</b>.`; }
+  const tm = D().teams[t], slot = (tm.players.find(p => p.mine) || {}).slot; tm.players = tm.players.filter(p => !p.mine);
+  let msg = `Бронь отменена, шкафчик ${slot + 1} свободен.`;
+  if (tm.queue.length) { const nm = tm.queue.shift(); tm.players.push({ name: nm, bed: 'П3-104-2', num: '17', came: false, slot }); A && A.pulse(TIdx(tm), slot); msg = `Бронь отменена. Место сразу занял из очереди: <b>${nm}</b>.`; }
   render(); toast(msg);
 }
 const TIdx = tm => D().teams.indexOf(tm);
 function setCap(t, dlt) {
   const tm = D().teams[t], n = tm.cap + dlt;
   if (n > 8) return toast('В раздевалке помещается 8 шкафчиков, это максимум.');
-  if (n < tm.players.length) return toast(`Нельзя меньше записанных: <b>${tm.players.length}</b>. Записи сохраняются, сначала отмените лишние.`);
+  const last = dlt < 0 ? at(tm, n) : null;
+  if (last) return toast(`Шкафчик <b>${n + 1}</b> занят: ${last.name}. Сначала снимите бронь, запись сохраняется.`);
   if (n < 2) return;
   tm.cap = n; let msg = dlt > 0 ? `Добавлен шкафчик <b>${n}</b>, команда ${tm.name}: ${n} мест.` : `Шкафчик ${n + 1} убран, команда ${tm.name}: ${n} мест.`;
-  while (tm.queue.length && tm.players.length < tm.cap) { const nm = tm.queue.shift(); tm.players.push(nm === ME.name ? { ...ME, mine: true, came: false } : { name: nm, bed: 'П3-104-2', num: '17', came: false }); A && A.pulse(t, tm.players.length - 1); msg = `Добавлен шкафчик ${n}. Из очереди записан <b>${nm}</b>, ему ушло уведомление.`; }
+  while (tm.queue.length && freeSlot(tm) >= 0) { const nm = tm.queue.shift(), slot = freeSlot(tm); tm.players.push(nm === ME.name ? { ...ME, mine: true, came: false, slot } : { name: nm, bed: 'П3-104-2', num: '17', came: false, slot }); A && A.pulse(t, slot); msg = `Добавлен шкафчик ${n}. Из очереди записан <b>${nm}</b>, ему ушло уведомление.`; }
   render(); toast(msg);
 }
 function toggleOff() {
@@ -1537,7 +1552,7 @@ function chip(tm, t) {
 }
 function render() {
   const d = D(), P = $('#apanel'), t = S.sel, tm = d.teams[t];
-  if (A) { A.update(d.teams.map(x => ({ ...x, off: d.off })), t); A.setFocus(t); }
+  if (A) { A.update(d.teams.map(x => ({ ...x, off: d.off })), t, S.mode === 'worker' ? S.lk : -1); A.setFocus(t); }
   hud();
   if (S.mode === 'worker' && t < 0) {
     P.innerHTML = `<div class="hd"><b>Бронь на ${d.title.toLowerCase()}</b>${d.off ? '<span class="chip off">отменено</span>' : '<span class="chip">идёт запись</span>'}</div>
@@ -1549,8 +1564,10 @@ function render() {
     else if (mine) btn = '<button class="act danger" data-act="unbook">Отменить мою бронь</button>';
     else if (cur >= 0) btn = `<button class="act" disabled>Вы уже в команде ${d.teams[cur].name}</button>`;
     else if (q) btn = '<button class="act" disabled>Вы в очереди</button>';
-    else btn = full ? '<button class="act q" data-act="book">Встать в очередь</button>' : '<button class="act" data-act="book">Забронировать шкафчик</button>';
+    else btn = full ? '<button class="act q" data-act="book">Встать в очередь</button>' : `<button class="act" data-act="book">Забронировать шкафчик ${(S.lk >= 0 ? S.lk : freeSlot(tm)) + 1}</button>`;
+    const grid = `<div class="alab">Шкафчики · нажмите на белый</div><div class="lks">` + Array.from({ length: tm.cap }, (_, l) => { const p = at(tm, l); return `<button data-act="lk" data-l="${l}" class="${p ? (p.mine ? 'me' : 'busy') : ''} ${S.lk === l ? 'sel' : ''}" ${p && !p.mine ? 'aria-disabled="true"' : ''} title="${p ? p.name : 'свободен'}">${l + 1}</button>`; }).join('') + '</div>';
     P.innerHTML = `<div class="hd"><b>Бронь · ${tm.name}</b>${chip(tm, t)}</div>
+      ${d.off ? '' : grid}
       <div class="alab">Ваша койка</div><div class="afield">${ME.bed} · ${ME.name}</div>
       ${btn}
       <p class="note">${mine ? 'Отмена до 17:00, за час до начала. Место сразу уйдёт первому в очереди.' : full ? `В очереди: ${tm.queue.length}. Освободится место, придёт уведомление.` : 'Занятие не пересекается с вашей сменой: дневная, до 17:00.'}</p>
@@ -1562,7 +1579,7 @@ function render() {
   } else {
     P.innerHTML = `<div class="hd"><b>Команда · ${tm.name}</b><div class="stp"><button data-act="cap" data-t="${t}" data-d="-1" aria-label="Меньше">−</button><span>${tm.cap}</span><button data-act="cap" data-t="${t}" data-d="1" aria-label="Больше">+</button></div></div>
       <div class="alab">Посещение · пришли ${tm.players.filter(p => p.came).length} из ${tm.players.length}</div>` +
-      (tm.players.length ? tm.players.map((p, i) => `<div class="prow2"><span>${i + 1}. ${p.name}${p.mine ? ' (вы)' : ''}</span><button class="tg ${p.came ? 'on' : ''}" data-act="came" data-i="${i}">${p.came ? 'пришёл' : 'отметить'}</button></div>`).join('') : '<p class="note">Пока никто не записан.</p>') +
+      (tm.players.length ? tm.players.map((p, i) => [p, i]).sort((a, b) => a[0].slot - b[0].slot).map(([p, i]) => `<div class="prow2"><span>Шкафчик ${p.slot + 1} · ${p.name}${p.mine ? ' (вы)' : ''}</span><button class="tg ${p.came ? 'on' : ''}" data-act="came" data-i="${i}">${p.came ? 'пришёл' : 'отметить'}</button></div>`).join('') : '<p class="note">Пока никто не записан.</p>') +
       (tm.queue.length ? `<p class="note">В очереди: ${tm.queue.join(', ')}. Увеличьте лимит, и они запишутся автоматически.</p>` : '') +
       `<p class="note">Отметка с 17:45 до 21:30. Можно нажимать прямо на шкафчики в 3D.</p><button class="aback" data-act="sel" data-t="-1">Все команды</button>`;
   }
@@ -1570,12 +1587,13 @@ function render() {
 $('#apanel').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, t = +b.dataset.t;
-  if (a === 'sel') { S.sel = t; render(); }
+  if (a === 'sel') { S.sel = t; S.lk = -1; render(); }
   else if (a === 'book') book(S.sel);
   else if (a === 'unbook') unbook(S.sel);
   else if (a === 'cap') setCap(t, +b.dataset.d);
   else if (a === 'off') toggleOff();
-  else if (a === 'came') { const p = D().teams[S.sel].players[+b.dataset.i]; p.came = !p.came; A && A.pulse(S.sel, +b.dataset.i); render(); }
+  else if (a === 'came') { const p = D().teams[S.sel].players[+b.dataset.i]; p.came = !p.came; A && A.pulse(S.sel, p.slot); render(); }
+  else if (a === 'lk') pick(S.sel, +b.dataset.l);
 });
 document.querySelectorAll('#aSport button').forEach(b => b.addEventListener('click', () => {
   S.sport = b.dataset.sp; S.sel = -1; A && A.setSport(S.sport);

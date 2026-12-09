@@ -190,7 +190,7 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
       mark.position.set(0, LH + .2, 0); mark.scale.setScalar(.001);
       const tick = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.05, 0, .01), new THREE.Vector3(-.01, -.04, .01), new THREE.Vector3(.06, .05, .01)]), new THREE.LineBasicMaterial({ color: 0xffffff }));
       mark.add(tick); lg.add(mark);
-      lockers.push({ g: lg, body, inner, jersey, mark, col: new THREE.Color(0xffffff), tex: null, key: '', s: 0, ts: 0, ms: 0, tms: 0, lift: 0, v: 1, tv: 1 });
+      lockers.push({ g: lg, body, inner, jersey, mark, col: new THREE.Color(0xffffff), tex: null, key: '', s: 0, ts: 0, ms: 0, tms: 0, lift: 0, v: 1, tv: 1, pk: 0, pkv: 0 });
     }
     const pick = new THREE.Mesh(new THREE.BoxGeometry(RW + .3, 1.3, RD + .3), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
     pick.position.y = .65; pick.userData = { team: t, locker: -1 }; g.add(pick); hits.push(pick);
@@ -243,18 +243,19 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
 
   const shirtCache = {};
   const shirt = (num, mine) => shirtCache[num + mine] || (shirtCache[num + mine] = shirtTexture(num, mine ? '#d95e00' : '#b52400'));
-  const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(RED), mine: new THREE.Color(ORA), closed: new THREE.Color(0xb9b9b9), off: new THREE.Color(0xf3f3f3) };
+  const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(RED), mine: new THREE.Color(ORA), closed: new THREE.Color(0xb9b9b9), pick: new THREE.Color(0xffd9b3), off: new THREE.Color(0xf3f3f3) };
   const tmp = new THREE.Color();
 
   // state from the page: [{name, cap, players:[{num, mine, came}], off}]
-  function update(teams, sel) {
+  function update(teams, sel, lk = -1) {
     teams.forEach((tm, t) => {
       const R = rooms[t];
       R.lockers.forEach((L, i) => {
-        const p = tm.players[i];
+        const p = tm.players.find(x => x.slot === i);
+        L.pk = t === sel && i === lk && !p ? 1 : 0;
         L.tv = i < tm.cap ? 1 : 0;
         const st = i >= tm.cap ? 'free' : tm.off ? 'off' : p ? (p.mine ? 'mine' : 'busy') : 'free';
-        L.col.copy(C[st]);
+        L.col.copy(L.pk ? C.pick : C[st]);
         L.ts = p && !tm.off && i < tm.cap ? 1 : 0;
         L.tms = p && p.came && !tm.off ? 1 : 0;
         if (p && L.key !== p.num + p.mine) { L.key = p.num + p.mine; L.jersey.material.map = shirt(p.num, p.mine); L.jersey.material.needsUpdate = true; }
@@ -287,7 +288,8 @@ export function sportArena(canvas, { onPick, onHover } = {}) {
         L.body.color.lerp(L.col, k); tmp.copy(L.body.color).multiplyScalar(.86); L.inner.color.copy(tmp);
         L.s += (L.ts - L.s) * k; L.jersey.scale.setScalar(Math.max(.001, L.s));
         L.ms += (L.tms - L.ms) * k * 1.2; L.mark.scale.setScalar(Math.max(.001, L.ms)); L.mark.quaternion.copy(cam.quaternion);
-        L.lift = Math.max(0, L.lift - dt * 1.6); L.g.position.y = .1 + Math.sin(L.lift * Math.PI) * .22;
+        L.pkv += (L.pk - L.pkv) * k; L.body.emissive.setRGB(L.pkv * (.32 + .12 * Math.sin(t * 5)), L.pkv * .12, 0);
+        L.lift = Math.max(0, L.lift - dt * 1.6); L.g.position.y = .1 + Math.sin(L.lift * Math.PI) * .22 + L.pkv * .12;
         L.v += (L.tv - L.v) * Math.min(1, k * 1.3); L.g.visible = L.v > .01;
         L.g.scale.set(.6 + .4 * L.v, Math.max(.001, L.v), 1);
       });
