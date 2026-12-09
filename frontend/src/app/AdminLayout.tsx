@@ -19,6 +19,7 @@ const NAV: NavItem[] = [
   { to: '/timeline', key: 'timeline', roles: ['superadmin', 'commandant'] },
   { to: '/imports', key: 'imports', roles: ['superadmin', 'commandant', 'hr'] },
   { to: '/guests', key: 'guests', roles: ['superadmin', 'commandant'] },
+  { to: '/requests', key: 'requests', roles: ['superadmin', 'commandant'] },
   { to: '/structure', key: 'structure', roles: ['superadmin', 'commandant'] },
   { to: '/staff', key: 'staff', roles: ['superadmin', 'commandant', 'hr'] },
   { to: '/sports', key: 'sports', roles: ['superadmin', 'sport_admin'] },

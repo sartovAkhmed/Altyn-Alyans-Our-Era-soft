@@ -1,0 +1,67 @@
+{
+  "title": "Requests",
+  "new": "New request",
+  "active": "Active",
+  "finished": "Finished",
+  "emptyActive": "No active requests",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "back": "Back",
+  "cancel": "Cancel request",
+  "cancelTitle": "Cancel the request?",
+  "cancelConfirm": "Yes, cancel",
+  "whatHappened": "What happened?",
+  "categoryLabel": "Category",
+  "what": "What exactly",
+  "place": "Place",
+  "send": "Send request",
+  "needOnline": "A request needs a connection to the server",
+  "photo": {
+    "add": "Photo",
+    "remove": "Remove photo",
+    "size": "Photo is larger than 5 MB",
+    "type": "JPEG, PNG or WebP required"
+  },
+  "category": {
+    "broken": "Broken",
+    "water_heat": "Water, heating",
+    "cleaning": "Cleaning",
+    "bedding": "Bedding",
+    "noise": "Noise, neighbour",
+    "other": "Other"
+  },
+  "status": {
+    "accepted": "Accepted",
+    "in_progress": "In progress",
+    "done": "Done",
+    "cancelled": "Cancelled"
+  },
+  "notify": {
+    "new": "New request: $t(requests:category.{{category}}) · {{location}}",
+    "status": {
+      "accepted": "Request \"$t(requests:category.{{category}})\" accepted",
+      "in_progress": "Request \"$t(requests:category.{{category}})\" is in progress",
+      "done": "Request \"$t(requests:category.{{category}})\" is done",
+      "cancelled": "Request \"$t(requests:category.{{category}})\" cancelled"
+    }
+  },
+  "admin": {
+    "title": "Worker requests",
+    "all": "All",
+    "empty": "No requests",
+    "created": "Created",
+    "author": "Author",
+    "place": "Place",
+    "category": "Category",
+    "description": "What happened",
+    "status": "Status",
+    "photo": "Photo",
+    "close": "Close",
+    "comment": "Comment (optional)",
+    "confirm": "Confirm",
+    "to": {
+      "in_progress": "Take into work",
+      "done": "Mark done"
+    }
+  }
+}

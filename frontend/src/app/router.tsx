@@ -22,6 +22,7 @@ const SportsAdminPage = lazy(() => import('@/features/sports-admin'))
 const InstructorPage = lazy(() => import('@/features/instructor'))
 const ExportsPage = lazy(() => import('@/features/exports'))
 const AuditPage = lazy(() => import('@/features/audit'))
+const ServiceRequestsPage = lazy(() => import('@/features/service-requests'))
 const NotificationsPage = lazy(() => import('@/features/notifications'))
 const WorkerApp = lazy(() => import('@/features/sports-worker'))
 
@@ -69,6 +70,7 @@ export function AppRoutes() {
           <Route path="instructor/*" element={<Guard roles={['superadmin', 'sport_admin', 'instructor']}><InstructorPage /></Guard>} />
           <Route path="exports" element={<Guard roles={['superadmin', 'commandant', 'hr', 'sport_admin']}><ExportsPage /></Guard>} />
           <Route path="audit" element={<Guard roles={HOUSING}><AuditPage /></Guard>} />
+          <Route path="requests" element={<Guard roles={HOUSING}><ServiceRequestsPage /></Guard>} />
           <Route path="notifications" element={<NotificationsPage />} />
         </Route>
         <Route
