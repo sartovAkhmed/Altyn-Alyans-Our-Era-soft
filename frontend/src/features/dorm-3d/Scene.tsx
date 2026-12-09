@@ -2,7 +2,7 @@
 // and doors, real beds (metal frame, mattress, pillow, blanket colored by bed state), nightstands and lockers.
 // Brandbook: white field, modular grid with «+» marks, graphite slabs, warm gold accent for the selected room.
 import { Suspense, forwardRef, memo, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentProps, type RefObject } from 'react'
-import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
+import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
 import { Billboard, CameraControls, ContactShadows, Line, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -18,7 +18,6 @@ import {
   SLAB,
   WALL,
   floorY,
-  locateBed,
   roomFurniture,
   shortCode,
   type BedSlot,
@@ -95,9 +94,10 @@ const M = {
   frame: () => mat(colors.black, { rough: 0.5, metal: 0.3 }),
   glass: () => mat(colors.gray100, { rough: 0.1, metal: 0.1 }),
   door: () => mat(colors.gray100, { rough: 0.8 }),
-  locker: () => mat(colors.gray400, { rough: 0.5, metal: 0.35 }),
+  locker: () => mat(colors.gray, { rough: 0.5, metal: 0.35 }),
   lockerLine: () => mat(colors.gray, { rough: 0.6 }),
-  nightstand: () => mat(colors.gray, { rough: 0.7 }),
+  nightstand: () => mat(colors.darkGray, { rough: 0.7 }),
+  rug: () => mat(colors.gray400, { rough: 1 }),
 }
 
 /** Text label that never blocks the scene: the building shows at once, labels appear when the font is loaded. */
@@ -120,6 +120,9 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
   const controls = useRef<CameraControls>(null)
   const { model, exploded, focusFloor } = props
   const floorIndex = focusFloor == null ? -1 : model.floors.findIndex((f) => f.id === focusFloor)
+  // The room the camera is zoomed into: the selected bed's room, else the selected room.
+  const focus = useMemo(() => findRoom(model, props.selectedBed ?? null, props.selectedRoom), [model, props.selectedBed, props.selectedRoom])
+  const ghostIndex = focus ? focus.floorIndex : floorIndex
 
   // Camera framing: the whole building at an architectural angle, or almost top-down at one floor.
   const frame = useMemo(() => {
@@ -174,7 +177,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
       <ContactShadows position={[0, -0.001, 0]} opacity={0.3} scale={model.width * 1.6} blur={2.6} far={5} />
 
       {model.floors.map((f, i) => (
-        <FloorGroup key={f.id} floor={f} targetY={floorY(i, exploded)} ghost={floorIndex >= 0 && floorIndex !== i} {...props} />
+        <FloorGroup key={f.id} floor={f} targetY={floorY(i, exploded)} ghost={ghostIndex >= 0 && ghostIndex !== i} focusRoom={focus?.room.room.id ?? null} {...props} />
       ))}
 
       {/* Exploded view: thin dashed guides between slab corners, like the brand maquette. */}
@@ -190,9 +193,9 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
           <Line key={`${x}:${z}`} points={[[x, -SLAB, z], [x, topY - SLAB, z]]} color={colors.lightGray} lineWidth={1} dashed dashSize={0.06} gapSize={0.06} />
         ))}
 
-      <CameraControls ref={controls} makeDefault minDistance={1.5} maxDistance={Math.max(30, model.width * 3)} maxPolarAngle={Math.PI * 0.47} smoothTime={0.35} />
+      <CameraControls ref={controls} makeDefault minDistance={0.5} maxDistance={Math.max(30, model.width * 3)} maxPolarAngle={Math.PI * 0.47} smoothTime={0.35} />
       <Framer apply={apply} frame={frame} />
-      <BedFlyer controls={controls} model={model} bedId={props.selectedBed ?? null} exploded={exploded} />
+      <RoomFlyer controls={controls} focus={focus} exploded={exploded} onLeave={() => apply(true)} />
     </Canvas>
   )
 })
@@ -208,22 +211,42 @@ function Framer({ apply, frame }: { apply: (smooth: boolean) => void; frame: unk
   return null
 }
 
-/** Flies the camera to a bed: looks at it from the corridor side, close enough to see the linen. */
-function BedFlyer({ controls, model, bedId, exploded }: { controls: RefObject<CameraControls | null>; model: Building3D; bedId: number | null; exploded: boolean }) {
-  const aspect = useThree((st) => st.size.width / Math.max(1, st.size.height))
+type Focus = { room: Room3D; floorIndex: number }
+
+function findRoom(model: Building3D, bedId: number | null, roomId: number | null): Focus | null {
+  for (let i = 0; i < model.floors.length; i++) {
+    for (const r of model.floors[i].rooms) {
+      if (bedId != null ? r.room.beds.some((b) => b.id === bedId) : r.room.id === roomId) return { room: r, floorIndex: i }
+    }
+  }
+  return null
+}
+
+/** Camera azimuth offset for the room close-up; the near side wall is cut away on that side. */
+const ROOM_AZ = 0.72
+/** Which side wall (x sign) faces the camera in the close-up of a room on this side of the corridor. */
+const nearSideX = (side: Room3D['side']) => (side === 'bottom' ? -1 : 1)
+
+/** Flies the camera into a room: isometric close-up from the corridor side, like a dollhouse cutaway. */
+function RoomFlyer({ controls, focus, exploded, onLeave }: { controls: RefObject<CameraControls | null>; focus: Focus | null; exploded: boolean; onLeave: () => void }) {
+  const id = focus?.room.room.id ?? null
+  const was = useRef<number | null>(null)
   useEffect(() => {
     const c = controls.current
-    if (!c || bedId == null) return
-    const loc = locateBed(model, bedId, exploded)
-    if (!loc) return
-    const [x, y, z] = loc.position
-    const az = (loc.room.side === 'bottom' ? Math.PI : 0) + 0.35
-    const polar = 0.5 // steep enough to look over the corridor wall
-    // Portrait phone screens need more distance to keep the whole bed and its neighbours in view.
-    const d = aspect < 1.2 ? 1.15 * Math.min(2.2, 1.35 / aspect) : 1.9
-    void c.setLookAt(x + Math.sin(az) * Math.sin(polar) * d, y + Math.cos(polar) * d, z + Math.cos(az) * Math.sin(polar) * d, x, y, z, true)
+    if (!c) return
+    if (!focus) {
+      if (was.current != null) onLeave()
+      was.current = null
+      return
+    }
+    was.current = id
+    const y = floorY(focus.floorIndex, exploded) + ROOM_H * 0.35
+    const sphere = new THREE.Sphere(new THREE.Vector3(focus.room.x, y, focus.room.z), Math.hypot(ROOM_W, ROOM_D) * 0.5)
+    const az = (focus.room.side === 'bottom' ? Math.PI : 0) + ROOM_AZ
+    void c.rotateTo(az, 0.92, true)
+    void c.fitToSphere(sphere, true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bedId])
+  }, [id, exploded])
   return null
 }
 
@@ -261,9 +284,9 @@ function BrandGrid({ size }: { size: number }) {
   )
 }
 
-type FloorProps = Props & { floor: Floor3D; targetY: number; ghost: boolean }
+type FloorProps = Props & { floor: Floor3D; targetY: number; ghost: boolean; focusRoom: number | null }
 
-function FloorGroup({ floor, targetY, ghost, ...p }: FloorProps) {
+function FloorGroup({ floor, targetY, ghost, focusRoom, ...p }: FloorProps) {
   const group = useRef<THREE.Group>(null)
   useFrame((_, dt) => {
     const g = group.current
@@ -282,6 +305,40 @@ function FloorGroup({ floor, targetY, ghost, ...p }: FloorProps) {
           <planeGeometry args={[w, d]} />
           <meshBasicMaterial color={colors.gray100} transparent opacity={0.35} depthWrite={false} />
         </mesh>
+      </group>
+    )
+  }
+
+  // Close-up of one room: it stands alone on its own slab, the rest of the floor is a dashed outline.
+  const solo = focusRoom != null ? floor.rooms.find((r) => r.room.id === focusRoom) : undefined
+  if (solo) {
+    const others = floor.rooms.filter((r) => r !== solo)
+    return (
+      <group ref={group} position={[0, targetY, 0]}>
+        <mesh geometry={rounded(ROOM_W + 0.08, SLAB, ROOM_D + 0.08, 0.02)} material={M.slab()} position={[solo.x, -SLAB / 2, solo.z]} castShadow receiveShadow />
+        {others.map((r) => (
+          <Line
+            key={r.room.id}
+            points={[[r.x - ROOM_W / 2, 0.001, r.z - ROOM_D / 2], [r.x + ROOM_W / 2, 0.001, r.z - ROOM_D / 2], [r.x + ROOM_W / 2, 0.001, r.z + ROOM_D / 2], [r.x - ROOM_W / 2, 0.001, r.z + ROOM_D / 2], [r.x - ROOM_W / 2, 0.001, r.z - ROOM_D / 2]]}
+            color={colors.lightGray}
+            lineWidth={1}
+            dashed
+            dashSize={0.05}
+            gapSize={0.04}
+          />
+        ))}
+        <RoomModel
+          r={solo}
+          mode={p.mode}
+          selected
+          cutaway
+          selectedBed={p.selectedBed ?? null}
+          myBedId={p.myBedId ?? null}
+          bedTag={p.bedTag}
+          onSelectRoom={p.onSelectRoom}
+          onSelectBed={p.onSelectBed}
+          onHoverRoom={p.onHoverRoom}
+        />
       </group>
     )
   }
@@ -306,7 +363,8 @@ function FloorGroup({ floor, targetY, ghost, ...p }: FloorProps) {
           key={r.room.id}
           r={r}
           mode={p.mode}
-          selected={p.selectedRoom === r.room.id}
+          selected={p.selectedRoom === r.room.id || focusRoom === r.room.id}
+          cutaway={focusRoom === r.room.id}
           selectedBed={p.selectedBed ?? null}
           myBedId={p.myBedId ?? null}
           bedTag={p.bedTag}
@@ -325,6 +383,8 @@ type RoomProps = {
   r: Room3D
   mode: ViewMode
   selected: boolean
+  /** Close-up: the corridor wall and the near side wall are cut down so the camera sees inside. */
+  cutaway: boolean
   selectedBed: number | null
   myBedId: number | null
   bedTag?: Props['bedTag']
@@ -333,7 +393,7 @@ type RoomProps = {
   onHoverRoom: Props['onHoverRoom']
 }
 
-const RoomModel = memo(function RoomModel({ r, mode, selected, selectedBed, myBedId, bedTag, onSelectRoom, onSelectBed, onHoverRoom }: RoomProps) {
+const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selectedBed, myBedId, bedTag, onSelectRoom, onSelectBed, onHoverRoom }: RoomProps) {
   const [hover, setHover] = useState(false)
   const f = useMemo(() => roomFurniture(r.room, r.side), [r.room, r.side])
   const o = f.outer
@@ -342,7 +402,7 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, selectedBed, myBe
   const click = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation()
     if (e.delta > 4) return // was a drag
-    onSelectRoom(selected ? null : r)
+    if (!selected) onSelectRoom(r)
   }
   const over = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation()
@@ -356,7 +416,7 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, selectedBed, myBe
     document.body.style.cursor = ''
   }
 
-  const wallM = selected ? M.wallGold() : hover ? M.wallHover() : M.wall()
+  const wallM = hover && !selected ? M.wallHover() : M.wall()
   const H = ROOM_H
   const W = ROOM_W
   const D = ROOM_D
@@ -367,6 +427,15 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, selectedBed, myBe
   const winH = 0.13
   const sill = 0.13
   const side = W / 2 - winW / 2
+  const cutH = 0.03 // height of a cut-away wall stub
+  const nearX = nearSideX(r.side)
+  const sideH = (sx: number) => (cutaway && sx === nearX ? cutH : H)
+  const corrH = cutaway ? cutH : H
+  const doorW = 0.17
+  const doorH = 0.26
+  const leftW = doorX - doorW / 2 + W / 2
+  const rightW = W / 2 - (doorX + doorW / 2)
+  const capY = H + 0.002
 
   return (
     <group position={[r.x, 0, r.z]} onClick={click} onPointerOver={over} onPointerOut={out}>
@@ -374,8 +443,8 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, selectedBed, myBe
       <Block p={[0, 0.006, 0]} s={[W, 0.012, D]} m={repair ? M.floorRepair() : M.floor()} />
 
       {/* Side walls */}
-      <Block p={[-W / 2 + WALL / 2, H / 2, 0]} s={[WALL, H, D]} m={wallM} shadow />
-      <Block p={[W / 2 - WALL / 2, H / 2, 0]} s={[WALL, H, D]} m={wallM} shadow />
+      <Block p={[-W / 2 + WALL / 2, sideH(-1) / 2, 0]} s={[WALL, sideH(-1), D]} m={wallM} shadow />
+      <Block p={[W / 2 - WALL / 2, sideH(1) / 2, 0]} s={[WALL, sideH(1), D]} m={wallM} shadow />
 
       {/* Outer wall with a window opening */}
       <Block p={[-(winW / 2 + side / 2), H / 2, outerZ]} s={[side, H, WALL]} m={wallM} shadow />
@@ -384,11 +453,41 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, selectedBed, myBe
       <Block p={[0, (sill + winH + H) / 2, outerZ]} s={[winW, H - sill - winH, WALL]} m={wallM} shadow />
       <Window z={outerZ} sill={sill} w={winW} h={winH} />
 
-      {/* Corridor wall with a door (panel on both faces) */}
-      <Block p={[0, H / 2, corrZ]} s={[W, H, WALL]} m={wallM} shadow />
-      <Block p={[doorX, 0.13, corrZ - o * (WALL / 2 + 0.003)]} s={[0.17, 0.26, 0.004]} m={M.door()} />
-      <Block p={[doorX + 0.06, 0.13, corrZ - o * (WALL / 2 + 0.007)]} s={[0.02, 0.006, 0.006]} m={M.frame()} />
-      <Block p={[doorX, 0.13, corrZ + o * (WALL / 2 + 0.003)]} s={[0.17, 0.26, 0.004]} m={M.door()} />
+      {/* Corridor wall with a doorway and a door standing open into the room */}
+      {cutaway ? (
+        <Block p={[0, corrH / 2, corrZ]} s={[W, corrH, WALL]} m={wallM} />
+      ) : (
+        <>
+          <Block p={[-W / 2 + leftW / 2, H / 2, corrZ]} s={[leftW, H, WALL]} m={wallM} shadow />
+          <Block p={[W / 2 - rightW / 2, H / 2, corrZ]} s={[rightW, H, WALL]} m={wallM} shadow />
+          <Block p={[doorX, (doorH + H) / 2, corrZ]} s={[doorW, H - doorH, WALL]} m={wallM} shadow />
+        </>
+      )}
+      <group position={[doorX - doorW / 2, 0, corrZ + o * (WALL / 2)]} rotation-y={-o * 1.15}>
+        <Block p={[doorW / 2, doorH / 2 + 0.012, 0.003 * o]} s={[doorW, doorH, 0.006]} m={M.door()} shadow />
+        <Block p={[doorW - 0.025, doorH * 0.5, 0.008 * o]} s={[0.006, 0.02, 0.006]} m={M.frame()} />
+      </group>
+
+      {/* Selected room: brand yellow line along the wall tops */}
+      {selected && !cutaway && (
+        <Line
+          points={[[-W / 2, capY, -D / 2], [W / 2, capY, -D / 2], [W / 2, capY, D / 2], [-W / 2, capY, D / 2], [-W / 2, capY, -D / 2]]}
+          color={colors.yellow}
+          lineWidth={3}
+        />
+      )}
+      {/* Close-up: brand yellow edge along the cut walls */}
+      {cutaway && (
+        <Line
+          points={[[-W / 2, cutH + 0.002, corrZ], [W / 2, cutH + 0.002, corrZ]].map(([x, y, z]) => [x, y, z] as [number, number, number]).concat([[nearX * (W / 2 - WALL / 2), cutH + 0.002, corrZ], [nearX * (W / 2 - WALL / 2), cutH + 0.002, outerZ]])}
+          segments
+          color={colors.yellow}
+          lineWidth={3}
+        />
+      )}
+
+      {/* Rug between the beds */}
+      <Block p={[0, 0.0135, 0]} s={[W * 0.26, 0.003, D * 0.4]} m={M.rug()} />
 
       {/* Room number on the corridor floor, in front of the door */}
       <Label
@@ -486,7 +585,7 @@ function Locker({ l, facing }: { l: Placed; facing: 1 | -1 }) {
 
 function blanketColor(bed: MapBed, mode: ViewMode): string | null {
   if (bed.state === 'free' || bed.state === 'repair') return null
-  if (bed.state === 'guest') return colors.white
+  if (bed.state === 'guest') return colors.orange
   if (mode === 'shift') {
     const shift = bed.stay?.person.shift ?? bed.partners[0]?.shift
     return shift === 'DAY' ? colors.yellow : shift === 'NIGHT' ? colors.darkGray : colors.lightGray
@@ -543,15 +642,14 @@ function Bed({ s, mode, repair, selected, mine, tag, onClick }: BedProps) {
             <>
               {/* Pillow at the head */}
               <mesh geometry={rounded(w * 0.7, 0.032, 0.085, 0.015)} material={M.linen()} position={[0, mattY + mattH / 2 + 0.012, hz - head * 0.075]} castShadow />
-              {/* Blanket over the lower two thirds, folded at the top edge */}
+              {/* Blanket: a band across the middle, draped over both sides */}
               <mesh
-                geometry={rounded(w + 0.004, mattH * 0.42, l * 0.5, 0.01)}
+                geometry={rounded(w + 0.014, mattH * 0.95, l * 0.34, 0.008)}
                 material={mat(blanket, { rough: 0.95 })}
-                position={[0, mattY + mattH * 0.32, fz + head * (l * 0.25 - 0.004)]}
+                position={[0, mattY + mattH * 0.05, fz + head * l * 0.36]}
                 castShadow
                 receiveShadow
               />
-              <mesh geometry={rounded(w + 0.006, mattH * 0.55, 0.04, 0.014)} material={mat(blanket, { rough: 0.95 })} position={[0, mattY + mattH * 0.36, fz + head * (l * 0.5 - 0.016)]} castShadow />
             </>
           )}
         </>

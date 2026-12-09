@@ -42,6 +42,13 @@ export function MyBed3D() {
     setView('bed')
   }, [])
 
+  // Tapping a room in the floor view zooms into it (its own bed first, if it is there).
+  const onSelectRoom = (r: Room3D | null) => {
+    if (!r || !r.room.beds.length) return
+    const own = r.room.beds.find((b) => b.id === myBed)
+    onSelectBed((own ?? r.room.beds[0]).id)
+  }
+
   if (q.isLoading) return <Loading />
   if (!model || !data?.floor) return null
 
@@ -94,7 +101,7 @@ export function MyBed3D() {
             myBedId={myBed}
             floorLabel={(n, female) => (female ? t('dorm3d:floorFemale', { n }) : t('dorm3d:floor', { n }))}
             bedTag={bedTag}
-            onSelectRoom={noop as (r: Room3D | null) => void}
+            onSelectRoom={onSelectRoom}
             onSelectBed={onSelectBed}
             onHoverRoom={noop as (r: Room3D | null) => void}
           />
