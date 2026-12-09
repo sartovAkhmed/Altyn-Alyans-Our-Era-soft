@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet } from 'react-router-dom'
-import { Loading } from '@/brand/components'
+import { Loading, Logo } from '@/brand/components'
 import { LangSwitcher } from './LangSwitcher'
 import { useAuth, type Role } from './auth'
 
@@ -47,9 +47,8 @@ export function AdminLayout() {
   return (
     <div className="app-shell">
       <nav className="sidebar">
-        <div style={{ padding: '4px 12px 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ width: 28, height: 28, borderRadius: 8, background: 'var(--c-yellow)', display: 'inline-block' }} />
-          <span style={{ fontWeight: 500, fontSize: 17 }}>{t('appName')}</span>
+        <div className="sidebar-logo" aria-label={t('appName')}>
+          <Logo variant="onDark" height={48} />
         </div>
         {NAV.filter((n) => n.roles.includes(me.role)).map((n) => (
           <NavLink key={n.to} to={n.to}>

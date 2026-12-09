@@ -89,7 +89,7 @@ export default function TimelinePage() {
       <div key={bed.id} className={`tl-row ${newRoom ? 'tl-room-start' : ''}`} style={{ top: idx * ROW_H, height: ROW_H, width }}>
         <div className="tl-label" style={{ width: LABEL_W }} title={`${bed.building_code} · ${bed.room_code}`}>
           <span className="hs-code-badge">{bed.code}</span>
-          {bed.floor_is_female && <span className="tl-female">♀</span>}
+          {bed.floor_is_female && <span className="tl-female">{t('femaleShort')}</span>}
         </div>
         {itemsByBed.get(bed.id)?.map((i) => {
           const g = barGeometry(i.date_from, i.date_to, from, to, dayW)

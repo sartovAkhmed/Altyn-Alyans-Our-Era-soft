@@ -7,11 +7,25 @@
   "bedsCount": "Коек: {{count}}",
   "search": "Поиск",
   "searchPlaceholder": "Койка, комната, ФИО",
-  "zoom": ["Мелко", "Обычно", "Крупно"],
-  "legend": { "employee": "Сотрудник", "guest": "Гость", "proposed": "Предложено", "shortage": "Не хватает мест" },
+  "zoom": [
+    "Мелко",
+    "Обычно",
+    "Крупно"
+  ],
+  "legend": {
+    "employee": "Сотрудник",
+    "guest": "Гость",
+    "proposed": "Предложено",
+    "shortage": "Не хватает мест"
+  },
   "shortage": {
     "title": "Не хватает мест",
     "text": "нужно {{needed}}, свободно {{free}}, не хватает {{missing}}",
-    "kind": { "female": "Женские койки", "guest": "Гости", "total": "Всего" }
-  }
+    "kind": {
+      "female": "Женские койки",
+      "guest": "Гости",
+      "total": "Всего"
+    }
+  },
+  "femaleShort": "женский этаж"
 }

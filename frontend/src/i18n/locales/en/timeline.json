@@ -7,11 +7,25 @@
   "bedsCount": "Beds: {{count}}",
   "search": "Search",
   "searchPlaceholder": "Bed, room, name",
-  "zoom": ["Small", "Normal", "Large"],
-  "legend": { "employee": "Employee", "guest": "Guest", "proposed": "Proposed", "shortage": "Shortage" },
+  "zoom": [
+    "Small",
+    "Normal",
+    "Large"
+  ],
+  "legend": {
+    "employee": "Employee",
+    "guest": "Guest",
+    "proposed": "Proposed",
+    "shortage": "Shortage"
+  },
   "shortage": {
     "title": "Not enough beds",
     "text": "needed {{needed}}, free {{free}}, missing {{missing}}",
-    "kind": { "female": "Female beds", "guest": "Guests", "total": "Total" }
-  }
+    "kind": {
+      "female": "Female beds",
+      "guest": "Guests",
+      "total": "Total"
+    }
+  },
+  "femaleShort": "female floor"
 }

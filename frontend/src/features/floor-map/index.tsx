@@ -419,7 +419,7 @@ export default function FloorMapPage() {
               <h2 style={{ margin: 0 }}>
                 {floor.building.code} · {t('housing:select.floorN', { n: floor.number })}
               </h2>
-              {floor.is_female && <Badge tone="orange">♀ {t('housing:bedState.femaleFloor')}</Badge>}
+              {floor.is_female && <Badge tone="orange">{t('housing:bedState.femaleFloor')}</Badge>}
               <span className="grow" />
               {proposedOnFloor > 0 && <Badge tone="yellow">{t('proposedOnFloor', { count: proposedOnFloor })}</Badge>}
             </div>

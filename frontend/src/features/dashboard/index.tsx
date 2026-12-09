@@ -69,7 +69,7 @@ export default function DashboardPage() {
             </Card>
 
             <Card title={t('needsDecision')} onClick={() => navigate('/decisions')}>
-              <div style={{ fontSize: 44, fontWeight: 300, color: d.pending.total ? colors.orange : colors.norm }}>{d.pending.total}</div>
+              <div className="num" style={{ fontSize: 48, color: d.pending.total ? colors.orange : colors.norm }}>{d.pending.total}</div>
               {Object.entries(d.pending.by_kind).map(([k, n]) => (
                 <div key={k} className="row">
                   <span className="grow">{t(`kinds.${k}`, { defaultValue: k })}</span>
@@ -183,7 +183,7 @@ export default function DashboardPage() {
                       <Legend />
                     </PieChart>
                   </ResponsiveContainer>
-                  <div style={{ position: 'absolute', top: 96, left: 0, right: 0, textAlign: 'center', fontSize: 28, fontWeight: 300, pointerEvents: 'none' }}>{ns.share}%</div>
+                  <div style={{ position: 'absolute', top: 96, left: 0, right: 0, textAlign: 'center', fontSize: 28, fontFamily: 'var(--font-number)', fontWeight: 700, pointerEvents: 'none' }}>{ns.share}%</div>
                 </div>
               )}
             </Card>

@@ -71,7 +71,7 @@
     "floor": "Floor",
     "floorN": "Floor {{n}}",
     "choose": "— choose —",
-    "female": "♀ female"
+    "female": "female"
   },
   "decisionKind": {
     "newcomer": "Newcomers",

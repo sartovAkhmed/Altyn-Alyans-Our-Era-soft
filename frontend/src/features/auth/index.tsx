@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { Button, Card, ErrorBox, Field, Loading } from '@/brand/components'
+import { Button, Card, ErrorBox, Field, Loading, Logo } from '@/brand/components'
 import { LangSwitcher } from '@/app/LangSwitcher'
 import { homeFor, useAuth, type LoginResponse } from '@/app/auth'
 import { useAuthConfig, useDemoLogin, useDemoUsers, useGoogleLogin, useGuestLogin } from './api'
@@ -30,13 +30,13 @@ export default function AuthPage() {
   return (
     <div style={{ minHeight: '100%', background: 'var(--c-surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 24, gap: 24 }}>
       <div className="row" style={{ width: '100%', maxWidth: 880 }}>
-        <span style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--c-yellow)', display: 'inline-block' }} />
-        <span style={{ fontWeight: 500, fontSize: 20 }}>{t('common:appName')}</span>
+        <Logo variant="onLight" height={56} />
         <div className="grow" />
         <LangSwitcher />
       </div>
       <div style={{ width: '100%', maxWidth: 880 }}>
-        <h1 style={{ fontSize: 44 }}>{t('title')}</h1>
+        <div className="label-accent" style={{ marginBottom: 12 }}>{t('common:appName')}</div>
+        <h1 style={{ fontSize: 48 }}>{t('title')}</h1>
         <div className="muted">{t('subtitle')}</div>
       </div>
 

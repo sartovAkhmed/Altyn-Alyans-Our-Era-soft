@@ -1,13 +1,26 @@
 {
   "title": "Camp structure",
-  "tabs": { "tree": "Tree", "plan": "Floor plan", "mapping": "Buildings and departments" },
+  "tabs": {
+    "tree": "Tree",
+    "plan": "Floor plan",
+    "mapping": "Buildings and departments"
+  },
   "addCamp": "Add camp",
   "addBuilding": "building",
   "addFloor": "floor",
   "addRoom": "room",
   "addBed": "bed",
   "edit": "Edit",
-  "fields": { "name": "Name", "code": "Code", "shiftWarning": "Warning before shift, min", "purpose": "Purpose", "guestDefault": "Default building for guests", "number": "Number", "female": "Female floor", "capacity": "Capacity" },
+  "fields": {
+    "name": "Name",
+    "code": "Code",
+    "shiftWarning": "Warning before shift, min",
+    "purpose": "Purpose",
+    "guestDefault": "Default building for guests",
+    "number": "Number",
+    "female": "Female floor",
+    "capacity": "Capacity"
+  },
   "guestDefault": "for guests",
   "floorN": "Floor {{n}}",
   "female": "female",
@@ -30,5 +43,6 @@
   "shiftL": "Shift",
   "sexL": "Sex",
   "guests": "Guests",
-  "anyValue": "any"
+  "anyValue": "any",
+  "femaleShort": "female floor"
 }

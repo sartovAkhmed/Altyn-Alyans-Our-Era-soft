@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import type { DiffEntry, ImportBatch, ImportRow, Issue } from './api'
 
 export type RowTab = 'errors' | 'warnings' | 'changes' | 'all'
@@ -43,7 +44,7 @@ export function tabCounts(rows: ImportRow[], repeat = false): Record<RowTab, num
 /** Value shown in the diff table. */
 export function formatValue(v: unknown): string {
   if (v === null || v === undefined || v === '') return '—'
-  if (typeof v === 'boolean') return v ? '✓' : '✗'
+  if (typeof v === 'boolean') return i18n.t(v ? 'common:yes' : 'common:no')
   if (typeof v === 'object') return JSON.stringify(v)
   return String(v)
 }
