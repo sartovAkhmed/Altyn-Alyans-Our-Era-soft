@@ -58,6 +58,7 @@ export function PlacementModal({ placement, onClose, onDone }: { placement: Plac
 
   return (
     <Modal
+      wide
       open
       onClose={onClose}
       title={isMove ? t('placement.moveTitle', { bed: placement.bed.code }) : t('placement.assignTitle', { bed: placement.bed.code })}

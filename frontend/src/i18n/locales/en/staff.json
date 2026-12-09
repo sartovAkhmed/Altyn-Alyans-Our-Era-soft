@@ -23,5 +23,7 @@
   "deactivate": "Deactivate",
   "deactivateHint": "The bed and bookings are freed, history stays.",
   "saved": "Saved, with warnings:",
-  "hint": "Shift worker directory. Beds are assigned on the “Floor plan”; here you edit the person: department, shift, rotation group."
+  "hint": "Shift worker directory. Beds are assigned on the “Floor plan”; here you edit the person: department, shift, rotation group.",
+  "loginSection": "App sign-in",
+  "deactivateSection": "Left the company"
 }

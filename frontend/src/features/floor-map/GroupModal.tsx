@@ -83,6 +83,7 @@ export function GroupModal({ pairs, onClose, onDone }: { pairs: GroupPair[]; onC
 
   return (
     <Modal
+      wide
       open
       onClose={onClose}
       title={t('group.title', { count: pairs.length })}

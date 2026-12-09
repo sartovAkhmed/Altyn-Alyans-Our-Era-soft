@@ -91,7 +91,7 @@ function RosterModal({ sessionId, onClose }: { sessionId: number; onClose: () =>
   const [target, setTarget] = useState<number | null>(null)
   const [reason, setReason] = useState('')
   return (
-    <Modal open onClose={onClose} title={t('sessions.roster')} footer={<Button onClick={onClose}>{t('close')}</Button>}>
+    <Modal wide open onClose={onClose} title={t('sessions.roster')} footer={<Button onClick={onClose}>{t('close')}</Button>}>
       {roster.isLoading && <Loading />}
       <ErrorBox error={roster.error ?? cancel.error} />
       {roster.data && (

@@ -28,9 +28,18 @@
   "floor": "Floor",
   "room": "Room",
   "bed": "Bed",
-  "shift": { "DAY": "Day", "NIGHT": "Night" },
-  "sex": { "M": "M", "F": "F" },
-  "category": { "ITR": "Engineer", "WORKER": "Worker" },
+  "shift": {
+    "DAY": "Day",
+    "NIGHT": "Night"
+  },
+  "sex": {
+    "M": "M",
+    "F": "F"
+  },
+  "category": {
+    "ITR": "Engineer",
+    "WORKER": "Worker"
+  },
   "roles": {
     "superadmin": "Superadmin",
     "commandant": "Commandant",
@@ -79,5 +88,13 @@
     "S4": "Same department in the room",
     "S5": "Fill started rooms first",
     "S6": "Assigned beds are used last"
+  },
+  "menu": "Menu",
+  "searchHint": "Find a person, bed or room",
+  "navGroup": {
+    "housing": "Housing",
+    "people": "People and data",
+    "sport": "Sport",
+    "control": "Control"
   }
 }

@@ -26,8 +26,9 @@ export function BookingModal({ booking, onClose }: { booking: Booking | null; on
   const set = (k: keyof BookingInput, v: unknown) => setForm({ ...form, [k]: v })
 
   return (
-    <Modal open onClose={onClose} title={booking ? `${booking.external_id} · ${booking.full_name}` : t('newBooking')} footer={<Button variant="secondary" onClick={onClose}>{t('common:close')}</Button>}>
+    <Modal open onClose={onClose} title={booking ? `${booking.external_id} · ${booking.full_name}` : t('newBooking')} footer={<><Button variant="secondary" onClick={onClose}>{t('common:close')}</Button><Button type="submit" form="booking-form" loading={save.isPending}>{t('common:save')}</Button></>}>
       <form
+        id="booking-form"
         className="col"
         onSubmit={(e) => {
           e.preventDefault()
@@ -57,7 +58,6 @@ export function BookingModal({ booking, onClose }: { booking: Booking | null; on
         </div>
         <div className="muted">{t('halfOpenHint')}</div>
         <ErrorBox error={save.error} />
-        <div><Button type="submit" loading={save.isPending}>{t('common:save')}</Button></div>
       </form>
 
       {booking && (

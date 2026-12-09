@@ -25,8 +25,19 @@ export function FormModal({
   const { t } = useTranslation()
   const [v, setV] = useState<Record<string, unknown>>(initial)
   return (
-    <Modal open onClose={onClose} title={title}>
+    <Modal
+      open
+      onClose={onClose}
+      title={title}
+      footer={
+        <>
+          <Button type="button" variant="secondary" onClick={onClose}>{t('cancel')}</Button>
+          <Button type="submit" form="structure-form" loading={pending}>{t('save')}</Button>
+        </>
+      }
+    >
       <form
+        id="structure-form"
         className="col"
         onSubmit={(e) => {
           e.preventDefault()
@@ -47,10 +58,6 @@ export function FormModal({
           ),
         )}
         <ErrorBox error={error} />
-        <div className="row" style={{ justifyContent: 'flex-end' }}>
-          <Button type="button" variant="secondary" onClick={onClose}>{t('cancel')}</Button>
-          <Button type="submit" loading={pending}>{t('save')}</Button>
-        </div>
       </form>
     </Modal>
   )

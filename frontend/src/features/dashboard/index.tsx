@@ -180,8 +180,8 @@ export default function DashboardPage() {
             </Card>
 
             <Card title={t('chartSport')} onClick={() => navigate('/sports')}>
-              <ResponsiveContainer width="100%" height={240}>
-                {sportEmpty ? empty(t('emptySport'), t('emptySportHint')) : <BarChart data={d.sport_weekly.map((w) => ({ ...w, week: shortDate(w.week) }))}>
+              {sportEmpty ? empty(t('emptySport'), t('emptySportHint')) : <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={d.sport_weekly.map((w) => ({ ...w, week: shortDate(w.week) }))}>
                   <CartesianGrid stroke={colors.bedFree} />
                   <XAxis dataKey="week" stroke={colors.gray} fontSize={11} />
                   <YAxis stroke={colors.gray} fontSize={11} />
@@ -189,12 +189,12 @@ export default function DashboardPage() {
                   <Legend />
                   <Bar dataKey="attended" stackId="s" name={t('attended')} fill={colors.norm} />
                   <Bar dataKey="no_show" stackId="s" name={t('noShow')} fill={colors.alarm} />
-                </BarChart>}
-              </ResponsiveContainer>
+                </BarChart>
+              </ResponsiveContainer>}
             </Card>
 
+            {!sportEmpty && (
             <Card title={t('chartNoShow')} onClick={() => navigate('/sports')}>
-              {sportEmpty && empty(t('emptySport'), t('emptySportHint'))}
               {ns && !sportEmpty && (
                 <div style={{ position: 'relative' }}>
                   <ResponsiveContainer width="100%" height={240}>
@@ -211,17 +211,18 @@ export default function DashboardPage() {
                 </div>
               )}
             </Card>
+            )}
 
             <Card title={t('chartFunnel')} onClick={() => navigate('/imports')}>
-              <ResponsiveContainer width="100%" height={240}>
-                {funnelEmpty ? empty(t('emptyFunnel'), t('emptyFunnelHint')) : <BarChart layout="vertical" data={funnelRows(d.import_funnel, { uploaded: t('uploaded'), allocated: t('allocated'), pending: t('pendingLabel') })}>
+              {funnelEmpty ? empty(t('emptyFunnel'), t('emptyFunnelHint')) : <ResponsiveContainer width="100%" height={240}>
+                <BarChart layout="vertical" data={funnelRows(d.import_funnel, { uploaded: t('uploaded'), allocated: t('allocated'), pending: t('pendingLabel') })}>
                   <CartesianGrid stroke={colors.bedFree} />
                   <XAxis type="number" stroke={colors.gray} fontSize={11} />
                   <YAxis type="category" dataKey="name" stroke={colors.gray} fontSize={12} width={110} />
                   <Tooltip />
                   <Bar dataKey="value" fill={colors.orange} />
-                </BarChart>}
-              </ResponsiveContainer>
+                </BarChart>
+              </ResponsiveContainer>}
             </Card>
           </div>
         </div>

@@ -25,7 +25,7 @@ export function EmployeeModal({ employee, onClose }: { employee: Employee | null
   const over = employee ? overriddenFields(employee) : []
 
   return (
-    <Modal open onClose={onClose} title={employee ? `${employee.tab_number} · ${employee.full_name}` : t('newEmployee')} footer={<Button variant="secondary" onClick={onClose}>{t('common:close')}</Button>}>
+    <Modal open onClose={onClose} title={employee ? `${employee.tab_number} · ${employee.full_name}` : t('newEmployee')} footer={<><Button variant="secondary" onClick={onClose}>{t('common:close')}</Button><Button type="submit" form="employee-form" loading={save.isPending}>{t('common:save')}</Button></>}>
       {employee && !employee.is_active && <div className="alert alert-alarm" style={{ marginBottom: 12 }}>{t('inactive')}</div>}
       {over.length > 0 && (
         <div className="row wrap" style={{ marginBottom: 12 }}>
@@ -34,11 +34,13 @@ export function EmployeeModal({ employee, onClose }: { employee: Employee | null
         </div>
       )}
       {employee && (
-        <div className="muted" style={{ marginBottom: 12 }}>
-          {t('bed')}: {employee.bed_code ?? '—'} · {t('partner')}: {employee.partner ? `${employee.partner.full_name} (${employee.partner.tab_number})` : '—'}
+        <div className="sheet-summary">
+          <div><span>{t('bed')}:</span> {employee.bed_code ?? '—'}</div>
+          <div><span>{t('partner')}:</span> {employee.partner ? `${employee.partner.full_name} (${employee.partner.tab_number})` : '—'}</div>
         </div>
       )}
       <form
+        id="employee-form"
         className="col"
         onSubmit={(e) => {
           e.preventDefault()
@@ -84,21 +86,22 @@ export function EmployeeModal({ employee, onClose }: { employee: Employee | null
         </div>
         <ErrorBox error={save.error} />
         {warnings.length > 0 && <div className="alert"><b>{t('saved')}</b>{warnings.map((w, i) => <div key={i}>{w}</div>)}</div>}
-        <div><Button type="submit" loading={save.isPending}>{t('common:save')}</Button></div>
       </form>
 
       {employee && (
-        <div className="col" style={{ marginTop: 16, borderTop: '1px solid var(--c-bed-free)', paddingTop: 16 }}>
+        <div className="sheet-section">
+          <div className="sheet-section-title">{t('loginSection')}</div>
           <div className="row" style={{ alignItems: 'flex-end' }}>
             <Field label={t('email')}><input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-            <Button variant="secondary" loading={link.isPending} disabled={!email} onClick={() => link.mutate({ id: employee.id, email })}>{t('linkEmail')}</Button>
+            <Button variant="secondary" style={{ minHeight: 'var(--h-control)' }} loading={link.isPending} disabled={!email} onClick={() => link.mutate({ id: employee.id, email })}>{t('linkEmail')}</Button>
             {link.isSuccess && <span className="text-norm">{t('linked')}</span>}
           </div>
           <ErrorBox error={link.error} />
           {employee.is_active && (
             <>
+              <div className="sheet-section-title" style={{ marginTop: 8 }}>{t('deactivateSection')}</div>
               {!askDeactivate ? (
-                <div><Button variant="danger" onClick={() => setAskDeactivate(true)}>{t('deactivate')}</Button></div>
+                <div><Button variant="secondary" style={{ color: 'var(--c-alarm)', boxShadow: 'inset 0 0 0 1px var(--c-alarm)' }} onClick={() => setAskDeactivate(true)}>{t('deactivate')}</Button></div>
               ) : (
                 <div className="col">
                   <div className="alert">{t('deactivateHint')}</div>
