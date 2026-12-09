@@ -121,43 +121,35 @@ export default function Schedule() {
           const st = sessionState(s, queuedIds)
           const cs = cancelState({}, s.starts_at, windowOf(s))
           return (
-            <div key={s.id} className={`worker-session ${st === 'booked' ? 'mine' : ''}`}>
-              <div className="grow" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span style={{ fontSize: 22, fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>{formatTime(s.starts_at, i18n.language)}–{formatTime(s.ends_at, i18n.language)}</span>
-                <span style={{ color: 'var(--c-dark)' }}>{s.section.name}</span>
-                <span className="muted" style={{ fontSize: 15 }}>{s.object.name}</span>
-                {s.warning && st !== 'booked' && <span style={{ color: 'var(--c-orange)', fontSize: 15 }}>{s.warning.rule_code}: {s.warning.text || t('warnSp7')}</span>}
-                {st === 'blocked' && <span className="muted" style={{ fontSize: 15 }}>{s.block?.rule_code}: {s.block?.text}</span>}
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-                {st === 'open' && (
-                  <>
-                    <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--c-norm)' }}>{t('schedule.free', { count: Math.max(0, s.free) })}</span>
-                    <Button onClick={() => setOpen(s)}>{t('schedule.book')}</Button>
-                  </>
-                )}
-                {st === 'booked' && (
-                  <>
-                    <Badge tone="norm">{t('status.booked')}</Badge>
-                    {cs.allowed ? (
-                      <button type="button" className="btn-link text-alarm" style={{ background: 'none', border: 0, minHeight: 32, fontSize: 14, fontWeight: 500, cursor: 'pointer' }} onClick={() => setCancelling(s)}>{t('sport.cancel')}</button>
-                    ) : (
-                      <span style={{ color: 'var(--c-orange)', fontSize: 13, textAlign: 'right' }}>SP8</span>
-                    )}
-                  </>
-                )}
+            <div key={s.id} className={`worker-session ${st === 'booked' ? 'mine' : ''} ${st === 'blocked' ? 'blocked' : ''}`}>
+              <div className="worker-session-head">
+                <span className="worker-session-time">{formatTime(s.starts_at, i18n.language)}–{formatTime(s.ends_at, i18n.language)}</span>
+                {st === 'open' && <span style={{ fontSize: 16, fontWeight: 500, color: 'var(--c-norm)', whiteSpace: 'nowrap' }}>{t('schedule.free', { count: Math.max(0, s.free) })}</span>}
+                {st === 'booked' && <Badge tone="norm">{t('status.booked')}</Badge>}
                 {st === 'pending' && <Badge tone="yellow">{t('status.pending')}</Badge>}
-                {st === 'full' && (
-                  <>
-                    <span className="text-alarm" style={{ fontSize: 14, fontWeight: 500 }}>SP3: {t('sport.noSeats')}</span>
-                    {s.interested || (interest.isSuccess && interest.variables === s.id) ? (
-                      <Badge tone="yellow">{t('interestedDone')}</Badge>
-                    ) : (
-                      <Button variant="secondary" style={{ border: '1.5px solid var(--c-orange)' }} loading={interest.isPending && interest.variables === s.id} onClick={() => interest.mutate(s.id)}>{t('sport.queue')}</Button>
-                    )}
-                  </>
-                )}
+                {st === 'full' && <span className="text-alarm" style={{ fontSize: 16, fontWeight: 500, whiteSpace: 'nowrap' }}>{t('sport.noSeats')}</span>}
               </div>
+              <div className="worker-session-title">
+                <span style={{ fontWeight: 500 }}>{s.section.name}</span>
+                <span className="muted" style={{ fontSize: 16 }}>{s.object.name}</span>
+              </div>
+              {s.warning && st !== 'booked' && (
+                <div className="worker-note"><b>{s.warning.rule_code}</b><span>{s.warning.text || t('warnSp7')}</span></div>
+              )}
+              {st === 'blocked' && (
+                <div className="worker-note muted-note"><b>{s.block?.rule_code}</b><span>{s.block?.text}</span></div>
+              )}
+              {st === 'open' && <Button onClick={() => setOpen(s)}>{t('schedule.book')}</Button>}
+              {st === 'booked' && (cs.allowed ? (
+                <Button variant="secondary" style={{ color: 'var(--c-alarm)', boxShadow: 'inset 0 0 0 1px var(--c-alarm)' }} onClick={() => setCancelling(s)}>{t('sport.cancel')}</Button>
+              ) : (
+                <div className="worker-note"><b>SP8</b><span>{t('bookings.tooLate', { min: windowOf(s), time: formatTime(cs.deadline.toISOString(), i18n.language) })}</span></div>
+              ))}
+              {st === 'full' && (s.interested || (interest.isSuccess && interest.variables === s.id) ? (
+                <Badge tone="yellow">{t('interestedDone')}</Badge>
+              ) : (
+                <Button variant="secondary" loading={interest.isPending && interest.variables === s.id} onClick={() => interest.mutate(s.id)}>{t('sport.queue')}</Button>
+              ))}
             </div>
           )
         })}

@@ -71,7 +71,7 @@ export default function NewRequest() {
           })}
         </div>
         <label className="worker-list" style={{ padding: '14px 16px', minHeight: 110, display: 'flex', flexDirection: 'column', gap: 6, borderRadius: 20 }}>
-          <span className="muted" style={{ fontSize: 13 }}>{t('what')}</span>
+          <span className="muted" style={{ fontSize: 16 }}>{t('what')}</span>
           <textarea
             value={description}
             maxLength={MAX_DESCRIPTION}
@@ -82,17 +82,21 @@ export default function NewRequest() {
         </label>
         <div className="row" style={{ gap: 10, alignItems: 'stretch' }}>
           <input ref={fileRef} type="file" accept={PHOTO_TYPES.join(',')} hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
-          <button type="button" className="btn btn-secondary grow" style={{ background: 'var(--c-white)', border: 0, gap: 8, minWidth: 0 }} onClick={() => (photo ? setPhoto(null) : fileRef.current?.click())}>
+          <button type="button" className="btn btn-secondary grow" style={{ background: 'var(--c-white)', boxShadow: 'none', gap: 8, minWidth: 0 }} onClick={() => (photo ? setPhoto(null) : fileRef.current?.click())}>
             {preview ? <img src={preview} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover' }} /> : (
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
             )}
             {photo ? t('photo.remove') : t('photo.add')}
           </button>
-          <div className="btn btn-secondary grow" style={{ background: 'var(--c-white)', border: 0, cursor: 'default', minWidth: 0 }} aria-label={t('place')}>{place ?? '—'}</div>
+          <div className="btn btn-secondary grow" style={{ background: 'var(--c-white)', boxShadow: 'none', cursor: 'default', minWidth: 0, flexDirection: 'column', gap: 0, lineHeight: 1.15 }}>
+            <span className="muted" style={{ fontSize: 14 }}>{t('place')}</span>
+            <span>{place ? t('placeRoom', { code: place }) : '—'}</span>
+          </div>
         </div>
         {photoError && <div className="alert alert-alarm">{photoError}</div>}
         {create.error && <ErrorBox error={create.error} />}
         <div className="grow" />
+        {!ready && online && <div className="muted" style={{ textAlign: 'center', fontSize: 16 }}>{t('sendHint')}</div>}
         <Button size="lg" disabled={!ready} loading={create.isPending} onClick={() => category && create.mutate({ category, description: description.trim(), photo }, { onSuccess: () => nav('..', { relative: 'path' }) })}>
           {t('send')}
         </Button>

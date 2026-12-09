@@ -1,7 +1,7 @@
 // Admin page "Заявки": the camp's service requests for the commandant and superadmin (RQ3: statuses move forward only).
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, Card, EmptyState, ErrorBox, Loading, Modal } from '@/brand/components'
+import { Badge, Button, Card, EmptyState, ErrorBox, Loading, Modal, PageHeader } from '@/brand/components'
 import { useAuth } from '@/app/auth'
 import { formatDateTime } from '@/features/sports-worker/format'
 import { RequestPhoto } from './RequestPhoto'
@@ -31,17 +31,24 @@ export default function ServiceRequestsPage() {
 
   return (
     <div className="col" style={{ gap: 16 }}>
-      <h1 style={{ margin: 0 }}>{t('admin.title')}</h1>
-      <div className="row wrap" role="tablist">
+      <PageHeader title={t('admin.title')} subtitle={t('admin.subtitle')} />
+      <div className="tabs" role="tablist" style={{ alignSelf: 'flex-start', background: 'var(--c-white)', padding: 4, borderRadius: 'var(--r-md)' }}>
         {FILTERS.map((f) => (
-          <Button key={f || 'all'} size="sm" variant={filter === f ? 'primary' : 'secondary'} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}>
+          <button key={f || 'all'} type="button" className="tab" role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}>
             {f ? t(`status.${f}`) : t('admin.all')}
-          </Button>
+          </button>
         ))}
       </div>
       {q.isLoading && <Loading />}
       {q.error && !q.data && <ErrorBox error={q.error} />}
-      {q.data && rows.length === 0 && <EmptyState>{t('admin.empty')}</EmptyState>}
+      {q.data && rows.length === 0 && (
+        <Card>
+          <EmptyState>
+            <div style={{ color: 'var(--c-black)', fontSize: 18, marginBottom: 4 }}>{t('admin.empty')}</div>
+            {t('admin.emptyHint')}
+          </EmptyState>
+        </Card>
+      )}
       {rows.length > 0 && (
         <Card>
           <table className="table">

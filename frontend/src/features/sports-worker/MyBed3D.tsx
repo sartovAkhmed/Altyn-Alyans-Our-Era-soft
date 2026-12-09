@@ -101,6 +101,7 @@ export function MyBed3D() {
             myBedId={myBed}
             floorLabel={(n, female) => (female ? t('dorm3d:floorFemale', { n }) : t('dorm3d:floor', { n }))}
             bedTag={bedTag}
+            tagScale={1.6}
             onSelectRoom={onSelectRoom}
             onSelectBed={onSelectBed}
             onHoverRoom={noop as (r: Room3D | null) => void}

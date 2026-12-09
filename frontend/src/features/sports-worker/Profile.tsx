@@ -31,7 +31,7 @@ export default function Profile() {
           <span style={{ width: 64, height: 64, borderRadius: 999, background: 'var(--c-yellow)', color: 'var(--c-black)', fontSize: 22, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{initials(me?.full_name)}</span>
           <div className="grow" style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
             <span style={{ fontSize: 22, fontWeight: 500 }}>{me?.full_name}</span>
-            <span style={{ fontSize: 15, color: 'var(--c-light)' }}>{subtitle}</span>
+            <span style={{ fontSize: 16, color: 'var(--c-light)' }}>{subtitle}</span>
           </div>
         </div>
       </WorkerTop>
@@ -52,24 +52,30 @@ export default function Profile() {
             {sync.lastAt ? t('profile.lastSync', { time: new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' }).format(sync.lastAt) }) : t('profile.neverSynced')}
             {sync.error && <div className="text-alarm">{t('profile.syncError')}</div>}
           </div>
-          <Button variant="secondary" style={{ width: '100%' }} loading={sync.running} disabled={!online || pending === 0} onClick={() => void runSync(qc)}>
-            {t('profile.syncNow')}
-          </Button>
+          {pending > 0 ? (
+            <Button variant="secondary" style={{ width: '100%' }} loading={sync.running} disabled={!online} onClick={() => void runSync(qc)}>
+              {t('profile.syncNow')}
+            </Button>
+          ) : (
+            <div className="row" style={{ gap: 8, color: 'var(--c-norm)', fontWeight: 500 }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              {t('profile.allSent')}
+            </div>
+          )}
         </div>
         <div className="grow" />
         <Button
           variant="secondary"
           size="lg"
-          style={{ border: '1px solid var(--c-light)' }}
           onClick={() => {
             void clearOfflineData().finally(logout)
           }}
         >
           {t('profile.logout')}
         </Button>
-        <div className="row" style={{ justifyContent: 'center', gap: 8, padding: '4px 0 6px', fontSize: 13, color: 'var(--c-gray)' }}>
-          <span style={{ opacity: 0.5, display: 'flex' }}><Logo variant="onYellow" height={16} /></span>
-          Альянс Алтын{me?.camp_name ? ` · ${me.camp_name}` : ''}
+        <div className="row" style={{ justifyContent: 'center', gap: 8, padding: '4px 0 6px', fontSize: 15, color: 'var(--c-gray)' }}>
+          <span style={{ opacity: 0.5, display: 'flex' }}><Logo variant="onYellow" height={20} /></span>
+          {t('appName', { ns: 'common' })}{me?.camp_name ? ` · ${me.camp_name}` : ''}
         </div>
       </div>
     </>

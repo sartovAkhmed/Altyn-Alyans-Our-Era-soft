@@ -61,7 +61,12 @@
     "confirm": "Confirm",
     "to": {
       "in_progress": "Take into work",
-      "done": "Mark done"
-    }
-  }
+      "done": "Mark as done"
+    },
+    "subtitle": "Requests from the rooms of your camp. Status only moves forward: accepted → in progress → done.",
+    "emptyHint": "New requests from shift workers appear here and in notifications."
+  },
+  "emptyHint": "If something in your room is broken or needs cleaning, send a request — the commandant sees it right away.",
+  "placeRoom": "Room {{code}}",
+  "sendHint": "Pick what happened and describe the problem"
 }

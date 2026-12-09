@@ -12,7 +12,7 @@ function PersonRow({ p, caption }: { p: Person; caption: string }) {
     <div className="worker-list-row">
       <span className="worker-avatar">{initials(p.full_name)}</span>
       <div className="grow" style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <span className="muted" style={{ fontSize: 14 }}>{caption}</span>
+        <span className="muted" style={{ fontSize: 15 }}>{caption}</span>
         <span style={{ fontWeight: 500 }}>{p.full_name}</span>
       </div>
     </div>
@@ -35,6 +35,7 @@ export default function MyBed() {
     .filter((b) => b.status === 'booked' && b.session_info && !b.session_info.is_cancelled && b.session_info.ends_at > now)
     .sort((a, b) => a.session_info!.starts_at.localeCompare(b.session_info!.starts_at))[0]
   const lang = i18n.language
+  const status = !stay ? 'none' : stay.status === 'proposed' ? 'proposed' : 'live'
 
   const stats: [string, string][] = guest
     ? [
@@ -54,17 +55,17 @@ export default function MyBed() {
         <div className="row" style={{ gap: 12 }}>
           <Logo variant="gradient" height={46} />
           <div className="grow" style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
-            <span style={{ fontSize: 16, fontWeight: 600 }}>Альянс Алтын</span>
-            <span className="sub" style={{ fontSize: 13 }}>{guest ? t('pass.guestPass') : t('pass.workerPass')}</span>
+            <span style={{ fontSize: 18, fontWeight: 600 }}>{t('appName', { ns: 'common' })}</span>
+            <span className="sub" style={{ fontSize: 15 }}>{guest ? t('pass.guestPass') : t('pass.workerPass')}</span>
           </div>
-          <span
-            aria-hidden
-            style={{ width: 12, height: 12, borderRadius: 999, background: stay?.status === 'proposed' ? 'var(--c-orange)' : stay ? 'var(--c-norm)' : 'var(--c-gray)', boxShadow: `0 0 0 4px ${stay && stay.status !== 'proposed' ? 'rgba(0,148,141,.25)' : 'transparent'}` }}
-          />
+          <span className={`worker-pass-status ${status}`}>
+            <i aria-hidden />
+            {t(`pass.status${status === 'live' ? 'Live' : status === 'proposed' ? 'Proposed' : 'None'}`)}
+          </span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontSize: 26, fontWeight: 500, lineHeight: 1.15 }}>{me?.full_name}</span>
-          <span className="sub" style={{ fontSize: 15 }}>
+          <span className="sub" style={{ fontSize: 16 }}>
             {guest
               ? [t('pass.guest'), me?.organization].filter(Boolean).join(' · ')
               : [me?.tab_number && `${t('pass.tabNo')} ${me.tab_number}`, me?.department].filter(Boolean).join(' · ')}
@@ -74,8 +75,8 @@ export default function MyBed() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span className="caps" style={{ color: 'var(--c-light)', letterSpacing: '0.08em' }}>{t('bed.bed')}</span>
             <span style={{ fontSize: 54, fontWeight: 300, lineHeight: 1, color: 'var(--c-yellow)', whiteSpace: 'nowrap' }}>{stay.bed.code}</span>
-            <span style={{ fontSize: 15 }}>{t('pass.building')} {stay.bed.building_code} · {t('pass.room')} {stay.bed.room_code}</span>
-            {stay.status === 'proposed' && <span style={{ color: 'var(--c-orange)', fontSize: 15 }}>{t('bed.proposed')}</span>}
+            <span style={{ fontSize: 18 }}>{t('pass.building')} {stay.bed.building_code} · {t('pass.room')} {stay.bed.room_code}</span>
+            {stay.status === 'proposed' && <span style={{ color: 'var(--c-orange)', fontSize: 16 }}>{t('bed.proposed')}</span>}
           </div>
         ) : (
           <div className="sub">{t('bed.none')}</div>
@@ -83,7 +84,7 @@ export default function MyBed() {
         <div className="worker-stats">
           {stats.map(([label, value]) => (
             <div key={label}>
-              <span className="sub" style={{ fontSize: 13 }}>{label}</span>
+              <span className="sub" style={{ fontSize: 15 }}>{label}</span>
               <span className="v">{value}</span>
             </div>
           ))}
@@ -110,7 +111,7 @@ export default function MyBed() {
             <div className="worker-list-row">
               <span className="worker-avatar" style={{ borderRadius: 12, fontWeight: 600 }}>{formatTime(nextBooking.session_info.starts_at, lang)}</span>
               <div className="grow" style={{ display: 'flex', flexDirection: 'column' }}>
-                <span className="muted" style={{ fontSize: 14 }}>{t('pass.nextBooking')}</span>
+                <span className="muted" style={{ fontSize: 15 }}>{t('pass.nextBooking')}</span>
                 <span style={{ fontWeight: 500 }}>{nextBooking.session_info.section.name}</span>
               </div>
             </div>
@@ -119,7 +120,7 @@ export default function MyBed() {
             <div className="worker-list-row">
               <span className="worker-avatar" style={{ borderRadius: 12, fontWeight: 600 }}>{bed.next_stay.bed.code}</span>
               <div className="grow" style={{ display: 'flex', flexDirection: 'column' }}>
-                <span className="muted" style={{ fontSize: 14 }}>{t('bed.next')}</span>
+                <span className="muted" style={{ fontSize: 15 }}>{t('bed.next')}</span>
                 <span style={{ fontWeight: 500 }}>{shortDate(bed.next_stay.date_from, lang)} — {shortDate(bed.next_stay.date_to, lang)}</span>
               </div>
             </div>

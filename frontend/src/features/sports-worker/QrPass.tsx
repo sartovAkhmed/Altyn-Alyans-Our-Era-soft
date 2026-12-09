@@ -32,8 +32,8 @@ export default function QrPass() {
       <div className="row" style={{ gap: 12 }}>
         <Logo variant="gradient" height={42} />
         <div className="grow" style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
-          <span style={{ fontSize: 16, fontWeight: 600 }}>Альянс Алтын</span>
-          <span style={{ fontSize: 13, color: 'var(--c-light)' }}>{guest ? t('pass.guestPass') : t('pass.workerPass')}</span>
+          <span style={{ fontSize: 18, fontWeight: 600 }}>{t('appName', { ns: 'common' })}</span>
+          <span style={{ fontSize: 15, color: 'var(--c-light)' }}>{guest ? t('pass.guestPass') : t('pass.workerPass')}</span>
         </div>
         <Link to=".." relative="path" aria-label={t('qr.close')} style={{ width: 56, height: 56, borderRadius: 999, background: 'var(--c-dark)', color: 'var(--c-white)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -43,13 +43,13 @@ export default function QrPass() {
         {src ? <img src={src} alt={t('qr.title')} style={{ width: '100%', maxWidth: 300, aspectRatio: '1', imageRendering: 'pixelated' }} /> : <Loading />}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, textAlign: 'center' }}>
           <span style={{ fontSize: 22, fontWeight: 500 }}>{me?.full_name}</span>
-          <span className="muted" style={{ fontSize: 15 }}>
+          <span className="muted" style={{ fontSize: 18 }}>
             {guest ? me?.external_id : `${t('pass.tabNo')} ${me?.tab_number}`} · {bedCode}
           </span>
         </div>
       </div>
       <div className="grow" />
-      <div style={{ color: 'var(--c-light)', textAlign: 'center', fontSize: 15 }}>{t('qr.hint')}</div>
+      <div style={{ color: 'var(--c-light)', textAlign: 'center', fontSize: 18 }}>{t('qr.hint')}</div>
     </div>
   )
 }

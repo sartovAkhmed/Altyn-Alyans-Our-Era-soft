@@ -1,7 +1,7 @@
 // three.js scene of a building as an architectural cutaway model: rooms without ceilings, white walls with windows
 // and doors, real beds (metal frame, mattress, pillow, blanket colored by bed state), nightstands and lockers.
 // Brandbook: white field, modular grid with «+» marks, graphite slabs, warm gold accent for the selected room.
-import { Suspense, forwardRef, memo, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentProps, type RefObject } from 'react'
+import { Suspense, createContext, forwardRef, memo, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentProps, type RefObject } from 'react'
 import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
 import { Billboard, CameraControls, ContactShadows, Line, Text } from '@react-three/drei'
 import * as THREE from 'three'
@@ -29,6 +29,8 @@ import {
   type ViewMode,
 } from './model'
 
+const TagScale = createContext(1)
+
 export type SceneHandle = { reset: () => void; zoom: (dir: 1 | -1) => void }
 
 type Props = {
@@ -44,6 +46,8 @@ type Props = {
   floorLabel: (n: number, female: boolean) => string
   /** Short tag shown above beds of the selected room, the selected bed and the user's bed. */
   bedTag?: (bed: MapBed) => string
+  /** Bed tag size multiplier: the worker's phone view needs larger tags than the commandant's desktop. */
+  tagScale?: number
   onSelectRoom: (room: Room3D | null) => void
   onSelectBed?: (bedId: number, room: Room3D) => void
   onHoverRoom: (room: Room3D | null) => void
@@ -158,6 +162,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
 
   return (
     <Canvas shadows dpr={[1, 2]} camera={{ position: [8, 6, 9], fov: 30, near: 0.25, far: 200 }} onPointerMissed={() => props.onSelectRoom(null)}>
+      <TagScale.Provider value={props.tagScale ?? 1}>
       <color attach="background" args={[colors.white]} />
       <hemisphereLight args={[colors.white, colors.gray200, 1.25]} />
       <directionalLight
@@ -197,6 +202,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
       <CameraControls ref={controls} makeDefault minDistance={0.5} maxDistance={Math.max(30, model.width * 3)} maxPolarAngle={Math.PI * 0.47} smoothTime={0.35} />
       <Framer apply={apply} frame={frame} />
       <RoomFlyer controls={controls} focus={focus} exploded={exploded} onLeave={() => apply(true)} />
+      </TagScale.Provider>
     </Canvas>
   )
 })
@@ -709,7 +715,7 @@ function Beacon({ w, l, mine }: { w: number; l: number; mine: boolean }) {
 
 /** Camera-facing pill label above a bed (mesh, not DOM: works the same on phones). */
 function BedTag({ text, dot, mine, selected }: { text: string; dot: string; mine: boolean; selected: boolean }) {
-  const size = mine ? 0.05 : 0.04
+  const size = (mine ? 0.05 : 0.04) * useContext(TagScale)
   const w = text.length * size * 0.56 + size * 2.4
   const h = size * 1.9
   const bg = mine ? colors.orange : selected ? colors.black : colors.white

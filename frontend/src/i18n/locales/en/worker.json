@@ -84,9 +84,12 @@
     "neverSynced": "No sync yet",
     "syncError": "Could not send, will retry",
     "syncNow": "Send now",
-    "logout": "Log out"
+    "logout": "Log out",
+    "allSent": "Everything is sent"
   },
-  "sync": { "done": "Bookings sent: {{booked}}" },
+  "sync": {
+    "done": "Bookings sent: {{booked}}"
+  },
   "pass": {
     "workerPass": "Shift worker pass",
     "guestPass": "Guest pass",
@@ -103,11 +106,29 @@
     "showQr": "Show QR at the gate",
     "partner": "Shift partner · same bed",
     "roommate": "Roommate",
-    "nextBooking": "Next booking"
+    "nextBooking": "Next booking",
+    "statusLive": "Checked in",
+    "statusProposed": "Awaiting confirmation",
+    "statusNone": "No bed yet"
   },
-  "qr": { "title": "Gate QR", "hint": "Show this code to security at the gate", "close": "Close", "noPass": "The QR appears once a bed is assigned" },
-  "shiftName": { "DAY": "Day", "NIGHT": "Night" },
-  "sport": { "title": "Sport", "myBookings": "My bookings", "queue": "Join the queue", "cancel": "Cancel", "noSeats": "Full", "emptyDay": "No sessions this day" },
+  "qr": {
+    "title": "Gate QR",
+    "hint": "Show this code to security at the gate",
+    "close": "Close",
+    "noPass": "The QR appears once a bed is assigned"
+  },
+  "shiftName": {
+    "DAY": "Day",
+    "NIGHT": "Night"
+  },
+  "sport": {
+    "title": "Sport",
+    "myBookings": "My bookings",
+    "queue": "Join the queue",
+    "cancel": "Cancel",
+    "noSeats": "Full",
+    "emptyDay": "No sessions this day"
+  },
   "bed3d": {
     "kicker": "Floor {{n}}",
     "title": "Your bed in 3D",

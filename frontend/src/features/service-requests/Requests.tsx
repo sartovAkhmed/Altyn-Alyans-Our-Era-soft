@@ -24,7 +24,7 @@ function StatusPill({ status }: { status: ServiceRequest['status'] }) {
   const { t } = useTranslation('requests')
   const inWork = status === 'in_progress'
   return (
-    <span style={{ fontSize: 13, fontWeight: 500, padding: '4px 10px', borderRadius: 999, whiteSpace: 'nowrap', background: inWork ? 'var(--c-yellow)' : 'var(--c-surface)', color: 'var(--c-black)' }}>
+    <span style={{ fontSize: 15, fontWeight: 500, padding: '4px 12px', borderRadius: 999, whiteSpace: 'nowrap', background: inWork ? 'var(--c-yellow)' : 'var(--c-surface)', color: 'var(--c-black)' }}>
       {t(`status.${status}`)}
     </span>
   )
@@ -39,7 +39,7 @@ function ActiveCard({ r, onCancel }: { r: ServiceRequest; onCancel: () => void }
       <div className="row" style={{ alignItems: 'flex-start', gap: 10 }}>
         <div className="grow" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontWeight: 500, lineHeight: 1.25, overflowWrap: 'anywhere' }}>{r.description}</span>
-          <span className="muted" style={{ fontSize: 14 }}>{t(`category.${r.category}`)} · {when(r.created_at)} · {r.location}</span>
+          <span className="muted" style={{ fontSize: 16 }}>{t(`category.${r.category}`)} · {when(r.created_at)} · {r.location}</span>
         </div>
         <StatusPill status={r.status} />
       </div>
@@ -48,9 +48,9 @@ function ActiveCard({ r, onCancel }: { r: ServiceRequest; onCancel: () => void }
           <span key={k} style={{ height: 5, borderRadius: 999, background: k < steps ? 'var(--c-yellow)' : 'var(--c-bed-free)' }} />
         ))}
       </div>
-      {r.resolution_comment && <div className="muted" style={{ fontSize: 15 }}>{r.resolution_comment}</div>}
+      {r.resolution_comment && <div className="muted" style={{ fontSize: 16 }}>{r.resolution_comment}</div>}
       {r.status === 'accepted' && (
-        <button type="button" className="text-alarm" style={{ alignSelf: 'flex-start', background: 'none', border: 0, padding: 0, minHeight: 32, fontSize: 15, fontWeight: 500, cursor: 'pointer' }} onClick={onCancel}>
+        <button type="button" className="text-alarm" style={{ alignSelf: 'flex-start', background: 'none', border: 0, padding: 0, minHeight: 44, fontSize: 16, fontWeight: 500, cursor: 'pointer' }} onClick={onCancel}>
           {t('cancel')}
         </button>
       )}
@@ -79,7 +79,12 @@ export default function Requests() {
       <div className="worker-body">
         {q.error && !q.data && <ErrorBox error={q.error} />}
         <span className="caps" style={{ padding: '0 4px' }}>{t('active')}</span>
-        {active.length === 0 && <div className="muted" style={{ padding: '0 4px' }}>{t('emptyActive')}</div>}
+        {active.length === 0 && (
+          <div className="worker-empty">
+            <strong>{t('emptyActive')}</strong>
+            <span>{t('emptyHint')}</span>
+          </div>
+        )}
         {active.map((r) => <ActiveCard key={r.id} r={r} onCancel={() => setTarget(r)} />)}
         {finished.length > 0 && (
           <>
@@ -89,7 +94,7 @@ export default function Requests() {
                 <div key={r.id} className="worker-list-row">
                   <div className="grow" style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontWeight: 500, overflowWrap: 'anywhere' }}>{r.description}</span>
-                    <span className="muted" style={{ fontSize: 14 }}>{when(r.done_at ?? r.updated_at, false)} · {r.location}</span>
+                    <span className="muted" style={{ fontSize: 16 }}>{when(r.done_at ?? r.updated_at, false)} · {r.location}</span>
                   </div>
                   <span style={{ fontWeight: 500, whiteSpace: 'nowrap', color: r.status === 'done' ? 'var(--c-norm)' : 'var(--c-gray)' }}>{t(`status.${r.status}`)}</span>
                 </div>
