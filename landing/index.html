@@ -337,6 +337,55 @@ h2 + p.sub{margin-top:22px;max-width:620px;font-size:clamp(17px,2.1vw,22px);colo
 .gal figcaption{font-size:14px;color:var(--g6);padding:12px 6px 4px}
 .gal figcaption b{color:var(--k)}
 
+/* ---------- sports complex 3D ---------- */
+.arena-s{background:#fafafa}
+.abar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:36px}
+.seg{display:inline-flex;background:#fff;border-radius:99px;padding:4px;box-shadow:inset 0 0 0 1px #e3e3e3}
+.seg button{padding:10px 16px;border-radius:99px;font-size:14px;font-weight:500;color:var(--g6);transition:background .25s,color .25s}
+.seg button.on{background:#111;color:#fff}
+.seg.m button.on{background:var(--o)}
+.astage{position:relative;margin-top:12px;height:min(680px,80vh);border-radius:var(--rad);overflow:hidden;background:#fafafa;box-shadow:inset 0 0 0 1px #ececec}
+.aview{position:absolute;inset:0}
+.astage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+.ahud{position:absolute;left:22px;top:20px;pointer-events:none;font-variant-numeric:tabular-nums}
+.ahud .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#111}
+.ahud .n{font-size:clamp(48px,6vw,72px);font-weight:300;letter-spacing:-.04em;line-height:1;margin-top:6px}
+.ahud .n span{color:#b4b4b4}
+.ahud .s{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6d6d6d;margin-top:4px}
+.ahud .s.off{color:var(--r)}
+.apanel{position:absolute;right:18px;bottom:18px;width:330px;max-height:calc(100% - 36px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 0 0 1px #e6e6e6,0 18px 40px rgba(30,30,30,.12);padding:16px;font-size:14px}
+.apanel .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid #eee}
+.apanel .hd b{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.chip{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:#e7f4ec;color:#1f7a45;white-space:nowrap}
+.chip.full{background:#fde8e2;color:var(--r)}.chip.me{background:#fff0e3;color:#c45200}.chip.off{background:#eee;color:#777}
+.apanel .fl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7a7a7a;margin:12px 0 6px}
+.apanel .in{border:1px solid #dcdcdc;border-radius:8px;padding:10px 12px;font-size:14px;background:#fcfcfc}
+.apanel .act{width:100%;margin-top:12px;padding:13px;border-radius:8px;background:#111;color:#fff;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;transition:transform .15s,background .2s}
+.apanel .act:active{transform:scale(.98)}
+.apanel .act.q{background:var(--o)}.apanel .act.ghost{background:#fff;color:#111;box-shadow:inset 0 0 0 1px #d6d6d6}.apanel .act.danger{background:#fff;color:var(--r);box-shadow:inset 0 0 0 1px #f2c2b4}
+.apanel .act:disabled{background:#ededed;color:#999;cursor:not-allowed}
+.apanel .note{font-size:12.5px;color:#777;margin-top:10px;line-height:1.45}
+.apanel .aback{margin-top:12px;font-size:13px;color:#555;text-decoration:underline;text-underline-offset:3px}
+.trow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #f0f0f0;width:100%;text-align:left}
+.trow:last-of-type{border-bottom:0}
+.trow small{display:block;color:#8a8a8a;font-size:12px;margin-top:2px}
+button.trow:hover b{color:var(--o)}
+.step{display:inline-grid;grid-template-columns:30px 30px 30px;align-items:center;gap:4px;flex:none}
+.step button{width:30px;height:30px;border-radius:8px;box-shadow:inset 0 0 0 1px #dcdcdc;font-size:17px;line-height:1}
+.step span{text-align:center;font-variant-numeric:tabular-nums}
+.prow2{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f2f2f2;font-size:13.5px}
+.prow2 .tg{padding:6px 10px;border-radius:99px;font-size:12px;box-shadow:inset 0 0 0 1px #d9d9d9;color:#666}
+.prow2 .tg.on{background:var(--n);color:#fff;box-shadow:none}
+.ahint{position:absolute;left:22px;bottom:20px;font-size:13px;color:#8a8a8a;pointer-events:none}
+@media (max-width:900px){
+  .astage{height:auto;background:none;box-shadow:none;overflow:visible}
+  .aview{position:relative;height:min(500px,108vw);border-radius:var(--rad);overflow:hidden;background:#fafafa;box-shadow:inset 0 0 0 1px #ececec}
+  .ahud{left:16px;top:14px}.ahud .n{font-size:34px}.ahud .s{display:none}
+  .apanel{position:static;width:auto;max-height:none;margin-top:12px;box-shadow:0 0 0 1px #e6e6e6}
+  .ahint{display:none}
+}
+.astage.nogl{height:auto;background:none;box-shadow:none}.astage.nogl canvas,.astage.nogl .ahud{display:none}
+
 /* ---------- final: what works tomorrow, what comes next ---------- */
 .final{position:relative;background:#0b0b0b;color:#fff;padding:clamp(80px,11vw,140px) 0 clamp(64px,8vw,100px)}
 .final .head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end}
@@ -650,6 +699,25 @@ footer img{height:26px;opacity:.8}
   </div>
 </section>
 
+<!-- ARENA -->
+<section class="s arena-s" id="complex">
+  <div class="wrap">
+    <p class="lbl rv">Спортивный комплекс</p>
+    <h2 class="rv">Поле, раздевалки, команды. <span class="or">Бронь и админка в 3D.</span></h2>
+    <p class="sub rv">Нажмите на раздевалку команды и займите шкафчик. Переключитесь на админа спорта: лимиты, очередь, отметка посещения, отмена занятия.</p>
+    <div class="abar rv">
+      <div class="seg" id="aSport"><button data-sp="football" class="on">Футбол · 18:00</button><button data-sp="volleyball">Волейбол · 20:00</button></div>
+      <div class="seg m" id="aMode"><button data-md="worker" class="on">Вахтовик</button><button data-md="admin">Админ спорта</button></div>
+    </div>
+    <div class="astage rv" id="astage">
+      <div class="aview"><canvas id="arenaGL" aria-label="Спортивный комплекс в 3D"></canvas>
+      <div class="ahud" id="ahud"></div>
+      <div class="ahint">Ведите, чтобы вращать. Нажмите на раздевалку.</div></div>
+      <div class="apanel" id="apanel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
 <!-- 3D -->
 <section class="s dark" id="dorm">
   <div class="wrap">
@@ -705,12 +773,12 @@ footer img{height:26px;opacity:.8}
         <h2 class="rv">Завтра <span class="or">работает.</span></h2>
         <p class="rv">Всё ниже уже есть в прототипе и проверено тестами. На защите покажем вживую с телефона и ноутбука.</p>
       </div>
-      <div class="tally rv"><b id="tally">36</b><span>функций в прототипе</span></div>
+      <div class="tally rv"><b id="tally">38</b><span>функций в прототипе</span></div>
     </div>
     <div class="roles">
       <div class="role rv"><h3>Комендант<small>13</small></h3><ul><li><div>Загрузка Excel от отдела кадров<small>ошибочные строки не ломают файл, правятся прямо в приложении</small></div></li><li><div>Повторная загрузка показывает только изменения<small>было в системе и пришло в файле, выбор по строке</small></div></li><li><div>Расселение по правилам за секунду<small>6 жёстких правил кейса плюс мягкие баллы: группа, подразделение, ИТР</small></div></li><li><div>«Требует решения» с причиной<small>наугад система никого не селит</small></div></li><li><div>Подтверждение всех предложений одной кнопкой<small>спорные случаи вынесены отдельно</small></div></li><li><div>Схема этажа<small>выбрал человека, допустимые койки подсвечены</small></div></li><li><div>Перетаскивание с проверкой правил<small>красным, если нельзя, и почему</small></div></li><li><div>Групповое расселение<small>несколько коек за раз</small></div></li><li><div>Корпус в 3D на живых данных<small>этажи, комнаты, кто где спит</small></div></li><li><div>Календарь занятости коек<small>заезды, брони гостей, пересечения</small></div></li><li><div>Брони гостей<small>вход гостя по номеру брони и 6-значному коду</small></div></li><li><div>Дашборд лагеря<small>заполненность, заезды и выезды на 7 дней, спорт сегодня</small></div></li><li><div>Поиск по Ctrl+K<small>человек, комната, бронь</small></div></li></ul></div>
       <div class="role rv"><h3>Вахтовик и гость<small>9</small></h3><ul><li><div>Пропуск с койкой крупно<small>корпус, комната, смена, группа, дата вахты</small></div></li><li><div>QR для охраны на КПП</div></li><li><div>Сменщик и сосед по комнате<small>без звонков коменданту</small></div></li><li><div>Запись в зал в 2 касания<small>свой лагерь и дни своей вахты</small></div></li><li><div>Подсказка по смене<small>«меньше 60 минут до смены, можете не успеть»</small></div></li><li><div>Очередь, если мест нет<small>освободится место, придёт уведомление</small></div></li><li><div>Регулярная запись на всю вахту<small>одной кнопкой</small></div></li><li><div>Работает без связи<small>койка, расписание и записи на телефоне, отправка при появлении сети</small></div></li><li><div>Русский, кыргызский, английский</div></li></ul></div>
-      <div class="role rv"><h3>Спорт<small>6</small></h3><ul><li><div>Лимит мест защищён базой данных<small>50 нажатий одновременно, ровно столько записей, сколько мест</small></div></li><li><div>Секции, объекты, расписание<small>свободное посещение и секции с инструктором</small></div></li><li><div>Окно отмены по секции<small>по умолчанию за 1 час</small></div></li><li><div>Отметка посещения инструктором<small>с 15 минут до начала до 2 часов после</small></div></li><li><div>Учёт неявок<small>блокировку после N неявок можно включить</small></div></li><li><div>Уведомление «освободилось место»<small>админу и инструктору со списком желающих</small></div></li></ul></div>
+      <div class="role rv"><h3>Спорт<small>8</small></h3><ul><li><div>Спорткомплекс в 3D<small>поле, раздевалки команд, шкафчики: бронь в одно касание</small></div></li><li><div>Командная бронь по видам спорта<small>футбол, волейбол; одна запись на занятие</small></div></li><li><div>Лимит мест защищён базой данных<small>50 нажатий одновременно, ровно столько записей, сколько мест</small></div></li><li><div>Секции, объекты, расписание<small>свободное посещение и секции с инструктором</small></div></li><li><div>Окно отмены по секции<small>по умолчанию за 1 час</small></div></li><li><div>Отметка посещения инструктором<small>с 15 минут до начала до 2 часов после</small></div></li><li><div>Учёт неявок<small>блокировку после N неявок можно включить</small></div></li><li><div>Уведомление «освободилось место»<small>админу и инструктору со списком желающих</small></div></li></ul></div>
       <div class="role rv"><h3>Админ и отдел кадров<small>8</small></h3><ul><li><div>Структура лагерей<small>лагерь, корпус, этаж, комната, койка; ремонт блокирует заселение</small></div></li><li><div>Редактор плана этажа<small>комнаты можно двигать, план сохраняется</small></div></li><li><div>Справочник сотрудников<small>уволенный деактивируется, история остаётся</small></div></li><li><div>Правила как настройки<small>мягкое правило можно сделать жёстким или выключить</small></div></li><li><div>7 ролей с правами<small>суперадмин, комендант, отдел кадров, спорт, инструктор, вахтовик, гость</small></div></li><li><div>Выгрузки в xlsx, csv, pdf<small>поля галочками, наборы сохраняются как шаблоны</small></div></li><li><div>Журнал всех изменений<small>кто, когда, было и стало, причина</small></div></li><li><div>Уведомления в приложении и на почту</div></li></ul></div>
     </div>
     <div class="next">
@@ -1262,6 +1330,145 @@ if (gl && !still) {
 } else if (!gl) {
   $('#stage3').classList.add('nogl'); document.querySelector('.ctr3').style.display = 'none'; $('#tip3').style.display = 'none';
 }
+</script>
+<script type="module">
+import { sportArena } from './assets/arena.js?v=5';
+const $ = s => document.querySelector(s);
+const ME = { name: 'Сыдыков А.', bed: 'П1-202-1', num: '10' };
+const SUR = ['Иманова Ж.', 'Осмонов Т.', 'Кадыров А.', 'Бакиев К.', 'Токтогулов Б.', 'Жээнбеков Н.', 'Орозбеков Ж.', 'Касымов У.', 'Исаев Н.', 'Асанов Т.', 'Бекова А.', 'Турдубаев Р.', 'Мырзаканов С.', 'Абдыкадыров М.', 'Сатыбалдиев Э.', 'Алиев Д.', 'Шамшиев Р.', 'Эркинов Б.', 'Мамытов К.', 'Усенов А.'];
+let si = 0;
+const mk = n => Array.from({ length: n }, () => { const nm = SUR[si++ % SUR.length]; return { name: nm, bed: `П${1 + si % 3}-${2 + si % 2}0${1 + si % 8}-${1 + si % 2}`, num: String(3 + (si * 7) % 21), came: si % 3 === 0 }; });
+const team = (name, cap, n, q = []) => ({ name, cap, players: mk(n), queue: q });
+const DATA = {
+  football: { title: 'Футбол', time: '18:00', off: false, teams: [team('Буровой участок', 6, 3), team('Ремслужба', 6, 4), team('Автобаза', 6, 6, ['Эркинов Б.']), team('Фабрика', 6, 1)] },
+  volleyball: { title: 'Волейбол', time: '20:00', off: false, teams: [team('Буровой участок', 6, 5), team('Ремслужба', 6, 2), team('Автобаза', 6, 0), team('Фабрика', 6, 6)] },
+};
+const S = { sport: 'football', mode: 'worker', sel: -1 };
+const D = () => DATA[S.sport];
+const mineIn = () => D().teams.findIndex(t => t.players.some(p => p.mine));
+const queuedIn = () => D().teams.findIndex(t => t.queue.includes(ME.name));
+let tt; const toast = h => { const t = $('#toast'); t.innerHTML = h; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2800); };
+
+const gl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+let A = null;
+if (gl) {
+  const hv = $('#hover3');
+  A = sportArena($('#arenaGL'), {
+    onPick: (t, l) => pick(t, l),
+    onHover: (t, l, x, y) => {
+      if (t < 0) return hv.classList.remove('on');
+      const tm = D().teams[t], p = tm.players[l];
+      hv.textContent = l >= 0 && l < tm.cap ? `Шкафчик ${l + 1} · ${p ? p.name : 'свободен'}` : l >= tm.cap ? 'Шкафчик закрыт админом' : `${tm.name} · ${tm.players.length}/${tm.cap}`;
+      hv.style.left = x + 'px'; hv.style.top = y + 'px'; hv.classList.add('on');
+    },
+  });
+  $('#arenaGL').addEventListener('pointerdown', () => $('.ahint').style.opacity = 0, { once: true });
+} else $('#astage').classList.add('nogl');
+
+function pick(t, l) {
+  if (t < 0) { S.sel = -1; return render(); }
+  const tm = D().teams[t];
+  if (S.mode === 'admin' && S.sel === t && l >= 0 && tm.players[l] && l < tm.cap) { tm.players[l].came = !tm.players[l].came; A && A.pulse(t, l); }
+  S.sel = t; render();
+}
+
+function book(t) {
+  const d = D(), tm = d.teams[t], cur = mineIn();
+  if (d.off) return toast('Занятие отменено, запись закрыта.');
+  if (cur >= 0 && cur !== t) return toast(`Вы уже в команде <b>${d.teams[cur].name}</b>. Одна запись на занятие, это проверяет сервер.`);
+  if (tm.players.length >= tm.cap) {
+    const q = queuedIn(); if (q >= 0) d.teams[q].queue = d.teams[q].queue.filter(n => n !== ME.name);
+    tm.queue.push(ME.name); render();
+    return toast(`Мест нет. Вы <b>${tm.queue.length}-й</b> в очереди, придёт уведомление, когда место освободится.`);
+  }
+  d.teams.forEach(x => x.queue = x.queue.filter(n => n !== ME.name));
+  tm.players.push({ ...ME, mine: true, came: false });
+  A && A.pulse(t, tm.players.length - 1); render();
+  toast(`Шкафчик <b>${tm.players.length}</b>, команда ${tm.name}. Напомним за час до начала.`);
+}
+function unbook(t) {
+  const tm = D().teams[t]; tm.players = tm.players.filter(p => !p.mine);
+  let msg = 'Бронь отменена, шкафчик свободен.';
+  if (tm.queue.length && !tm.players.some(p => p.mine)) { const nm = tm.queue.shift(); tm.players.push({ name: nm, bed: 'П3-104-2', num: '17', came: false }); A && A.pulse(TIdx(tm), tm.players.length - 1); msg = `Бронь отменена. Место сразу занял из очереди: <b>${nm}</b>.`; }
+  render(); toast(msg);
+}
+const TIdx = tm => D().teams.indexOf(tm);
+function setCap(t, dlt) {
+  const tm = D().teams[t], n = tm.cap + dlt;
+  if (n > 8) return toast('В раздевалке 8 шкафчиков.');
+  if (n < tm.players.length) return toast(`Нельзя меньше записанных: <b>${tm.players.length}</b>. Записи сохраняются, сначала отмените лишние.`);
+  if (n < 2) return;
+  tm.cap = n; let msg = `Лимит команды ${tm.name}: <b>${n}</b>.`;
+  while (tm.queue.length && tm.players.length < tm.cap) { const nm = tm.queue.shift(); tm.players.push(nm === ME.name ? { ...ME, mine: true, came: false } : { name: nm, bed: 'П3-104-2', num: '17', came: false }); A && A.pulse(t, tm.players.length - 1); msg = `Лимит ${n}. Из очереди записан <b>${nm}</b>, ему ушло уведомление.`; }
+  render(); toast(msg);
+}
+function toggleOff() {
+  const d = D(); d.off = !d.off;
+  const n = d.teams.reduce((a, t) => a + t.players.length, 0);
+  render(); toast(d.off ? `Занятие отменено. Уведомление получили <b>${n}</b> игроков, запись в журнале.` : 'Занятие снова открыто, брони вернулись.');
+}
+
+function hud() {
+  const d = D(), teams = d.teams.filter(t => t.players.length).length, pl = d.teams.reduce((a, t) => a + Math.min(t.players.length, t.cap), 0), cap = d.teams.reduce((a, t) => a + t.cap, 0);
+  $('#ahud').innerHTML = `<div class="k">${d.title} · сегодня ${d.time}</div><div class="n">${teams}<span> / 4</span></div><div class="k">команды записаны</div><div class="s">игроков ${pl}/${cap}</div><div class="s ${d.off ? 'off' : ''}">статус: ${d.off ? 'отменено' : 'идёт запись'}</div>`;
+}
+function chip(tm, t) {
+  if (D().off) return '<span class="chip off">отменено</span>';
+  if (tm.players.some(p => p.mine)) return '<span class="chip me">вы в команде</span>';
+  if (tm.queue.includes(ME.name)) return '<span class="chip me">вы в очереди</span>';
+  return tm.players.length >= tm.cap ? '<span class="chip full">мест нет</span>' : `<span class="chip">свободно ${tm.cap - tm.players.length}</span>`;
+}
+function render() {
+  const d = D(), P = $('#apanel'), t = S.sel, tm = d.teams[t];
+  if (A) { A.update(d.teams.map(x => ({ ...x, off: d.off })), t); A.setFocus(t); }
+  hud();
+  if (S.mode === 'worker' && t < 0) {
+    P.innerHTML = `<div class="hd"><b>Бронь на ${d.title.toLowerCase()}</b>${d.off ? '<span class="chip off">отменено</span>' : '<span class="chip">идёт запись</span>'}</div>
+      <div class="fl">Выберите команду</div>` + d.teams.map((x, i) => `<button class="trow" data-act="sel" data-t="${i}"><div><b>${x.name}</b><small>${Math.min(x.players.length, x.cap)} из ${x.cap} шкафчиков</small></div>${chip(x, i)}</button>`).join('');
+  } else if (S.mode === 'worker') {
+    const mine = tm.players.some(p => p.mine), cur = mineIn(), full = tm.players.length >= tm.cap, q = tm.queue.includes(ME.name);
+    let btn;
+    if (d.off) btn = '<button class="act" disabled>Занятие отменено</button>';
+    else if (mine) btn = '<button class="act danger" data-act="unbook">Отменить мою бронь</button>';
+    else if (cur >= 0) btn = `<button class="act" disabled>Вы уже в команде ${d.teams[cur].name}</button>`;
+    else if (q) btn = '<button class="act" disabled>Вы в очереди</button>';
+    else btn = full ? '<button class="act q" data-act="book">Встать в очередь</button>' : '<button class="act" data-act="book">Забронировать шкафчик</button>';
+    P.innerHTML = `<div class="hd"><b>Бронь · ${tm.name}</b>${chip(tm, t)}</div>
+      <div class="fl">Ваша койка</div><div class="in">${ME.bed} · ${ME.name}</div>
+      ${btn}
+      <p class="note">${mine ? 'Отмена до 17:00, за час до начала. Место сразу уйдёт первому в очереди.' : full ? `В очереди: ${tm.queue.length}. Освободится место, придёт уведомление.` : 'Занятие не пересекается с вашей сменой: дневная, до 17:00.'}</p>
+      <button class="aback" data-act="sel" data-t="-1">Все команды</button>`;
+  } else if (t < 0) {
+    P.innerHTML = `<div class="hd"><b>Админ спорта · ${d.title}</b><span class="chip ${d.off ? 'off' : ''}">${d.off ? 'отменено' : d.time}</span></div>
+      <div class="fl">Лимит шкафчиков по командам</div>` + d.teams.map((x, i) => `<div class="trow"><button data-act="sel" data-t="${i}" style="text-align:left"><b>${x.name}</b><small>${x.players.length} записано${x.queue.length ? ` · очередь ${x.queue.length}` : ''}</small></button><div class="step"><button data-act="cap" data-t="${i}" data-d="-1" aria-label="Меньше">−</button><span>${x.cap}</span><button data-act="cap" data-t="${i}" data-d="1" aria-label="Больше">+</button></div></div>`).join('') +
+      `<button class="act ${d.off ? '' : 'danger'}" data-act="off">${d.off ? 'Вернуть занятие' : 'Отменить занятие'}</button><p class="note">Отмена и изменения лимитов пишутся в журнал. Игроки получают уведомление.</p>`;
+  } else {
+    P.innerHTML = `<div class="hd"><b>Команда · ${tm.name}</b><div class="step"><button data-act="cap" data-t="${t}" data-d="-1" aria-label="Меньше">−</button><span>${tm.cap}</span><button data-act="cap" data-t="${t}" data-d="1" aria-label="Больше">+</button></div></div>
+      <div class="fl">Посещение · пришли ${tm.players.filter(p => p.came).length} из ${tm.players.length}</div>` +
+      (tm.players.length ? tm.players.map((p, i) => `<div class="prow2"><span>${i + 1}. ${p.name}${p.mine ? ' (вы)' : ''}</span><button class="tg ${p.came ? 'on' : ''}" data-act="came" data-i="${i}">${p.came ? 'пришёл' : 'отметить'}</button></div>`).join('') : '<p class="note">Пока никто не записан.</p>') +
+      (tm.queue.length ? `<p class="note">В очереди: ${tm.queue.join(', ')}. Увеличьте лимит, и они запишутся автоматически.</p>` : '') +
+      `<p class="note">Отметка с 17:45 до 21:30. Можно нажимать прямо на шкафчики в 3D.</p><button class="aback" data-act="sel" data-t="-1">Все команды</button>`;
+  }
+}
+$('#apanel').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, t = +b.dataset.t;
+  if (a === 'sel') { S.sel = t; render(); }
+  else if (a === 'book') book(S.sel);
+  else if (a === 'unbook') unbook(S.sel);
+  else if (a === 'cap') setCap(t, +b.dataset.d);
+  else if (a === 'off') toggleOff();
+  else if (a === 'came') { const p = D().teams[S.sel].players[+b.dataset.i]; p.came = !p.came; A && A.pulse(S.sel, +b.dataset.i); render(); }
+});
+document.querySelectorAll('#aSport button').forEach(b => b.addEventListener('click', () => {
+  S.sport = b.dataset.sp; S.sel = -1; A && A.setSport(S.sport);
+  document.querySelectorAll('#aSport button').forEach(x => x.classList.toggle('on', x === b)); render();
+}));
+document.querySelectorAll('#aMode button').forEach(b => b.addEventListener('click', () => {
+  S.mode = b.dataset.md; document.querySelectorAll('#aMode button').forEach(x => x.classList.toggle('on', x === b)); render();
+}));
+if (location.search.includes('arena=')) { const q = new URLSearchParams(location.search); S.mode = q.get('mode') || S.mode; S.sel = +(q.get('sel') ?? -1); if (q.get('sp')) { S.sport = q.get('sp'); A && A.setSport(S.sport); } }
+render();
 </script>
 </body>
 </html>

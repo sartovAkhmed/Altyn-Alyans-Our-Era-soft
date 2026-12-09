@@ -1,0 +1,304 @@
+// Sports complex: a football field with four team locker rooms, drawn as a white
+// architectural model on a grid. Lockers turn red when a player books, orange
+// for "you", grey when the admin closes them; a teal mark shows attendance.
+import * as THREE from 'three';
+import { OrbitControls } from '../vendor/OrbitControls.js';
+
+const ORA = 0xFF760D, RED = 0xE22D00, TEAL = 0x00948D;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export const SLOTS = 8;                       // lockers built per room
+const RW = 5.4, RD = 2.3, WH = .78, WT = .1;   // room size
+const LW = (RW - .5) / SLOTS, LD = .44, LH = 1.02;
+const FW = 13, FD = 8.4;                       // field size
+export const ROOM_POS = [[-3.6, -6.35], [3.6, -6.35], [-3.6, 6.35], [3.6, 6.35]];
+
+function shirtTexture(num, fill) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 140;
+  const g = c.getContext('2d');
+  g.fillStyle = fill; g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 3; g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(40, 10); g.quadraticCurveTo(64, 26, 88, 10); g.lineTo(122, 30); g.lineTo(108, 58); g.lineTo(98, 52);
+  g.lineTo(98, 132); g.lineTo(30, 132); g.lineTo(30, 52); g.lineTo(20, 58); g.lineTo(6, 30); g.closePath();
+  g.fill(); g.stroke();
+  g.fillStyle = '#fff'; g.font = '600 52px Onest, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(num, 64, 84);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+
+function fieldTexture() {
+  const W = 1300, H = 840, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#eef1ec'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 10; i++) { g.fillStyle = i % 2 ? '#e9ede7' : '#eef1ec'; g.fillRect(i * W / 10, 0, W / 10, H); }
+  g.strokeStyle = '#3d3d3d'; g.lineWidth = 4;
+  const m = 34; g.strokeRect(m, m, W - 2 * m, H - 2 * m);
+  g.beginPath(); g.moveTo(W / 2, m); g.lineTo(W / 2, H - m); g.stroke();
+  g.beginPath(); g.arc(W / 2, H / 2, 100, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#3d3d3d'; g.beginPath(); g.arc(W / 2, H / 2, 6, 0, Math.PI * 2); g.fill();
+  for (const s of [0, 1]) {
+    const x = s ? W - m : m, d = s ? -1 : 1;
+    g.strokeRect(Math.min(x, x + d * 190), H / 2 - 210, 190, 420);
+    g.strokeRect(Math.min(x, x + d * 70), H / 2 - 100, 70, 200);
+    g.beginPath(); g.arc(x + d * 140, H / 2, 6, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(x + d * 140, H / 2, 100, s ? Math.PI * .69 : -Math.PI * .31, s ? Math.PI * 1.31 : Math.PI * .31); g.stroke();
+  }
+  for (const [x, y, a] of [[m, m, 0], [W - m, m, .5], [W - m, H - m, 1], [m, H - m, 1.5]]) { g.beginPath(); g.arc(x, y, 18, a * Math.PI, (a + .5) * Math.PI); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
+function courtTexture() {
+  const W = 1300, H = 840, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f1f1ef'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#2f2f2f'; g.lineWidth = 4;
+  const cw = 900, ch = 450, x0 = (W - cw) / 2, y0 = (H - ch) / 2;
+  g.strokeRect(x0, y0, cw, ch);
+  g.beginPath(); g.moveTo(W / 2, y0 - 60); g.lineTo(W / 2, y0 + ch + 60); g.stroke();
+  for (const d of [-1, 1]) {
+    const x = W / 2 + d * 150;
+    g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + ch); g.stroke();
+    g.setLineDash([16, 14]); g.beginPath(); g.moveTo(x, y0 - 70); g.lineTo(x, y0); g.moveTo(x, y0 + ch); g.lineTo(x, y0 + ch + 70); g.stroke(); g.setLineDash([]);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function netTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d');
+  g.strokeStyle = 'rgba(20,20,20,.75)'; g.lineWidth = 1.5;
+  for (let x = 0; x <= 512; x += 8) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 64); g.stroke(); }
+  for (let y = 0; y <= 64; y += 8) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 7); g.strokeStyle = '#111'; g.strokeRect(0, 0, 512, 7);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+
+function labelCanvas() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 160;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return { c, t };
+}
+function drawLabel(L, name, a, b, state) {
+  const g = L.c.getContext('2d'); g.clearRect(0, 0, 1024, 160);
+  g.font = '700 64px Onest, system-ui, sans-serif'; g.textBaseline = 'middle';
+  const head = name.toUpperCase(), cnt = `${a}/${b}`;
+  const w1 = g.measureText(head).width; g.font = '400 64px Onest, system-ui, sans-serif';
+  const w2 = g.measureText(cnt).width, x0 = (1024 - w1 - 34 - w2) / 2;
+  if (state === 'sel') { g.fillStyle = '#FF760D'; g.beginPath(); g.roundRect(x0 - 28, 22, w1 + w2 + 90, 116, 58); g.fill(); }
+  g.font = '700 64px Onest, system-ui, sans-serif'; g.fillStyle = state === 'off' ? '#E22D00' : state === 'sel' ? '#fff' : '#111'; g.fillText(head, x0, 82);
+  g.font = '400 64px Onest, system-ui, sans-serif'; g.fillStyle = state === 'sel' ? 'rgba(255,255,255,.8)' : '#8a8a8a'; g.fillText(cnt, x0 + w1 + 34, 82);
+  L.t.needsUpdate = true;
+}
+
+export function sportArena(canvas, { onPick, onHover } = {}) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.NoToneMapping;
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xfafafa, 34, 70);
+  const cam = new THREE.PerspectiveCamera(28, 1, .1, 200);
+  const controls = new OrbitControls(cam, canvas);
+  Object.assign(controls, { enableDamping: true, dampingFactor: .08, enablePan: false, enableZoom: false, maxPolarAngle: 1.2, minPolarAngle: .45, rotateSpeed: .6 });
+  const DIR = new THREE.Vector3(.62, 1.02, 1).normalize();
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xdedede, 1.75));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.25);
+  sun.position.set(9, 18, 7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 50 });
+  sun.shadow.bias = -.0005; sun.shadow.normalBias = .02; scene.add(sun);
+
+  // ground: white sheet, light grid, orange crosses every 4 cells
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshBasicMaterial({ color: 0xfafafa }));
+  ground.rotation.x = -Math.PI / 2; scene.add(ground);
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.ShadowMaterial({ opacity: .16 }));
+  shade.rotation.x = -Math.PI / 2; shade.position.y = .001; shade.receiveShadow = true; scene.add(shade);
+  const gp = [], cp = [], N = 32, S = 1.6;
+  for (let i = -N; i <= N; i++) { gp.push(i * S, .002, -N * S, i * S, .002, N * S, -N * S, .002, i * S, N * S, .002, i * S); }
+  for (let i = -N; i <= N; i += 3) for (let j = -N; j <= N; j += 3) {
+    const x = i * S, z = j * S, k = .2; cp.push(x - k, .004, z, x + k, .004, z, x, .004, z - k, x, .004, z + k);
+  }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
+  scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0xdedede })));
+  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3));
+  scene.add(new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: ORA })));
+
+  const EDGE = new THREE.LineBasicMaterial({ color: 0x111111, transparent: true, opacity: .55 });
+  const WHITE = new THREE.MeshStandardMaterial({ color: 0xfbfbfb, roughness: .85 });
+  const BLACK = new THREE.MeshStandardMaterial({ color: 0x1b1b1b, roughness: .9 });
+  const box = (w, h, d, mat, x, y, z, parent, edge = true) => {
+    const geo = new THREE.BoxGeometry(w, h, d), m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m);
+    if (edge) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), EDGE); m.add(e); }
+    return m;
+  };
+
+  // field
+  const field = new THREE.Group(); scene.add(field);
+  box(FW + .4, .12, FD + .4, WHITE, 0, .06, 0, field);
+  const TEX = { football: fieldTexture(), volleyball: courtTexture() };
+  const turfM = new THREE.MeshStandardMaterial({ map: TEX.football, roughness: 1 });
+  const goals = new THREE.Group(), net = new THREE.Group(); field.add(goals, net); net.visible = false;
+  const turf = new THREE.Mesh(new THREE.PlaneGeometry(FW, FD), turfM); turf.rotation.x = -Math.PI / 2; turf.position.y = .122; turf.receiveShadow = true; field.add(turf);
+  for (const s of [-1, 1]) {
+    const gx = s * (FW / 2 - .26), gh = .62, gw = 1.5, back = s * .5;
+    for (const z of [-gw / 2, gw / 2]) { box(.05, gh, .05, WHITE, gx, .12 + gh / 2, z, goals); box(.05, .05, .5, WHITE, gx + back / 2, .14, z, goals); box(.05, Math.hypot(gh, .5), .05, WHITE, gx + back / 2, .12 + gh / 2, z, goals).rotation.z = s * Math.atan2(.5, gh); }
+    box(.05, .05, gw, WHITE, gx, .12 + gh, 0, goals);
+  }
+  { // volleyball net across the middle
+    const nz = 3.55, top = 1.25;
+    for (const z of [-nz, nz]) box(.07, top, .07, WHITE, 0, .12 + top / 2, z, net);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(nz * 2, .5), new THREE.MeshBasicMaterial({ map: netTexture(), transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+    mesh.rotation.y = Math.PI / 2; mesh.position.set(0, .12 + top - .25, 0); net.add(mesh);
+  }
+  const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(.13, 1), WHITE); ball.position.set(0, .26, 0); ball.castShadow = true;
+  ball.add(new THREE.LineSegments(new THREE.EdgesGeometry(ball.geometry), EDGE)); field.add(ball);
+
+  // locker rooms
+  const rooms = [], hits = [];
+  ROOM_POS.forEach(([x, z], t) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+    box(RW + .2, .1, RD + .2, BLACK, 0, .05, 0, g, false);
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), new THREE.MeshStandardMaterial({ color: 0x262626, roughness: .95 }));
+    fl.rotation.x = -Math.PI / 2; fl.position.y = .102; fl.receiveShadow = true; g.add(fl);
+    const y = .1 + WH / 2;
+    box(RW + WT, WH, WT, WHITE, 0, y, -RD / 2, g);
+    box(RW + WT, WH * .55, WT, WHITE, 0, .1 + WH * .275, RD / 2, g);
+    // left wall with a door opening, right wall solid
+    const dw = .62, seg = (RD - dw) / 2;
+    box(WT, WH, seg, WHITE, -RW / 2, y, -RD / 2 + seg / 2, g); box(WT, WH, seg, WHITE, -RW / 2, y, RD / 2 - seg / 2, g);
+    box(WT, .1, dw, WHITE, -RW / 2, .1 + WH - .05, 0, g);
+    box(WT, WH, RD, WHITE, RW / 2, y, 0, g);
+    // bench
+    box(RW * .52, .07, .3, WHITE, .1, .36, .42, g);
+    for (const bx of [-1, 0, 1]) box(.05, .25, .22, BLACK, .1 + bx * RW * .22, .22, .42, g, false);
+
+    const lockers = [];
+    const z0 = -RD / 2 + WT / 2;
+    for (let i = 0; i < SLOTS; i++) {
+      const lx = -RW / 2 + .3 + LW * (i + .5);
+      const lg = new THREE.Group(); lg.position.set(lx, .1, z0 + LD / 2); g.add(lg);
+      const body = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .7 });
+      const inner = new THREE.MeshStandardMaterial({ color: 0xe8e8e8, roughness: .8 });
+      box(.03, LH, LD, body, -LW / 2 + .02, LH / 2, 0, lg); box(.03, LH, LD, body, LW / 2 - .02, LH / 2, 0, lg);
+      box(LW - .01, .12, LD, body, 0, LH - .06, 0, lg);
+      box(LW - .05, .2, LD - .02, body, 0, .1, .01, lg);
+      box(LW - .05, LH - .32, .02, inner, 0, .2 + (LH - .32) / 2, -LD / 2 + .015, lg, false);
+      const jersey = new THREE.Mesh(new THREE.PlaneGeometry(.36, .4), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+      jersey.position.set(0, .6, -LD / 2 + .06); jersey.scale.setScalar(.001); lg.add(jersey);
+      const pickBox = new THREE.Mesh(new THREE.BoxGeometry(LW, LH, LD), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+      pickBox.position.y = LH / 2; pickBox.userData = { team: t, locker: i }; lg.add(pickBox); hits.push(pickBox);
+      const mark = new THREE.Mesh(new THREE.CircleGeometry(.12, 24), new THREE.MeshBasicMaterial({ color: TEAL }));
+      mark.position.set(0, LH + .2, 0); mark.scale.setScalar(.001);
+      const tick = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.05, 0, .01), new THREE.Vector3(-.01, -.04, .01), new THREE.Vector3(.06, .05, .01)]), new THREE.LineBasicMaterial({ color: 0xffffff }));
+      mark.add(tick); lg.add(mark);
+      lockers.push({ g: lg, body, inner, jersey, mark, col: new THREE.Color(0xffffff), tex: null, key: '', s: 0, ts: 0, ms: 0, tms: 0, lift: 0 });
+    }
+    const pick = new THREE.Mesh(new THREE.BoxGeometry(RW + .3, 1.3, RD + .3), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    pick.position.y = .65; pick.userData = { team: t, locker: -1 }; g.add(pick); hits.push(pick);
+    // selection frame on the ground
+    const fr = new THREE.Mesh(new THREE.RingGeometry(1, 1.04, 4, 1, Math.PI / 4), new THREE.MeshBasicMaterial({ color: ORA, transparent: true, opacity: 0, depthWrite: false }));
+    fr.rotation.x = -Math.PI / 2; fr.position.y = .01; fr.scale.set((RW + .9) / Math.SQRT2, (RD + .9) / Math.SQRT2, 1); g.add(fr);
+    const L = labelCanvas();
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: L.t, transparent: true, depthWrite: false }));
+    label.scale.set(6.4, 1, 1); label.position.set(0, 2.05, -RD / 2); label.renderOrder = 5; g.add(label);
+    rooms.push({ g, lockers, fr, L, label, frO: 0, lab: '' });
+  });
+
+  // sizing: fit the whole complex, closer when a room is in focus
+  let W = 0, H = 0, focus = -1, dist = 34, goalDist = 34;
+  const goalT = new THREE.Vector3(0, 0, 0);
+  const wide = () => W / Math.max(1, H) > 1.2;
+  const fitDist = () => { const a = W / Math.max(1, H); if (a > 1.2) return 34; return 30 * Math.max(1, Math.pow(1.6 / a, .72)); };
+  function size() {
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (w === W && h === H) return; W = w; H = h;
+    renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+    goalDist = focus < 0 ? fitDist() : fitDist() * .6;
+  }
+  size(); dist = goalDist;
+  cam.position.copy(DIR).multiplyScalar(dist); controls.target.set(wide() ? 3.2 : 0, 0, wide() ? -.4 : -1.2); controls.update();
+  new ResizeObserver(size).observe(canvas);
+
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function hitAt(e) {
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam);
+    const all = ray.intersectObjects(hits, false);
+    return all.find(h => h.object.userData.locker >= 0 && h.object.userData.team === all[0]?.object.userData.team) || all[0];
+  }
+  let down = null, hoverT = -1;
+  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+  canvas.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+    const h = hitAt(e); onPick && onPick(h ? h.object.userData.team : -1, h ? h.object.userData.locker : -1);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const h = hitAt(e), t = h ? h.object.userData.team : -1;
+    canvas.style.cursor = t >= 0 ? 'pointer' : 'grab';
+    if (t !== hoverT) hoverT = t;
+    onHover && onHover(t, h ? h.object.userData.locker : -1, e.clientX, e.clientY);
+  });
+  canvas.addEventListener('pointerleave', () => { hoverT = -1; onHover && onHover(-1, -1); });
+
+  const shirtCache = {};
+  const shirt = (num, mine) => shirtCache[num + mine] || (shirtCache[num + mine] = shirtTexture(num, mine ? '#d95e00' : '#b52400'));
+  const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(RED), mine: new THREE.Color(ORA), closed: new THREE.Color(0xb9b9b9), off: new THREE.Color(0xf3f3f3) };
+  const tmp = new THREE.Color();
+
+  // state from the page: [{name, cap, players:[{num, mine, came}], off}]
+  function update(teams, sel) {
+    teams.forEach((tm, t) => {
+      const R = rooms[t];
+      R.lockers.forEach((L, i) => {
+        const p = tm.players[i];
+        const st = i >= tm.cap ? 'closed' : tm.off ? 'off' : p ? (p.mine ? 'mine' : 'busy') : 'free';
+        L.col.copy(C[st]);
+        L.ts = p && !tm.off && i < tm.cap ? 1 : 0;
+        L.tms = p && p.came && !tm.off ? 1 : 0;
+        if (p && L.key !== p.num + p.mine) { L.key = p.num + p.mine; L.jersey.material.map = shirt(p.num, p.mine); L.jersey.material.needsUpdate = true; }
+      });
+      const state = tm.off ? 'off' : sel === t ? 'sel' : '';
+      const lab = `${tm.name}|${tm.players.length}|${tm.cap}|${state}`;
+      if (lab !== R.lab) { R.lab = lab; drawLabel(R.L, tm.name, Math.min(tm.players.length, tm.cap), tm.cap, state); }
+    });
+  }
+  function pulse(t, i) { const L = rooms[t].lockers[i]; if (L) L.lift = 1; }
+  function setFocus(t) {
+    focus = t;
+    rooms.forEach((R, k) => R.frT = k === t ? 1 : 0);
+    if (t < 0) { goalT.set(wide() ? 3.2 : 0, 0, wide() ? -.4 : -1.2); goalDist = fitDist(); }
+    else { const [x, z] = ROOM_POS[t]; goalT.set(x + (wide() ? 2.2 : 0), .5, z + (wide() ? .6 : 0)); goalDist = fitDist() * .6; }
+  }
+  setFocus(-1);
+
+  const off = new THREE.Vector3();
+  function frame(dt, t) {
+    size();
+    const k = 1 - Math.pow(.002, dt);
+    controls.target.lerp(goalT, k * .9);
+    off.copy(cam.position).sub(controls.target); dist += (goalDist - dist) * k * .9; off.setLength(dist); cam.position.copy(controls.target).add(off);
+    controls.update();
+    scene.fog.near = dist * 1.05; scene.fog.far = dist * 2.1;
+    rooms.forEach(R => {
+      R.frO += ((R.frT || 0) - R.frO) * k; R.fr.material.opacity = R.frO * (.75 + .25 * Math.sin(t * 4));
+      R.lockers.forEach(L => {
+        L.body.color.lerp(L.col, k); tmp.copy(L.body.color).multiplyScalar(.86); L.inner.color.copy(tmp);
+        L.s += (L.ts - L.s) * k; L.jersey.scale.setScalar(Math.max(.001, L.s));
+        L.ms += (L.tms - L.ms) * k * 1.2; L.mark.scale.setScalar(Math.max(.001, L.ms)); L.mark.quaternion.copy(cam.quaternion);
+        L.lift = Math.max(0, L.lift - dt * 1.6); L.g.position.y = .1 + Math.sin(L.lift * Math.PI) * .22;
+      });
+    });
+    if (!reduce) ball.position.y = .26 + Math.abs(Math.sin(t * 2.2)) * .18;
+    renderer.render(scene, cam);
+  }
+  let on = false, raf = 0, last = performance.now();
+  const tick = now => { const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; frame(dt, now / 1000); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !on) { on = true; last = performance.now(); raf = requestAnimationFrame(tick); }
+    else if (!e.isIntersecting) { on = false; cancelAnimationFrame(raf); }
+  }, { rootMargin: '100px' }).observe(canvas);
+  frame(1, 0);
+
+  function setSport(k) { turfM.map = TEX[k]; turfM.needsUpdate = true; goals.visible = k === 'football'; net.visible = k === 'volleyball'; ball.position.x = k === 'volleyball' ? -2.2 : 0; }
+  return { update, pulse, setFocus, setSport };
+}
