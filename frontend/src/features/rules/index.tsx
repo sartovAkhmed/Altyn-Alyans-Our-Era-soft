@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Badge, Button, Card, ErrorBox, Loading, PageHeader } from '@/brand/components'
+import { SettingsTabs } from '@/features/structure/SettingsTabs'
 import { usePatchRule, useRuleConfigs, type RuleConfig } from './api'
 
 function RuleRow({ rule }: { rule: RuleConfig }) {
@@ -36,7 +37,9 @@ export default function RulesPage() {
   const q = useRuleConfigs()
   return (
     <>
-      <PageHeader title={t('title')} subtitle={t('subtitle')} />
+      <PageHeader title={t('structure:title')} subtitle={t('structure:subtitle')} />
+      <SettingsTabs />
+      <p className="muted" style={{ margin: '0 0 16px' }}>{t('subtitle')}</p>
       <ErrorBox error={q.error} />
       {q.isLoading && <Loading />}
       {q.data && (

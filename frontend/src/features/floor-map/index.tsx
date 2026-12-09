@@ -29,6 +29,7 @@ import {
   type PersonFilters,
   type Stay,
   type StructureValue,
+  ViewSwitch,
 } from '@/features/housing-shared'
 import { useCandidates, useFloorMap, useLocatePerson, usePersonLookup } from './api'
 import type { BedContext } from './bedStyle'
@@ -292,6 +293,7 @@ export default function FloorMapPage() {
 
   return (
     <div>
+      <ViewSwitch />
       <PageHeader
         title={t('title')}
         subtitle={t('subtitle')}

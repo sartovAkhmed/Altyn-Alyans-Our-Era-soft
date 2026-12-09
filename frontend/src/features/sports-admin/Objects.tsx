@@ -1,8 +1,12 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/app/auth'
 import { Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader } from '@/brand/components'
 import { LayoutEditor } from './LayoutEditor'
+import { seatCodes } from '../sports-worker/helpers'
+
+const Arena3D = lazy(() => import('../sports-worker/Arena3D').then((m) => ({ default: m.Arena3D })))
+const noop = () => {}
 import { useDeleteResource, useResource, useSaveResource, type Camp, type SportObject } from './api'
 import type { Layout, LayoutTemplate } from '../sports-worker/types'
 
@@ -43,6 +47,7 @@ export default function Objects() {
         </tbody>
       </table></div>
       <Modal
+        wide
         open={!!draft}
         onClose={() => { setDraft(null); save.reset() }}
         title={draft?.id ? t('objects.edit') : t('objects.new')}
@@ -69,6 +74,15 @@ export default function Objects() {
             </Field>
             {original && original !== draft.layout_template && <div className="alert">SP16: {t('objects.sp16')}</div>}
             <LayoutEditor template={draft.layout_template} layout={draft.layout} capacity={draft.capacity} onChange={(layout, capacity) => setDraft({ ...draft, layout, capacity })} />
+            {draft.layout_template === 'teams' && seatCodes('teams', draft.layout).length > 0 && (
+              <div className="sheet-section">
+                <div className="sheet-section-title">{t('objects.preview3d')}</div>
+                <Suspense fallback={<Loading />}>
+                  <Arena3D objectName={draft.name} seats={seatCodes('teams', draft.layout)} taken={[]} mine={null} value={null} onChange={noop} />
+                </Suspense>
+                <div className="muted" style={{ fontSize: 13 }}>{t('objects.preview3dHint')}</div>
+              </div>
+            )}
             <ErrorBox error={save.error} />
           </div>
         )}

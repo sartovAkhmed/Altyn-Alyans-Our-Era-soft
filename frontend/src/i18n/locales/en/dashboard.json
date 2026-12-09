@@ -69,5 +69,13 @@
   "freeNow": "free",
   "toDecide": "await a decision",
   "legendTaken": "bed taken",
-  "legendFree": "free"
+  "legendFree": "free",
+  "building3d": {
+    "title": "Building {{code}} in 3D",
+    "open": "Building {{code}}: open in 3D",
+    "open3d": "Full 3D view",
+    "openPlan": "House on the plan",
+    "hint": "Drag to rotate, scroll to zoom. Bed colour shows its state today.",
+    "tip": "Click a building to open it in 3D"
+  }
 }

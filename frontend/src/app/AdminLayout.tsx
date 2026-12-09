@@ -10,7 +10,7 @@ import { useAuth, type Role } from './auth'
 const CommandPalette = lazy(() => import('@/features/search'))
 const NotificationBell = lazy(() => import('@/features/notifications/Bell'))
 
-type NavItem = { to: string; key: string; roles: Role[]; icon: ReactNode }
+type NavItem = { to: string; key: string; roles: Role[]; icon: ReactNode; match?: string[] }
 type NavGroup = { key: string | null; items: NavItem[] }
 
 const HOUSING: Role[] = ['superadmin', 'commandant']
@@ -24,8 +24,7 @@ const GROUPS: NavGroup[] = [
   {
     key: 'housing',
     items: [
-      { to: '/floor-map', key: 'floorMap', roles: HOUSING, icon: i(<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 12h18M9 4v8M15 12v8" /></>) },
-      { to: '/dorm-3d', key: 'dorm3d', roles: HOUSING, icon: i(<><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" /><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" /></>) },
+      { to: '/floor-map', key: 'housing', match: ['/floor-map', '/dorm-3d'], roles: HOUSING, icon: i(<><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" /><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" /></>) },
       { to: '/decisions', key: 'decisions', roles: HOUSING, icon: i(<><path d="M12 3l9 16H3z" /><path d="M12 10v4M12 17h.01" /></>) },
       { to: '/timeline', key: 'timeline', roles: HOUSING, icon: i(<><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4M7 14h6M7 17h10" /></>) },
       { to: '/guests', key: 'guests', roles: HOUSING, icon: i(<><path d="M4 21v-2a4 4 0 0 1 4-4h4" /><circle cx="10" cy="8" r="4" /><path d="M17 14v6M14 17h6" /></>) },
@@ -37,7 +36,6 @@ const GROUPS: NavGroup[] = [
     items: [
       { to: '/imports', key: 'imports', roles: [...HOUSING, 'hr'], icon: i(<><path d="M12 3v12M7 10l5 5 5-5" /><path d="M4 17v3h16v-3" /></>) },
       { to: '/staff', key: 'staff', roles: [...HOUSING, 'hr'], icon: i(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6" /></>) },
-      { to: '/structure', key: 'structure', roles: HOUSING, icon: i(<><rect x="9" y="3" width="6" height="5" rx="1" /><rect x="3" y="16" width="6" height="5" rx="1" /><rect x="15" y="16" width="6" height="5" rx="1" /><path d="M12 8v4M6 16v-4h12v4" /></>) },
       { to: '/exports', key: 'exports', roles: [...HOUSING, 'hr', 'sport_admin'], icon: i(<><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M12 18v-6M9 15l3 3 3-3" /></>) },
     ],
   },
@@ -45,14 +43,14 @@ const GROUPS: NavGroup[] = [
     key: 'sport',
     items: [
       { to: '/sports', key: 'sports', roles: ['superadmin', 'sport_admin'], icon: i(<><circle cx="12" cy="12" r="9" /><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M3 12h18" /></>) },
-      { to: '/instructor', key: 'instructor', roles: ['superadmin', 'sport_admin', 'instructor'], icon: i(<><path d="M9 11l3 3 8-8" /><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" /></>) },
+      { to: '/instructor', key: 'instructor', roles: ['instructor'], icon: i(<><path d="M9 11l3 3 8-8" /><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" /></>) },
     ],
   },
   {
     key: 'control',
     items: [
       { to: '/audit', key: 'audit', roles: HOUSING, icon: i(<><path d="M12 8v4l3 2" /><circle cx="12" cy="12" r="9" /></>) },
-      { to: '/rules', key: 'rules', roles: ['superadmin'], icon: i(<><path d="M4 6h10M4 12h16M4 18h7" /><circle cx="17" cy="6" r="2" /><circle cx="14" cy="18" r="2" /></>) },
+      { to: '/structure', key: 'settings', match: ['/structure', '/rules'], roles: HOUSING, icon: i(<><path d="M4 6h10M4 12h16M4 18h7" /><circle cx="17" cy="6" r="2" /><circle cx="14" cy="18" r="2" /></>) },
     ],
   },
 ]
@@ -107,7 +105,12 @@ export function AdminLayout() {
             <div key={g.key ?? 'top'} className="nav-group">
               {g.key && <div className="nav-group-title">{t(`navGroup.${g.key}`)}</div>}
               {g.items.map((n) => (
-                <NavLink key={n.to} to={n.to}>
+                <NavLink
+                  key={n.to}
+                  to={n.to}
+                  title={t(`navHint.${n.key}`)}
+                  className={({ isActive }) => (isActive || n.match?.some((m) => pathname.startsWith(m)) ? 'active' : '')}
+                >
                   <span className="nav-icon">{n.icon}</span>
                   <span className="grow">{t(`nav.${n.key}`)}</span>
                   {n.key === 'decisions' && <DecisionsCount />}

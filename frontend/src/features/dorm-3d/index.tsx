@@ -17,6 +17,7 @@ import {
   type FloorMap,
   type MapBed,
   type StructureValue,
+  ViewSwitch,
 } from '@/features/housing-shared'
 import { bedLook, buildModel, shortCode, type Room3D, type ViewMode } from './model'
 import { RoomPanel, BuildingPanel, Legend } from './Panels'
@@ -87,6 +88,7 @@ export default function Dorm3DPage() {
 
   return (
     <div className="d3-page">
+      <ViewSwitch />
       <div className="d3-head">
         <div className="d3-title">
           <div className="label-accent">{t('kicker')}</div>

@@ -71,7 +71,9 @@
     "myBed": "My bed",
     "schedule": "Schedule",
     "myBookings": "My bookings",
-    "profile": "Profile"
+    "profile": "Profile",
+    "housing": "Dormitory",
+    "settings": "Camp settings"
   },
   "rules": {
     "H1": "Person lives in the camp where they work",
@@ -96,5 +98,27 @@
     "people": "People and data",
     "sport": "Sport",
     "control": "Control"
+  },
+  "dormViews": {
+    "label": "Dormitory view",
+    "plan": "Floor plan",
+    "planHint": "house and move people",
+    "model": "Building in 3D",
+    "modelHint": "see the whole building"
+  },
+  "navHint": {
+    "dashboard": "Today at a glance",
+    "housing": "Floor plan and 3D building: who sleeps where",
+    "decisions": "Cases the system could not settle",
+    "timeline": "Beds by day: arrivals, departures, bookings",
+    "guests": "Business-trip bookings and access codes",
+    "requests": "Repairs and room requests",
+    "imports": "HR Excel: arrivals and departures",
+    "staff": "Shift worker directory",
+    "exports": "Build an Excel, CSV or PDF report",
+    "sports": "Halls, sections, schedule, attendance",
+    "instructor": "Mark who came to a session",
+    "audit": "Who changed what and when",
+    "settings": "Buildings, floors, plans and housing rules"
   }
 }

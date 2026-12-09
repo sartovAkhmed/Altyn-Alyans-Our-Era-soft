@@ -10,11 +10,13 @@ import { useCamps } from '@/features/structure/api'
 import { useDashboard } from './api'
 import { funnelRows, groupByCamp, noShowShare, shortDate } from './helpers'
 import { HowItWorks, useHowItWorks } from './HowItWorks'
+import { BuildingSheet, type BuildingRef } from './BuildingSheet'
 
 export default function DashboardPage() {
   const { t, i18n } = useTranslation('dashboard')
   const navigate = useNavigate()
   const [camp, setCamp] = useState<number | undefined>()
+  const [preview, setPreview] = useState<BuildingRef | null>(null)
   const camps = useCamps()
   const q = useDashboard(camp)
   const d = q.data
@@ -58,6 +60,7 @@ export default function DashboardPage() {
         }
       />
       <ErrorBox error={q.error} />
+      <BuildingSheet value={preview} onClose={() => setPreview(null)} />
       {q.isLoading && <Loading />}
       {d && (
         <div className="col" style={{ gap: 16 }}>
@@ -90,7 +93,7 @@ export default function DashboardPage() {
                     <span className="night-camp-pct">{c.percent}%</span>
                   </div>
                   {c.buildings.map((b) => (
-                    <button type="button" key={b.building} className="night-row" onClick={() => navigate('/floor-map')} title={`${b.building}: ${b.occupied} / ${b.beds}`}>
+                    <button type="button" key={b.building} className="night-row" onClick={() => setPreview({ campId: b.camp_id, code: b.building, occupied: b.occupied, beds: b.beds, free: b.free })} title={t('building3d.open', { code: b.building })}>
                       <span className="night-row-name">{b.building}</span>
                       <span className="night-cells" aria-hidden>
                         {Array.from({ length: b.beds }, (_, k) => <i key={k} className={k < b.occupied ? 'on' : ''} />)}
@@ -102,9 +105,10 @@ export default function DashboardPage() {
               ))}
               {d.occupancy.length === 0 && <div className="night-row-free">{t('common:empty')}</div>}
             </div>
-            <div className="night-legend" aria-hidden>
-              <span><i className="on" />{t('legendTaken')}</span>
-              <span><i />{t('legendFree')}</span>
+            <div className="night-legend">
+              <span aria-hidden><i className="on" />{t('legendTaken')}</span>
+              <span aria-hidden><i />{t('legendFree')}</span>
+              <span className="night-legend-tip">{t('building3d.tip')}</span>
             </div>
           </section>
 

@@ -7,8 +7,9 @@ import Objects from './Objects'
 import Sections from './Sections'
 import Sessions from './Sessions'
 import Templates from './Templates'
+import InstructorPage from '@/features/instructor'
 
-const TABS = ['objects', 'types', 'sections', 'schedule', 'sessions'] as const
+const TABS = ['objects', 'types', 'sections', 'schedule', 'sessions', 'attendance'] as const
 
 export default function SportsAdminPage() {
   const { t } = useTranslation('sportsAdmin')
@@ -34,6 +35,7 @@ export default function SportsAdminPage() {
         <Route path="sections" element={<Sections />} />
         <Route path="schedule" element={<Templates />} />
         <Route path="sessions" element={<Sessions />} />
+        <Route path="attendance/*" element={<InstructorPage />} />
         <Route path="*" element={<Navigate to="objects" replace />} />
       </Routes>
     </div>

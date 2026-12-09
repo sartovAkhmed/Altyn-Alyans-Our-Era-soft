@@ -1,9 +1,10 @@
 {
-  "title": "Camp structure",
+  "title": "Camp settings",
   "tabs": {
     "tree": "Tree",
     "plan": "Floor plan",
-    "mapping": "Buildings and departments"
+    "mapping": "Buildings and departments",
+    "rules": "Housing rules"
   },
   "addCamp": "Add camp",
   "addBuilding": "building",
@@ -45,5 +46,5 @@
   "guests": "Guests",
   "anyValue": "any",
   "femaleShort": "female floor",
-  "subtitle": "Camps, buildings, floors and rooms. Also the floor plan and which departments live in which building (rule S1)."
+  "subtitle": "What the camp is made of and the rules the system houses people by. Changes rarely — at launch or during repairs."
 }
