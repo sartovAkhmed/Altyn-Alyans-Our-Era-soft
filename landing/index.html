@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Вахта без хаоса. Альянс Алтын</title>
-<script src="assets/i18n.js?v=2"></script>
+<script src="assets/i18n.js?v=3"></script>
 <meta name="description" content="Расселение и спортзал для вахтовых лагерей «Альянс Алтын»: комендант подтверждает, система расселяет по правилам за секунду.">
 <meta name="theme-color" content="#FCB018">
 <meta property="og:title" content="Вахта без хаоса. Альянс Алтын">
@@ -101,6 +101,9 @@ b,strong{font-weight:500}
 .btn:focus-visible{outline:3px solid #000;outline-offset:3px}
 .btn.p{background:#000;color:var(--y)}
 .btn.p:hover{transform:translateY(-2px)}
+.try{margin-top:28px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.try small{font-size:14px;color:#646464}
+.final .btn.live{margin-top:26px;background:var(--y);color:#000}
 .btn.g{color:#000;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.8)}
 .btn.g:hover{background:#000;color:var(--y)}
 
@@ -677,6 +680,7 @@ footer img{height:26px;opacity:.8}
         <li class="rv"><i>2</i>Кто сменщик и кто соседи, без звонков коменданту.</li>
         <li class="rv"><i>3</i>QR-пропуск для КПП: нажмите на карточку.</li>
       </ul>
+      <div class="try rv"><a class="btn p" href="https://app.aa.kuma.codes/login" target="_blank" rel="noopener">Войти как вахтовик ↗</a><small>Живой прототип. Демо-вход: выберите «Вахтовик».</small></div>
     </div>
     <div class="pass-stage">
       <div class="card" id="card">
@@ -794,7 +798,8 @@ footer img{height:26px;opacity:.8}
     <div class="head">
       <div>
         <h2 class="rv">Завтра <span class="or">работает.</span></h2>
-        <p class="rv">Всё ниже уже есть в прототипе и проверено тестами. На защите покажем вживую с телефона и ноутбука.</p>
+        <p class="rv">Всё ниже уже есть в прототипе и проверено тестами. Попробуйте сами: роли вахтовика, коменданта и админа спорта.</p>
+        <a class="btn p live rv" href="https://app.aa.kuma.codes/login" target="_blank" rel="noopener">Открыть прототип ↗</a>
       </div>
       <div class="tally rv"><b id="tally">38</b><span>функций в прототипе</span></div>
     </div>
