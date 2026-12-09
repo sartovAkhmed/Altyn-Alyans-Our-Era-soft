@@ -37,5 +37,8 @@
   "cancelBooking": "Cancel booking",
   "confirmCancel": "Cancel the booking? The bed will be freed.",
   "refreshBlocking": "Recalculate blocking",
-  "refreshResult": "Blocked: {{blocked}}, unblocked: {{unblocked}}"
+  "refreshResult": "Blocked: {{blocked}}, unblocked: {{unblocked}}",
+  "subtitle": "Bookings for visitors. The system finds a bed for all dates; if there is none, the booking is blocked and goes to “Needs decision”.",
+  "groupDisabledHint": "Tick bookings of one organization to place them together",
+  "refreshHint": "Re-check blocked bookings in case beds became free"
 }

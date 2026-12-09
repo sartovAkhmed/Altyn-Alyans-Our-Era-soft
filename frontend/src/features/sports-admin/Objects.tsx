@@ -28,7 +28,7 @@ export default function Objects() {
       <PageHeader title={t('objects.title')} actions={<Button onClick={() => { setOriginal(null); setDraft(blank()) }}>{t('add')}</Button>} />
       <ErrorBox error={objects.error ?? del.error} />
       {objects.data?.length === 0 && <EmptyState>{t('empty')}</EmptyState>}
-      <table className="table">
+      <div className="card" style={{ padding: '8px 16px' }}><table className="table">
         <thead><tr><th>{t('objects.name')}</th><th>{t('camp')}</th><th>{t('objects.template')}</th><th>{t('objects.capacity')}</th><th /></tr></thead>
         <tbody>
           {objects.data?.map((o) => (
@@ -41,7 +41,7 @@ export default function Objects() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <Modal
         open={!!draft}
         onClose={() => { setDraft(null); save.reset() }}

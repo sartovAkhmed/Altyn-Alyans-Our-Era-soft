@@ -20,6 +20,10 @@ export default function SportsAdminPage() {
           </NavLink>
         ))}
       </div>
+      <div className="alert" style={{ marginBottom: 20, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'baseline' }}>
+        <b>{t('setupOrderTitle')}</b>
+        <span>{t('setupOrder')}</span>
+      </div>
       <Routes>
         <Route index element={<Navigate to="objects" replace />} />
         <Route path="objects" element={<Objects />} />

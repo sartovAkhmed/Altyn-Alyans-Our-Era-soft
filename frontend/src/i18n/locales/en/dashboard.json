@@ -31,5 +31,38 @@
   "noShow": "No-show",
   "uploaded": "Uploaded",
   "allocated": "Allocated",
-  "pendingLabel": "Needs a decision"
+  "pendingLabel": "Needs a decision",
+  "subtitle": "Key camp numbers for today. Click a card to open the details.",
+  "how": {
+    "kicker": "How it works",
+    "title": "A shift worker’s path from the list to a bed",
+    "hide": "Hide",
+    "show": "How it works",
+    "import": {
+      "title": "HR uploads the list",
+      "text": "An Excel file with “Arrival” and “Departure” sheets. Every row is checked and errors are shown before applying.",
+      "link": "Import lists"
+    },
+    "propose": {
+      "title": "The system proposes beds",
+      "text": "Hard rules H1–H8 are never broken, soft rules S1–S6 add points. Every proposal shows its reason.",
+      "link": "Floor plan"
+    },
+    "decide": {
+      "title": "The commandant settles disputes",
+      "text": "No beds, repairs, own bed taken — the system does not decide these itself and collects them in one list.",
+      "link": "Needs decision"
+    },
+    "pass": {
+      "title": "The worker sees the bed",
+      "text": "After confirmation the bed appears in the phone pass: number, the floor in 3D and a QR for the gate.",
+      "link": "Confirm on the plan"
+    }
+  },
+  "emptySport": "Attendance appears after the first sessions",
+  "emptySportHint": "The instructor marks who came in “My sections”.",
+  "emptyFunnel": "No lists uploaded yet",
+  "emptyFunnelHint": "Upload the HR Excel to see how many people were placed and how many need a decision.",
+  "emptyAudit": "No actions yet",
+  "nothingPending": "All cases are settled"
 }

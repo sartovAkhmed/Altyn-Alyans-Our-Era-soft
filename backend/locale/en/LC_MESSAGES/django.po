@@ -357,8 +357,8 @@ msgid "Комната %(room)s переведена в ремонт"
 msgstr "Room %(room)s was put under repair"
 
 #: housing/messages.py:35
-msgid "Не хватает %(missing)s коек для гостей на %(date)s"
-msgstr "%(missing)s beds are missing for guests on %(date)s"
+msgid "Гостям не хватает коек на %(date)s: %(missing)s"
+msgstr "Guests are short of beds on %(date)s: %(missing)s"
 
 #: housing/messages.py:36
 msgid "Не хватает %(missing)s женских коек на %(date)s"
@@ -827,4 +827,10 @@ msgstr ""
 
 #: staff/services.py:162
 msgid "Employee not found"
+msgstr ""
+
+msgid "Arrival date"
+msgstr ""
+
+msgid "Departure date"
 msgstr ""

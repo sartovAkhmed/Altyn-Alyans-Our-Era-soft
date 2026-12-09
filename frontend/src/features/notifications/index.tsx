@@ -17,6 +17,7 @@ export default function NotificationsPage() {
     <>
       <PageHeader
         title={t('title')}
+        subtitle={t('subtitle')}
         actions={
           <div className="row">
             <label className="row">

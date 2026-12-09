@@ -92,5 +92,7 @@
     "sp9": "Cancelling after the window is logged with the reason.",
     "interested": "Waiting list",
     "affectedItem": "Booking of user #{{id}}, seat {{seat}}"
-  }
+  },
+  "setupOrderTitle": "Setup order:",
+  "setupOrder": "facility (gym, field) → activity type → section with an instructor → schedule. Daily sessions are created from the schedule automatically."
 }

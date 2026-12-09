@@ -107,7 +107,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--c-orange); wid
 
 /* Tabs (design system Tabs, pill variant): black active. */
 .tabs { display: inline-flex; gap: 4px; max-width: 100%; overflow-x: auto; }
-.tab { appearance: none; background: transparent; border: 0; cursor: pointer; font: inherit; font-weight: 500; font-size: 14px; color: var(--c-gray); padding: 10px 16px; border-radius: var(--r-md); white-space: nowrap; }
+.tab { text-decoration: none; appearance: none; background: transparent; border: 0; cursor: pointer; font: inherit; font-weight: 500; font-size: 14px; color: var(--c-gray); padding: 10px 16px; border-radius: var(--r-md); white-space: nowrap; }
 .tab:hover { background: var(--c-gray-200); color: var(--c-black); }
 .tab.active, .tab[aria-selected='true'] { background: var(--c-black); color: var(--c-white); }
 
@@ -204,3 +204,27 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--c-orange); wid
   .worker-pass-status.live i { animation: pass-live 2.4s ease-in-out infinite; }
 }
 @keyframes pass-live { 50% { box-shadow: 0 0 0 7px #00948D00; } }
+
+/* «Как работает расселение»: four real steps joined by a dashed route line with the brand «+» at each stop. */
+.how { background: var(--c-white); border-radius: var(--r-card); padding: 24px 24px 28px; }
+.how-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.how-title { font-size: 24px; font-weight: 300; margin: 4px 0 0; }
+.how-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; position: relative; }
+.how-steps::before { content: ''; position: absolute; left: 20px; right: 20px; top: 20px; border-top: 2px dashed var(--c-gray-300); }
+.how-step { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.how-n { width: 40px; height: 40px; border-radius: 999px; background: var(--c-black); color: var(--c-yellow); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-number); font-weight: 700; font-size: 18px; box-shadow: 0 0 0 6px var(--c-white); margin-bottom: 6px; }
+.how-step:last-child .how-n { background: var(--c-yellow); color: var(--c-black); }
+.how-step-title { font-weight: 500; font-size: 16px; }
+.how-step-text { color: var(--c-gray); font-size: 14px; line-height: 1.45; }
+.how-link { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 500; color: var(--c-black); text-decoration: none; }
+.how-link:hover { color: var(--c-orange); }
+@media (max-width: 900px) {
+  .how-steps { grid-template-columns: 1fr; gap: 18px; }
+  .how-steps::before { left: 19px; right: auto; top: 20px; bottom: 20px; border-top: 0; border-left: 2px dashed var(--c-gray-300); }
+  .how-step { padding-left: 56px; }
+  .how-n { position: absolute; left: 0; top: 0; }
+}
+/* Dashboard card spanning two columns on wide screens (fills the grid row). */
+@media (min-width: 1100px) { .span-2 { grid-column: span 2; } }
+.chart-empty { height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; color: var(--c-gray); padding: 0 24px; }
+.chart-empty strong { color: var(--c-black); font-weight: 500; }

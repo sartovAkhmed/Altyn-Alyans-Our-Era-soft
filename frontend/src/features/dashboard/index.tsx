@@ -4,9 +4,12 @@ import { useNavigate } from 'react-router-dom'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Card, ErrorBox, Loading, PageHeader } from '@/brand/components'
 import { colors } from '@/brand/tokens'
+import { useAuth } from '@/app/auth'
+import { actionLabel, objectLabel } from '@/features/audit/codes'
 import { useCamps } from '@/features/structure/api'
 import { useDashboard } from './api'
 import { funnelRows, groupByCamp, noShowShare, percent, shortDate } from './helpers'
+import { HowItWorks, useHowItWorks } from './HowItWorks'
 
 function Bar100({ value, tone = colors.yellow }: { value: number; tone?: string }) {
   return (
@@ -17,30 +20,47 @@ function Bar100({ value, tone = colors.yellow }: { value: number; tone?: string 
 }
 
 export default function DashboardPage() {
-  const { t } = useTranslation('dashboard')
+  const { t, i18n } = useTranslation('dashboard')
   const navigate = useNavigate()
   const [camp, setCamp] = useState<number | undefined>()
   const camps = useCamps()
   const q = useDashboard(camp)
   const d = q.data
 
+  const { me } = useAuth()
+  const how = useHowItWorks()
+  const housing = me?.role === 'superadmin' || me?.role === 'commandant'
+  const multiCamp = (camps.data?.length ?? 0) > 1
   const ns = d ? noShowShare(d.sport_weekly) : null
+  const sportEmpty = !ns || ns.attended + ns.noShow === 0
+  const funnelEmpty = !d || d.import_funnel.uploaded + d.import_funnel.allocated + d.import_funnel.pending === 0
+  const empty = (title: string, hint: string) => (
+    <div className="chart-empty">
+      <strong>{title}</strong>
+      <span>{hint}</span>
+    </div>
+  )
 
   return (
     <>
       <PageHeader
         title={t('title')}
+        subtitle={t('subtitle')}
         actions={
-          <select className="select" style={{ width: 'auto' }} value={camp ?? ''} onChange={(e) => setCamp(e.target.value ? Number(e.target.value) : undefined)} aria-label={t('common:camp')}>
+          <div className="row">
+          {housing && how.hidden && <button type="button" className="btn btn-secondary btn-sm" onClick={how.show}>{t('how.show')}</button>}
+          {multiCamp && <select className="select" style={{ width: 'auto' }} value={camp ?? ''} onChange={(e) => setCamp(e.target.value ? Number(e.target.value) : undefined)} aria-label={t('common:camp')}>
             <option value="">{t('allCamps')}</option>
             {camps.data?.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
-          </select>
+          </select>}
+          </div>
         }
       />
+      {housing && !how.hidden && <div style={{ marginBottom: 16 }}><HowItWorks onHide={how.hide} /></div>}
       <ErrorBox error={q.error} />
       {q.isLoading && <Loading />}
       {d && (
@@ -70,6 +90,7 @@ export default function DashboardPage() {
 
             <Card title={t('needsDecision')} onClick={() => navigate('/decisions')}>
               <div className="num" style={{ fontSize: 48, color: d.pending.total ? colors.orange : colors.norm }}>{d.pending.total}</div>
+              {d.pending.total === 0 && <div className="text-norm" style={{ marginTop: 8 }}>{t('nothingPending')}</div>}
               {Object.entries(d.pending.by_kind).map(([k, n]) => (
                 <div key={k} className="row">
                   <span className="grow">{t(`kinds.${k}`, { defaultValue: k })}</span>
@@ -105,7 +126,7 @@ export default function DashboardPage() {
                 <div key={s.session_id} style={{ marginBottom: 8 }}>
                   <div className="row">
                     <span className="grow">
-                      {new Date(s.starts_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {s.name}
+                      {new Date(s.starts_at).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })} · {s.name}
                     </span>
                     <b>{s.booked}/{s.capacity}</b>
                   </div>
@@ -114,16 +135,18 @@ export default function DashboardPage() {
               ))}
             </Card>
 
-            <Card title={t('recentAudit')} onClick={() => navigate('/audit')}>
+            <Card className="span-2" title={t('recentAudit')} onClick={() => navigate('/audit')}>
               {d.recent_audit.slice(0, 6).map((a, i) => (
-                <div key={i} style={{ fontSize: 13, marginBottom: 6 }}>
-                  <span className="muted">{new Date(a.at).toLocaleString()}</span>
-                  <div>
-                    {a.actor_name ?? t('system')} · {a.action} · {a.object_type} {a.object_id}
-                  </div>
+                <div key={i} className="row" style={{ fontSize: 14, padding: '7px 0', borderBottom: '1px solid var(--c-gray-200)', alignItems: 'baseline', gap: 12 }}>
+                  <span className="muted" style={{ width: 92, flex: 'none' }}>{new Date(a.at).toLocaleString(i18n.language, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+                  <span className="grow" style={{ minWidth: 0 }}>
+                    <span style={{ fontWeight: 500 }}>{actionLabel(a.action)}</span>
+                    <span className="muted"> · {objectLabel(a.object_type, a.object_id)}</span>
+                  </span>
+                  <span className="muted" style={{ whiteSpace: 'nowrap' }}>{a.actor_name ?? t('system')}</span>
                 </div>
               ))}
-              {d.recent_audit.length === 0 && <div className="muted">{t('common:empty')}</div>}
+              {d.recent_audit.length === 0 && <div className="muted">{t('emptyAudit')}</div>}
             </Card>
           </div>
 
@@ -158,7 +181,7 @@ export default function DashboardPage() {
 
             <Card title={t('chartSport')} onClick={() => navigate('/sports')}>
               <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={d.sport_weekly}>
+                {sportEmpty ? empty(t('emptySport'), t('emptySportHint')) : <BarChart data={d.sport_weekly.map((w) => ({ ...w, week: shortDate(w.week) }))}>
                   <CartesianGrid stroke={colors.bedFree} />
                   <XAxis dataKey="week" stroke={colors.gray} fontSize={11} />
                   <YAxis stroke={colors.gray} fontSize={11} />
@@ -166,12 +189,13 @@ export default function DashboardPage() {
                   <Legend />
                   <Bar dataKey="attended" stackId="s" name={t('attended')} fill={colors.norm} />
                   <Bar dataKey="no_show" stackId="s" name={t('noShow')} fill={colors.alarm} />
-                </BarChart>
+                </BarChart>}
               </ResponsiveContainer>
             </Card>
 
             <Card title={t('chartNoShow')} onClick={() => navigate('/sports')}>
-              {ns && (
+              {sportEmpty && empty(t('emptySport'), t('emptySportHint'))}
+              {ns && !sportEmpty && (
                 <div style={{ position: 'relative' }}>
                   <ResponsiveContainer width="100%" height={240}>
                     <PieChart>
@@ -190,13 +214,13 @@ export default function DashboardPage() {
 
             <Card title={t('chartFunnel')} onClick={() => navigate('/imports')}>
               <ResponsiveContainer width="100%" height={240}>
-                <BarChart layout="vertical" data={funnelRows(d.import_funnel, { uploaded: t('uploaded'), allocated: t('allocated'), pending: t('pendingLabel') })}>
+                {funnelEmpty ? empty(t('emptyFunnel'), t('emptyFunnelHint')) : <BarChart layout="vertical" data={funnelRows(d.import_funnel, { uploaded: t('uploaded'), allocated: t('allocated'), pending: t('pendingLabel') })}>
                   <CartesianGrid stroke={colors.bedFree} />
                   <XAxis type="number" stroke={colors.gray} fontSize={11} />
                   <YAxis type="category" dataKey="name" stroke={colors.gray} fontSize={12} width={110} />
                   <Tooltip />
                   <Bar dataKey="value" fill={colors.orange} />
-                </BarChart>
+                </BarChart>}
               </ResponsiveContainer>
             </Card>
           </div>

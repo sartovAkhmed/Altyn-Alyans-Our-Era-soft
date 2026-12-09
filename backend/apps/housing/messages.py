@@ -32,7 +32,7 @@ MESSAGES = {
     "already_housed_conflict": _("У человека уже есть проживание, пересекающееся с %(dates)s"),
     "cancelled_proposal": _("Предложение отменено комендантом"),
     "room_repair": _("Комната %(room)s переведена в ремонт"),
-    "guest_shortage": _("Не хватает %(missing)s коек для гостей на %(date)s"),
+    "guest_shortage": _("Гостям не хватает коек на %(date)s: %(missing)s"),
     "guest_shortage_female": _("Не хватает %(missing)s женских коек на %(date)s"),
     # Hard rule violations
     "H1": _("Койка в другом лагере: сотрудник работает в другом лагере"),

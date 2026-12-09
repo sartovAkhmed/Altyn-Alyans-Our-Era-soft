@@ -38,7 +38,7 @@ export default function Templates() {
       </div>
       {gen.isSuccess && <div className="alert alert-norm" style={{ marginBottom: 12 }}>{t('templates.generated')}</div>}
       <ErrorBox error={list.error ?? gen.error ?? del.error} />
-      <table className="table">
+      <div className="card" style={{ padding: '8px 16px' }}><table className="table">
         <thead><tr><th>{t('templates.weekday')}</th><th>{t('templates.start')}</th><th>{t('templates.end')}</th><th /></tr></thead>
         <tbody>
           {shown.map((x) => (
@@ -51,7 +51,7 @@ export default function Templates() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <Modal open={!!draft} onClose={close} title={t('templates.edit')}
         footer={<><Button variant="secondary" onClick={close}>{t('cancel')}</Button><Button loading={save.isPending} disabled={!draft?.section || !draft.start || !draft.end || draft.end <= draft.start} onClick={() => draft && save.mutate({ id: draft.id, body: { section: draft.section!, weekday: draft.weekday, start: draft.start, end: draft.end } }, { onSuccess: close })}>{t('save')}</Button></>}>
         {draft && (

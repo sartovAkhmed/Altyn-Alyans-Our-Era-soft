@@ -23,7 +23,7 @@ export default function Sections() {
     <>
       <PageHeader title={t('sections.title')} actions={<Button onClick={() => setDraft(blank)}>{t('add')}</Button>} />
       <ErrorBox error={q.error ?? del.error} />
-      <table className="table">
+      <div className="card" style={{ padding: '8px 16px' }}><table className="table">
         <thead><tr><th>{t('sections.name')}</th><th>{t('sections.object')}</th><th>{t('sections.type')}</th><th>{t('sections.instructor')}</th><th>{t('sections.capacity')}</th><th>{t('types.cancelWindow')}</th><th /></tr></thead>
         <tbody>
           {q.data?.map((s) => (
@@ -37,7 +37,7 @@ export default function Sections() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <Modal open={!!draft} onClose={close} title={draft?.id ? t('sections.edit') : t('sections.new')}
         footer={<><Button variant="secondary" onClick={close}>{t('cancel')}</Button><Button loading={save.isPending} disabled={!draft?.name || !draft.sport_object || !draft.activity_type} onClick={() => draft && save.mutate({ id: draft.id, body: { name: draft.name, sport_object: draft.sport_object!, activity_type: draft.activity_type!, instructor: draft.instructor, instructor_name: draft.instructor_name, capacity_override: draft.capacity_override, cancel_window_minutes: draft.cancel_window_minutes } }, { onSuccess: close })}>{t('save')}</Button></>}>
         {draft && (

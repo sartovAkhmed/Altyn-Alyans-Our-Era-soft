@@ -23,7 +23,7 @@ export default function StaffPage() {
 
   return (
     <>
-      <PageHeader title={t('title')} subtitle={q.data ? t('total', { n: q.data.count }) : undefined} actions={<Button onClick={() => setOpen('new')}>{t('newEmployee')}</Button>} />
+      <PageHeader title={t('title')} subtitle={<>{t('hint')}{q.data ? <> · {t('total', { n: q.data.count })}</> : null}</>} actions={<Button onClick={() => setOpen('new')}>{t('newEmployee')}</Button>} />
       <Card>
         <div className="row wrap" style={{ alignItems: 'flex-end' }}>
           <Field label={t('common:search')}><input className="input" value={search} placeholder={t('searchHint')} onChange={(e) => { setSearch(e.target.value); setPage(1) }} /></Field>

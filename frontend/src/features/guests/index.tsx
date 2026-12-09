@@ -7,6 +7,9 @@ import { BOOKING_STATUSES, useRefreshBlocking, useAssignGroup, useBooking, useBo
 import { BookingModal } from './BookingModal'
 import { canGroup, shortageSummary, todayIso } from './helpers'
 
+/** 2026-12-08 -> 08.12.2026 */
+const dm = (iso: string) => iso.split('-').reverse().join('.')
+
 export default function GuestsPage() {
   const { t } = useTranslation('guests')
   const [params, setParams] = useSearchParams()
@@ -41,10 +44,11 @@ export default function GuestsPage() {
     <>
       <PageHeader
         title={t('title')}
+        subtitle={t('subtitle')}
         actions={
           <div className="row">
-            <Button variant="secondary" loading={refresh.isPending} onClick={() => refresh.mutate(undefined)}>{t('refreshBlocking')}</Button>
-            <Button variant="secondary" disabled={!canGroup(chosen)} onClick={() => setGroupOpen(true)}>{t('groupAssign')}</Button>
+            <Button variant="secondary" title={t('refreshHint')} loading={refresh.isPending} onClick={() => refresh.mutate(undefined)}>{t('refreshBlocking')}</Button>
+            <Button variant="secondary" title={canGroup(chosen) ? undefined : t('groupDisabledHint')} disabled={!canGroup(chosen)} onClick={() => setGroupOpen(true)}>{t('groupAssign')}</Button>
             <Button onClick={() => setCreating(true)}>{t('newBooking')}</Button>
           </div>
         }
@@ -86,12 +90,12 @@ export default function GuestsPage() {
                   <td>{b.external_id}</td>
                   <td>{b.full_name} <span className="muted">{b.sex}</span></td>
                   <td>{b.organization}</td>
-                  <td>{b.date_from} → {b.date_to}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{dm(b.date_from)} → {dm(b.date_to)}</td>
                   <td>
                     <Badge tone={b.status === 'assigned' ? 'norm' : b.status === 'blocked' ? 'alarm' : b.status === 'pending' ? 'yellow' : undefined}>{t(`statuses.${b.status}`)}</Badge>
                     {b.status === 'blocked' && b.block_reason?.text && <div className="text-alarm" style={{ fontSize: 12 }}>{b.block_reason.text}</div>}
                   </td>
-                  <td>{b.stay?.bed?.code ?? '—'}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{b.stay?.bed?.code ?? '—'}</td>
                   <td><Button size="sm" variant="secondary" onClick={() => setParams({ booking: String(b.id) })}>{t('open')}</Button></td>
                 </tr>
               ))}

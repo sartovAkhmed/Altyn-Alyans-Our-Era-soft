@@ -19,5 +19,6 @@
     "seat_freed": "A seat freed up: {{name}}. Interested: {{count}}",
     "unknown_email": "Sign-in attempt with an unknown e-mail",
     "generic": "Notification"
-  }
+  },
+  "subtitle": "New cases to decide, worker requests and booking changes — everything that needs your attention."
 }

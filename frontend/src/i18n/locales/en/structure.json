@@ -44,5 +44,6 @@
   "sexL": "Sex",
   "guests": "Guests",
   "anyValue": "any",
-  "femaleShort": "female floor"
+  "femaleShort": "female floor",
+  "subtitle": "Camps, buildings, floors and rooms. Also the floor plan and which departments live in which building (rule S1)."
 }

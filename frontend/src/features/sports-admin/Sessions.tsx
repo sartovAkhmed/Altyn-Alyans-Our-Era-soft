@@ -38,7 +38,7 @@ export default function Sessions() {
       </div>
       <ErrorBox error={list.error} />
       {list.isLoading && sectionId && <Loading />}
-      <table className="table">
+      <div className="card" style={{ padding: '8px 16px' }}><table className="table">
         <thead><tr><th>{t('sessions.when')}</th><th>{t('sessions.occupancy')}</th><th /></tr></thead>
         <tbody>
           {list.data?.map((s) => (
@@ -52,7 +52,7 @@ export default function Sessions() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
 
       <Modal open={!!edit} onClose={closeEdit} title={t('sessions.edit')}
         footer={<><Button variant="secondary" onClick={closeEdit}>{t('cancel')}</Button><Button loading={patch.isPending} onClick={apply}>{t('save')}</Button></>}>

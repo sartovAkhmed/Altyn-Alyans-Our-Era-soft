@@ -357,7 +357,7 @@ msgid "Комната %(room)s переведена в ремонт"
 msgstr "%(room)s бөлмөсү оңдоого коюлду"
 
 #: housing/messages.py:35
-msgid "Не хватает %(missing)s коек для гостей на %(date)s"
+msgid "Гостям не хватает коек на %(date)s: %(missing)s"
 msgstr "%(date)s күнү конокторго %(missing)s керебет жетишпейт"
 
 #: housing/messages.py:36
@@ -836,3 +836,9 @@ msgstr "Табель номери же email мурунтан эле колдо�
 #: staff/services.py:162
 msgid "Employee not found"
 msgstr "Кызматкер табылган жок"
+
+msgid "Arrival date"
+msgstr "Келген күнү"
+
+msgid "Departure date"
+msgstr "Кеткен күнү"

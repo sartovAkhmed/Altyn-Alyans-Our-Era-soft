@@ -193,8 +193,8 @@ REPORTS: dict[str, Report] = {
         Report("housing_on_date", _("Housing on a date"), [
             ("camp", _("Camp")), ("building", _("Building")), ("floor", _("Floor")), ("room", _("Room")), ("bed", _("Bed")),
             ("person_type", _("Type")), ("tab_number", _("Tab number / booking")), ("full_name", _("Full name")), ("sex", _("Sex")),
-            ("department", _("Department / organization")), ("shift", _("Shift")), ("date_from", _("From")),
-            ("date_to", _("To")), ("status", _("Status")),
+            ("department", _("Department / organization")), ("shift", _("Shift")), ("date_from", _("Arrival date")),
+            ("date_to", _("Departure date")), ("status", _("Status")),
         ], _housing_on_date, ["date", "camp", "building"]),
         Report("free_beds", _("Free beds"), [
             ("camp", _("Camp")), ("building", _("Building")), ("floor", _("Floor")), ("floor_is_female", _("Female floor")),
@@ -202,7 +202,7 @@ REPORTS: dict[str, Report] = {
         ], _free_beds, ["date", "camp", "building", "female_only"]),
         Report("shortage", _("Not enough beds (needs a decision)"), [
             ("camp", _("Camp")), ("kind", _("Kind")), ("tab_number", _("Tab number / booking")), ("full_name", _("Full name")),
-            ("date_from", _("From")), ("date_to", _("To")), ("rule_code", _("Rule")), ("reason", _("Reason")),
+            ("date_from", _("Arrival date")), ("date_to", _("Departure date")), ("rule_code", _("Rule")), ("reason", _("Reason")),
             ("created_at", _("Created")),
         ], _shortage, ["camp", "kind", "resolved"]),
         Report("employees", _("Employees directory"), [

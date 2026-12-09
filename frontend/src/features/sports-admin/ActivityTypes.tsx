@@ -18,7 +18,7 @@ export default function ActivityTypes() {
     <>
       <PageHeader title={t('types.title')} actions={<Button onClick={() => setDraft(blank)}>{t('add')}</Button>} />
       <ErrorBox error={q.error ?? del.error} />
-      <table className="table">
+      <div className="card" style={{ padding: '8px 16px' }}><table className="table">
         <thead><tr><th>{t('types.name')}</th><th>{t('types.requiresBooking')}</th><th>{t('types.hasInstructor')}</th><th>{t('types.cancelWindow')}</th><th /></tr></thead>
         <tbody>
           {q.data?.map((x) => (
@@ -34,7 +34,7 @@ export default function ActivityTypes() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <Modal open={!!draft} onClose={close} title={draft?.id ? t('types.edit') : t('types.new')}
         footer={<><Button variant="secondary" onClick={close}>{t('cancel')}</Button><Button loading={save.isPending} disabled={!draft?.name} onClick={() => draft && save.mutate({ id: draft.id, body: { name: draft.name, requires_booking: draft.requires_booking, has_instructor: draft.has_instructor, cancel_window_minutes: draft.cancel_window_minutes } }, { onSuccess: close })}>{t('save')}</Button></>}>
         {draft && (
