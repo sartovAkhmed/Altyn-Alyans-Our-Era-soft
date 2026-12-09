@@ -64,9 +64,15 @@ export function ErrorBox({ error }: { error: unknown }) {
 export function Modal({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   const { t } = useTranslation()
   const panel = useRef<HTMLDivElement>(null)
+  // Callers pass a new onClose on every render; keep it in a ref so typing in a field
+  // does not re-run the effect below, which would pull focus back to the panel.
+  const closeRef = useRef(onClose)
+  useEffect(() => {
+    closeRef.current = onClose
+  })
   useEffect(() => {
     if (!open) return
-    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const h = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current()
     window.addEventListener('keydown', h)
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -77,7 +83,7 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
       document.body.style.overflow = prevOverflow
       prevFocus?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
   if (!open) return null
   return (
     <div className="sheet-backdrop" onMouseDown={onClose}>
