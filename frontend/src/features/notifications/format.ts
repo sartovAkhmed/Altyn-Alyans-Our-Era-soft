@@ -36,6 +36,10 @@ export function notificationLink(n: Pick<Notification, 'kind' | 'payload'>, role
       return admin ? '/requests' : null
     case 'request_status':
       return admin ? null : '/m/requests'
+    case 'decision_new':
+      return admin ? '/decisions' : null
+    case 'proposals_new':
+      return admin ? '/decisions?tab=proposals' : null
     case 'unknown_email':
       return admin ? '/audit' : null
     default:

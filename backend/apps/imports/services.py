@@ -404,6 +404,28 @@ def _withdraw_previous(emp: Employee, batch: ImportBatch, actor, new_dates=None)
             pass  # allocation pre-check will raise a conflict decision
 
 
+def _queue_proposals_notice(batch: ImportBatch, stays) -> None:
+    """After an import: per camp, how many proposed beds wait for the commandant's confirmation."""
+    from apps.accounts.models import Role
+    from apps.housing.models import StayStatus
+    from apps.notifications.models import NotificationKind
+    from apps.notifications.services import notify_role
+
+    per_camp = Counter(s.bed.room.floor.building.camp_id for s in stays if s.status == StayStatus.PROPOSED)
+    if not per_camp:
+        return
+
+    def send():
+        for camp_id, count in per_camp.items():
+            notify_role(Role.COMMANDANT, NotificationKind.PROPOSALS_NEW, {
+                "title_key": "notifications:kinds.proposals_new",
+                "params": {"count": count, "file": batch.file_name},
+                "batch": batch.pk, "link": "/decisions?tab=proposals",
+            }, camp_id=camp_id)
+
+    transaction.on_commit(send)
+
+
 def apply_batch(batch: ImportBatch, actor, camp_ids=None) -> dict:
     """Apply rows (of camps in `camp_ids`, None = all). Returns {stats, proposals, decisions}."""
     if batch.status == ImportStatus.REJECTED:
@@ -503,6 +525,7 @@ def apply_batch(batch: ImportBatch, actor, camp_ids=None) -> dict:
         batch.save(update_fields=["stats", "status", "applied_at"])
         log_action(actor, "import.apply", batch, after={"stats": apply_stats, "status": batch.status,
                                                         "camps": list(camp_ids) if camp_ids is not None else None})
+        _queue_proposals_notice(batch, outcome.stays)
     return {"stats": apply_stats, "proposals": outcome.stays, "decisions": outcome.decisions}
 
 

@@ -52,14 +52,15 @@ def notify(users, kind: str, payload: dict, email: bool = True) -> list[Notifica
 
 
 def notify_role(role: str, kind: str, payload: dict, camp_id=None, email: bool = True) -> list[Notification]:
+    """Users of `role` in the camp (or without a camp) — plus superadmins, who oversee every camp."""
     from django.db.models import Q
 
-    from apps.accounts.models import User
+    from apps.accounts.models import Role, User
 
-    qs = User.objects.filter(role=role, is_active=True)
+    qs = User.objects.filter(Q(role=role) | Q(role=Role.SUPERADMIN), is_active=True)
     if camp_id is not None:
-        qs = qs.filter(Q(camp_id=camp_id) | Q(camp__isnull=True))
-    return notify(list(qs), kind, payload, email=email)
+        qs = qs.filter(Q(camp_id=camp_id) | Q(camp__isnull=True) | Q(role=Role.SUPERADMIN))
+    return notify(list(qs.distinct()), kind, payload, email=email)
 
 
 def mark_read(user, notification_id) -> Notification:

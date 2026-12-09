@@ -13,7 +13,8 @@ export function useNotifications(unreadOnly: boolean, poll = false) {
   return useQuery({
     queryKey: ['notifications', unreadOnly],
     queryFn: () => api.get<Notification[]>('notifications', { unread: unreadOnly ? 1 : undefined }),
-    refetchInterval: poll ? 60_000 : false,
+    refetchInterval: poll ? 30_000 : false,
+    refetchOnWindowFocus: true,
   })
 }
 

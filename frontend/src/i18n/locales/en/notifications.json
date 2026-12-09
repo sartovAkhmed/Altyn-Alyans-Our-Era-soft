@@ -11,14 +11,19 @@
     "request_new": "New request: {{category}} · {{location}}",
     "request_status": "Request: {{category}} — status changed",
     "bed_assigned": "Bed {{bed}} assigned to you ({{date_from}} — {{date_to}})",
-    "moved": "You were moved to another bed",
+    "moved": "You were moved to bed {{bed}} ({{date_from}} — {{date_to}})",
     "session_cancelled": "Session cancelled: {{name}}",
     "session_changed": "Session changed: {{name}}",
     "booking_auto_cancelled": "Bookings cancelled automatically: {{count}}",
     "booking_rejected": "Offline booking rejected: {{reason}}",
     "seat_freed": "A seat freed up: {{name}}. Interested: {{count}}",
-    "unknown_email": "Sign-in attempt with an unknown e-mail",
-    "generic": "Notification"
+    "unknown_email": "Sign-in attempt from an unknown email: {{email}}",
+    "generic": "Notification",
+    "decision_new": "Needs a decision: {{name}} — $t(housing:decisionKind.{{decision_kind}})",
+    "decisions_new": "New cases to decide: {{count}}",
+    "proposals_new": "After importing «{{file}}», {{count}} proposals wait for confirmation"
   },
-  "subtitle": "New cases to decide, worker requests and booking changes — everything that needs your attention."
+  "subtitle": "New cases to decide, worker requests and booking changes — everything that needs your attention.",
+  "noneWorker": "Nothing yet. Your bed, session changes and request replies will appear here.",
+  "unreadN": "Unread notifications: {{count}}"
 }

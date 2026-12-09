@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { ErrorBox, Loading, Logo } from '@/brand/components'
+import { WorkerBell } from '@/features/notifications/WorkerBell'
 import { formatTime } from './format'
 import { useMyBed, useMyBookings } from './hooks'
 import { MyBed3D } from './MyBed3D'
@@ -62,6 +63,7 @@ export default function MyBed() {
             <i aria-hidden />
             {t(`pass.status${status === 'live' ? 'Live' : status === 'proposed' ? 'Proposed' : 'None'}`)}
           </span>
+          <WorkerBell />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontSize: 26, fontWeight: 500, lineHeight: 1.15 }}>{me?.full_name}</span>

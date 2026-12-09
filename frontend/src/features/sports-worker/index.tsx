@@ -12,6 +12,7 @@ import Schedule from './Schedule'
 const Recurring = lazy(() => import('./Recurring'))
 const Requests = lazy(() => import('@/features/service-requests/Requests'))
 const NewRequest = lazy(() => import('@/features/service-requests/NewRequest'))
+const Notifications = lazy(() => import('@/features/notifications/WorkerNotifications'))
 
 function SyncBanner() {
   const { t } = useTranslation('worker')
@@ -43,6 +44,7 @@ export default function WorkerApp() {
         <Route path="requests" element={<Requests />} />
         <Route path="requests/new" element={<NewRequest />} />
         <Route path="profile" element={<Profile />} />
+        <Route path="notifications" element={<Notifications />} />
         <Route path="*" element={<Navigate to="/m" replace />} />
       </Routes>
     </>

@@ -281,10 +281,45 @@ def _notify_person(stay: Stay, kind: str):
     if not users:
         return
     notify(users, kind, {
-        "title_key": f"notifications:{kind}",
+        "title_key": f"notifications:kinds.{kind}",
         "params": {"bed": stay.bed.code, "date_from": stay.date_from.isoformat(), "date_to": stay.date_to.isoformat()},
         "stay_id": stay.id,
     })
+
+
+def _queue_decision_notice(d: PendingDecision):
+    """New cases are announced once per transaction and camp: an import with 40 cases gives one notification."""
+    conn = transaction.get_connection()
+    if not conn.in_atomic_block:
+        _send_decision_notices({d.camp_id: [d]})
+        return
+    if not any(entry[1] is _flush_decision_notices for entry in conn.run_on_commit):
+        conn.aa_decision_queue = defaultdict(list)  # new transaction (or the previous one rolled back)
+        transaction.on_commit(_flush_decision_notices)
+    conn.aa_decision_queue[d.camp_id].append(d)
+
+
+def _flush_decision_notices():
+    conn = transaction.get_connection()
+    queue, conn.aa_decision_queue = getattr(conn, "aa_decision_queue", None) or {}, None
+    _send_decision_notices(queue)
+
+
+def _send_decision_notices(queue: dict):
+    from apps.accounts.models import Role
+    from apps.notifications.models import NotificationKind
+    from apps.notifications.services import notify_role
+
+    for camp_id, items in queue.items():
+        first = items[0]
+        person = first.employee or first.guest_booking
+        one = len(items) == 1
+        notify_role(Role.COMMANDANT, NotificationKind.DECISION_NEW, {
+            "title_key": "notifications:kinds.decision_new" if one else "notifications:kinds.decisions_new",
+            "params": {"count": len(items), "name": getattr(person, "full_name", ""), "decision_kind": first.kind},
+            "decision": first.pk if one else None,
+            "link": f"/decisions?decision={first.pk}" if one else "/decisions",
+        }, camp_id=camp_id)
 
 
 def upsert_decision(*, kind, camp_id, date_from, date_to, rule_code, reason: dict, employee=None, guest=None,
@@ -298,6 +333,7 @@ def upsert_decision(*, kind, camp_id, date_from, date_to, rule_code, reason: dic
             rule_code=rule_code, reason=reason, import_batch=import_batch,
         )
         log_action(actor, "decision.create", d, after=snapshot(d), reason=reason.get("text", ""), camp=camp_id)
+        _queue_decision_notice(d)
     else:
         before = snapshot(d)
         d.kind, d.camp_id, d.date_to, d.rule_code, d.reason = kind, camp_id, date_to, rule_code, reason
@@ -566,7 +602,7 @@ def move(stay: Stay, bed: Bed, actor, date_from=None, reason: str = "") -> Stay:
             log_action(actor, "stay.move", stay, before=before, after=snapshot(stay), reason=reason,
                        camp=camp_of_bed(bed))
             result = stay
-    _notify_person(result, "bed_moved")
+    _notify_person(result, "moved")
     return result
 
 

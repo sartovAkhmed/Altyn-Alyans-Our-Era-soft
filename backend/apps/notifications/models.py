@@ -13,6 +13,8 @@ class NotificationKind(models.TextChoices):
     REQUEST_NEW = "request_new", "New service request"
     REQUEST_STATUS = "request_status", "Service request status changed"
     UNKNOWN_EMAIL = "unknown_email", "Unknown email login"
+    DECISION_NEW = "decision_new", "New case needs a decision"
+    PROPOSALS_NEW = "proposals_new", "New bed proposals to confirm"
     GENERIC = "generic", "Generic"
 
 

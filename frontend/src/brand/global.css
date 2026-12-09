@@ -743,3 +743,19 @@ a.bed-chip:hover { background: var(--c-dark); }
 .toolbar .field > label, .page-head .field > label { cursor: pointer; user-select: none; align-self: stretch; display: flex; align-items: center; }
 .toolbar .field:has(.sel[aria-expanded='true']), .toolbar .field:has(.date-in[aria-expanded='true']),
 .page-head .field:has(.sel[aria-expanded='true']), .page-head .field:has(.date-in[aria-expanded='true']) { border-color: var(--c-black); }
+
+/* Worker app notifications: bell in the dark header, big rows. */
+.w-bell { position: relative; flex: none; width: 48px; height: 48px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: var(--c-black); background: var(--c-gray-100); text-decoration: none; }
+.w-bell.on-dark { color: var(--c-white); background: #ffffff1f; }
+.worker-pass .w-bell { color: var(--c-white); background: #ffffff1f; }
+.w-bell-n { position: absolute; top: -2px; right: -2px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--c-orange); color: var(--c-white); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px var(--c-black); }
+.w-notes { display: flex; flex-direction: column; gap: 10px; }
+.w-note { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 16px; border: 0; border-radius: var(--r-lg); background: var(--c-white); font: inherit; text-align: left; color: var(--c-black); cursor: pointer; }
+.w-note-dot { flex: none; width: 10px; height: 10px; border-radius: 999px; background: transparent; }
+.w-note.unread .w-note-dot { background: var(--c-orange); }
+.w-note-body { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.w-note-text { font-size: 18px; line-height: 1.35; }
+.w-note.unread .w-note-text { font-weight: 600; }
+.w-note-time { font-size: 15px; color: var(--c-gray); }
+.w-note-go { font-size: 22px; color: var(--c-gray); }
+.w-empty { font-size: 18px; color: var(--c-gray); text-align: center; padding: 32px 16px; line-height: 1.5; }

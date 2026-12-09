@@ -1,15 +1,17 @@
 // Shared building blocks of the worker and guest screens (docs/design/Вахтовик.dc.html).
+import { WorkerBell } from '@/features/notifications/WorkerBell'
 import type { ReactNode } from 'react'
 import { Logo } from '@/brand/components'
 import type { PassPerson } from './types'
 
 /** Black rounded header with the gradient logo, used by the Sport and Profile screens. */
-export function WorkerTop({ title, children }: { title: string; children?: ReactNode }) {
+export function WorkerTop({ title, children, bell = true }: { title: string; children?: ReactNode; bell?: boolean }) {
   return (
     <header className="worker-top">
       <div className="worker-top-row">
         <Logo variant="gradient" height={35} />
         <h1>{title}</h1>
+        {bell && <WorkerBell />}
       </div>
       {children}
     </header>
