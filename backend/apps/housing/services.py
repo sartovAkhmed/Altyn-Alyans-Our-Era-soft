@@ -1106,14 +1106,19 @@ def timeline(camp_ids, d_from: date, d_to: date, building_id=None) -> dict:
 
 def my_bed(user, on: date) -> dict:
     from .serializers import employee_person as emp_dict
-    from .serializers import stay_dict, stay_person
+    from .serializers import guest_person, stay_dict, stay_person
 
     if user.employee_id:
         filt = Q(employee_id=user.employee_id)
+        me = emp_dict(Employee.objects.select_related("department").get(pk=user.employee_id))
     elif user.guest_booking_id:
         filt = Q(guest_booking_id=user.guest_booking_id)
+        booking = user.guest_booking
+        # Guest pass shows purpose and the booked period next to the common person fields.
+        me = {**guest_person(booking), "purpose": booking.purpose,
+              "date_from": booking.date_from.isoformat(), "date_to": booking.date_to.isoformat()}
     else:
-        return {"stay": None, "next_stay": None, "partner": None, "roommates": []}
+        return {"me": None, "stay": None, "next_stay": None, "partner": None, "roommates": []}
     stays = stay_queryset().filter(filt).filter(ACTIVE, date_to__gt=on).order_by("date_from")
     current = next((s for s in stays if s.date_from <= on), None)
     nxt = next((s for s in stays if s.date_from > on), None)
@@ -1128,4 +1133,4 @@ def my_bed(user, on: date) -> dict:
         day = on if current else ref.date_from
         for s in _stays_on(stay_queryset().filter(bed__room_id=ref.bed.room_id), day).exclude(pk=ref.pk):
             roommates.append({**stay_person(s), "bed_code": s.bed.code})
-    return {"stay": stay_dict(current), "next_stay": stay_dict(nxt), "partner": partner, "roommates": roommates}
+    return {"me": me, "stay": stay_dict(current), "next_stay": stay_dict(nxt), "partner": partner, "roommates": roommates}

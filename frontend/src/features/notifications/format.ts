@@ -31,7 +31,7 @@ export function notificationLink(n: Pick<Notification, 'kind' | 'payload'>, role
     case 'booking_auto_cancelled':
     case 'booking_rejected':
     case 'seat_freed':
-      return admin ? (role === 'sport_admin' || role === 'superadmin' ? '/sports' : role === 'instructor' ? '/instructor' : '/notifications') : '/m/schedule'
+      return admin ? (role === 'sport_admin' || role === 'superadmin' ? '/sports' : role === 'instructor' ? '/instructor' : '/notifications') : '/m/sport'
     case 'unknown_email':
       return admin ? '/audit' : null
     default:

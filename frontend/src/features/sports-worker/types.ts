@@ -51,7 +51,19 @@ export type Booking = {
 
 export type Person = { id: number; full_name: string; tab_number?: string | null; sex?: string; department?: string | null; shift?: string | null }
 
+/** The signed-in person as shown on the pass (GET my/bed -> me). Guest-only fields are set when type is 'guest'. */
+export type PassPerson = Person & {
+  type: 'employee' | 'guest'
+  external_id: string | null
+  rotation_group: string | null
+  organization: string | null
+  purpose?: string
+  date_from?: string
+  date_to?: string
+}
+
 export type MyBed = {
+  me: PassPerson | null
   stay: { id: number; bed: { id: number; code: string; room_code: string; building_code: string; camp_id: number }; date_from: string; date_to: string; status: string } | null
   next_stay: { id: number; bed: { code: string; room_code: string; building_code: string }; date_from: string; date_to: string } | null
   partner: Person | null

@@ -1,12 +1,12 @@
-// Worker app mounted at /m/* inside WorkerLayout (bottom tabs). Nested routes: index, schedule, bookings, profile.
+// Worker and guest app mounted at /m/* inside WorkerLayout (bottom tabs: pass, sport, profile). Nested routes: index, qr, sport, sport/recurring, profile.
 import { lazy } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Button } from '@/brand/components'
 import { dismissSummary, useAutoSync, useSyncState } from '@/offline/sync'
-import Bookings from './Bookings'
 import MyBed from './MyBed'
 import Profile from './Profile'
+import QrPass from './QrPass'
 import Schedule from './Schedule'
 
 const Recurring = lazy(() => import('./Recurring'))
@@ -16,7 +16,7 @@ function SyncBanner() {
   const { lastSummary } = useSyncState()
   if (!lastSummary || lastSummary.sent === 0) return null
   return (
-    <div className={`alert ${lastSummary.rejected.length ? 'alert-alarm' : 'alert-norm'}`} style={{ marginBottom: 16 }}>
+    <div className={`alert ${lastSummary.rejected.length ? 'alert-alarm' : 'alert-norm'}`} style={{ margin: 16 }}>
       <div>{t('sync.done', { booked: lastSummary.booked })}</div>
       {lastSummary.rejected.map((r) => (
         <div key={r.client_id}>{r.meta?.section_name ?? `#${r.session}`}: {r.rule_code ? `${r.rule_code}: ` : ''}{r.text ?? t('bookings.rejectedNoReason')}</div>
@@ -33,9 +33,11 @@ export default function WorkerApp() {
       <SyncBanner />
       <Routes>
         <Route index element={<MyBed />} />
-        <Route path="schedule" element={<Schedule />} />
-        <Route path="schedule/recurring" element={<Recurring />} />
-        <Route path="bookings" element={<Bookings />} />
+        <Route path="qr" element={<QrPass />} />
+        <Route path="sport" element={<Schedule />} />
+        <Route path="sport/recurring" element={<Recurring />} />
+        <Route path="schedule/*" element={<Navigate to="/m/sport" replace />} />
+        <Route path="bookings" element={<Navigate to="/m/sport" replace />} />
         <Route path="profile" element={<Profile />} />
         <Route path="*" element={<Navigate to="/m" replace />} />
       </Routes>
