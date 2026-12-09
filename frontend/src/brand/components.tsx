@@ -108,7 +108,18 @@ export const Sheet = Modal
 export function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <div className="field">
-      <label>{label}</label>
+      {/* The caption activates its own control: opens a list or calendar, or focuses a text field. */}
+      <label
+        onClick={(e) => {
+          const box = e.currentTarget.parentElement
+          const ctl = box?.querySelector<HTMLElement>(':scope > .sel, :scope > .date-in, :scope > input, :scope > textarea')
+          if (!ctl) return
+          if (ctl.matches('.sel, .date-in')) ctl.click()
+          else ctl.focus()
+        }}
+      >
+        {label}
+      </label>
       {children}
     </div>
   )

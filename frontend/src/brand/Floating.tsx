@@ -2,12 +2,15 @@
 import { useCallback, useEffect, useLayoutEffect, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 
+/** In a filter bar the whole pill («Тип объекта  Все ▾») is the control: the list opens under it, not under the value. */
+const frame = (el: HTMLElement | null) => (el?.closest<HTMLElement>('.toolbar .field, .page-head .field') ?? el)
+
 type Pos = { top: number; left: number; minWidth: number; maxHeight: number; above: boolean }
 
 export function useFloating(open: boolean, close: () => void, anchor: RefObject<HTMLElement | null>, panel: RefObject<HTMLElement | null>, height = 320) {
   const [pos, setPos] = useState<Pos | null>(null)
   const place = useCallback(() => {
-    const el = anchor.current
+    const el = frame(anchor.current)
     if (!el) return
     const r = el.getBoundingClientRect()
     const below = window.innerHeight - r.bottom - 12
@@ -25,7 +28,7 @@ export function useFloating(open: boolean, close: () => void, anchor: RefObject<
     if (!open) return
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node
-      if (anchor.current?.contains(t) || panel.current?.contains(t)) return
+      if (frame(anchor.current)?.contains(t) || panel.current?.contains(t)) return
       close()
     }
     const onScroll = (e: Event) => {

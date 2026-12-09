@@ -740,3 +740,6 @@ a.bed-chip:hover { background: var(--c-dark); }
 .gym-rows { display: flex; flex-direction: column; gap: 6px; }
 .gym-row { display: grid; grid-template-columns: 28px minmax(170px, 220px) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .gym-no { font-size: 13px; color: var(--c-gray); text-align: center; }
+.toolbar .field > label, .page-head .field > label { cursor: pointer; user-select: none; align-self: stretch; display: flex; align-items: center; }
+.toolbar .field:has(.sel[aria-expanded='true']), .toolbar .field:has(.date-in[aria-expanded='true']),
+.page-head .field:has(.sel[aria-expanded='true']), .page-head .field:has(.date-in[aria-expanded='true']) { border-color: var(--c-black); }

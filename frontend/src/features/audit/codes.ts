@@ -2,9 +2,14 @@ import i18n from 'i18next'
 
 // Action codes written by backend services (log_action). Order = how they are listed in the filter.
 export const AUDIT_ACTIONS = [
+  'activitytype.create',
+  'activitytype.delete',
+  'activitytype.update',
   'auth.unknown_login',
   'auth.unknown_login.resolve',
   'bed.create',
+  'bed.delete',
+  'bed.update',
   'booking.attendance',
   'booking.attendance_late',
   'booking.auto_cancel',
@@ -12,6 +17,15 @@ export const AUDIT_ACTIONS = [
   'booking.cancel_admin',
   'booking.create',
   'booking.offline_reject',
+  'building.create',
+  'building.delete',
+  'building.update',
+  'building_department.create',
+  'building_department.delete',
+  'building_department.update',
+  'camp.create',
+  'camp.delete',
+  'camp.update',
   'decision.create',
   'decision.resolve',
   'decision.update',
@@ -23,6 +37,9 @@ export const AUDIT_ACTIONS = [
   'export_template.create',
   'export_template.delete',
   'export_template.update',
+  'floor.create',
+  'floor.delete',
+  'floor.update',
   'guest.assigned',
   'guest.blocked',
   'guest.cancel',
@@ -37,10 +54,18 @@ export const AUDIT_ACTIONS = [
   'import.upload',
   'interest.create',
   'interest.delete',
+  'room.create',
+  'room.delete',
   'room.position',
   'room.set_status',
   'room.update',
   'rule.update',
+  'scheduletemplate.create',
+  'scheduletemplate.delete',
+  'scheduletemplate.update',
+  'section.create',
+  'section.delete',
+  'section.update',
   'service_request.cancel',
   'service_request.create',
   'service_request.set_status',
@@ -48,6 +73,9 @@ export const AUDIT_ACTIONS = [
   'session.update',
   'sessions.capacity_sync',
   'sessions.generate',
+  'sportobject.create',
+  'sportobject.delete',
+  'sportobject.update',
   'stay.assign',
   'stay.cancel',
   'stay.checkout',
@@ -61,7 +89,7 @@ export const AUDIT_ACTIONS = [
 ] as const
 
 // Object types (Django model labels) that appear in the journal.
-export const AUDIT_OBJECTS = ['housing.stay', 'camps.room', 'camps.bed', 'housing.guestbooking', 'housing.pendingdecision', 'staff.employee', 'sports.booking', 'sports.session', 'service_requests.servicerequest', 'imports.importbatch', 'housing.ruleconfig'] as const
+export const AUDIT_OBJECTS = ['housing.stay', 'camps.room', 'camps.bed', 'housing.guestbooking', 'housing.pendingdecision', 'staff.employee', 'sports.booking', 'sports.session', 'service_requests.servicerequest', 'imports.importbatch', 'housing.ruleconfig', 'camps.camp', 'camps.building', 'camps.floor', 'sports.sportobject', 'sports.section', 'sports.activitytype', 'sports.scheduletemplate'] as const
 
 
 /** "stay.assign" -> "Заселение на койку"; unknown codes stay as they are. */
