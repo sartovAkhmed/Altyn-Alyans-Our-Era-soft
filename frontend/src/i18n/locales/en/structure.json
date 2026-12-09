@@ -38,7 +38,7 @@
   "autoLayout": "Auto layout",
   "noRooms": "No rooms on this floor",
   "mappingTitle": "Which departments live in which building (S1)",
-  "mappingHint": "An empty field means \"any\". Rule S1 gives points when a person lives in a matching building.",
+  "mappingHint": "Empty means “any”. The more precise the line, the fewer people match it.",
   "department": "Department",
   "categoryL": "Category",
   "shiftL": "Shift",
@@ -87,5 +87,47 @@
   "resetView": "Reset view",
   "hint3d": "Click a room to edit it. Pick a floor to open its plan.",
   "floorPlanOf": "Floor plan",
-  "openPlan": "Plan"
+  "openPlan": "Plan",
+  "deleteQ": "Delete {{what}}?",
+  "deleteText": {
+    "camps": "The camp is removed with its empty buildings. If anyone lives there, deletion is refused.",
+    "buildings": "The building is removed with its floors and rooms. If anyone lives there or is booked, deletion is refused.",
+    "floors": "The floor is removed with its rooms and beds. If anyone lives there, deletion is refused.",
+    "rooms": "The room is removed with its beds. If anyone lives there, deletion is refused.",
+    "beds": "The bed is removed. If someone lives on it or it is booked, deletion is refused."
+  },
+  "whatBuilding": "building {{code}}",
+  "whatFloor": "floor {{n}}",
+  "whatRoom": "room {{code}}",
+  "whatBed": "bed {{code}}",
+  "roomWord": "Room",
+  "places": "places",
+  "editRoomBtn": "Edit code and places",
+  "showBed": "Show in 3D",
+  "bedHint": "Click a bed to highlight it in 3D.",
+  "statsLine": "{{b}} buildings · {{f}} floors · {{r}} rooms · {{beds}} beds",
+  "repairRooms": "in repair: {{count}}",
+  "deleteCamp": "Delete camp",
+  "mapIntro": "Who should live in which building. A person scores when their building has a matching line.",
+  "whoLives": "Who lives here",
+  "mapRulesN": "{{count}} rules",
+  "mapNoRules": "No rules — anyone fits",
+  "mapAdd": "who lives",
+  "mapAddBtn": "Add",
+  "mapNewT": "Who lives in {{code}}",
+  "mapEditT": "Rule for {{code}}",
+  "mapPreview": "{{code}} houses",
+  "mapEveryone": "everyone",
+  "mapGuests": "guests",
+  "mapGuestsToggle": "Building for guests",
+  "mapShift": {
+    "DAY": "day shift",
+    "NIGHT": "night shift"
+  },
+  "mapSex": {
+    "M": "men",
+    "F": "women"
+  },
+  "mapDeleteQ": "Remove “{{what}}” from {{code}}?",
+  "mapDeleteText": "People stay where they are. Only future proposals for this building change."
 }

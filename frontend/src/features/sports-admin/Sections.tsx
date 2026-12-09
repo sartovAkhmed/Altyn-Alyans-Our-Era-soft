@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
+import { confirmDialog } from '@/brand/Confirm'
 import { useDeleteResource, useResource, useSaveResource, type ActivityType, type Section, type SportObject } from './api'
 
 type Draft = { id?: number; name: string; sport_object: number | null; activity_type: number | null; instructor: number | null; instructor_name: string; capacity_override: number | null; cancel_window_minutes: number | null }
@@ -32,7 +33,7 @@ export default function Sections() {
               <td>{s.capacity ?? '—'}</td><td>{s.cancel_window_minutes ?? '—'}</td>
               <td className="row" style={{ justifyContent: 'flex-end' }}>
                 <Button variant="secondary" size="sm" onClick={() => setDraft({ id: s.id, name: s.name, sport_object: s.sport_object, activity_type: s.activity_type, instructor: s.instructor, instructor_name: s.instructor_name, capacity_override: s.capacity_override, cancel_window_minutes: s.cancel_window_minutes })}>{t('edit')}</Button>
-                <Button variant="ghost" size="sm" onClick={() => window.confirm(t('confirmDelete')) && del.mutate(s.id)}>{t('delete')}</Button>
+                <Button variant="ghost" size="sm" onClick={async () => (await confirmDialog({ title: `${t('delete')} «${s.name}»?`, text: t('confirmDelete'), ok: t('delete'), danger: true })) && del.mutate(s.id)}>{t('delete')}</Button>
               </td>
             </tr>
           ))}

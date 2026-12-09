@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, DateInput, ErrorBox, Field, Loading, Modal, Select } from '@/brand/components'
+import { confirmDialog } from '@/brand/Confirm'
 import { useCamps } from '@/features/structure/api'
 import { useAssign, useCancelBooking, useOptions, useReissueCode, useSaveBooking, type Booking, type BookingInput } from './api'
 import { defaultCamp, todayIso } from './helpers'
@@ -65,7 +66,7 @@ export function BookingModal({ booking, onClose }: { booking: Booking | null; on
           <div className="row wrap">
             <h3 className="grow" style={{ margin: 0 }}>{t('assignBed')}</h3>
             {booking.stay?.bed && <Badge tone="norm">{booking.stay.bed.code}</Badge>}
-            {booking.status !== 'cancelled' && <Button size="sm" variant="ghost" loading={cancel.isPending} onClick={() => window.confirm(t('confirmCancel')) && cancel.mutate(booking.id, { onSuccess: onClose })}>{t('cancelBooking')}</Button>}
+            {booking.status !== 'cancelled' && <Button size="sm" variant="ghost" loading={cancel.isPending} onClick={async () => (await confirmDialog({ title: t('cancelBooking'), text: t('confirmCancel'), ok: t('cancelBooking'), danger: true })) && cancel.mutate(booking.id, { onSuccess: onClose })}>{t('cancelBooking')}</Button>}
             <Button size="sm" variant="secondary" loading={reissue.isPending} onClick={() => reissue.mutate(booking.id, { onSuccess: (r) => setCode(r.code) })}>{t('reissueCode')}</Button>
           </div>
           <ErrorBox error={reissue.error ?? cancel.error} />

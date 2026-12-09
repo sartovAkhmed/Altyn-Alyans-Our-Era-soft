@@ -1,91 +1,141 @@
+// «Корпуса и подразделения» (rule S1): per camp, every building as a card with the groups that should live there.
+// A rule reads as a phrase («Рудник · дневная смена · мужчины»); click it to edit, × to delete, «+ кто живёт» to add.
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Card, EmptyState, ErrorBox, Field, Loading, Select, Toggle } from '@/brand/components'
-import { useBuildingDepartments, useBuildings, useDepartments, useStructureMutations, type BuildingDepartment } from './api'
+import { Button, EmptyState, ErrorBox, Field, Loading, Modal, Select, Toggle } from '@/brand/components'
+import { confirmDialog } from '@/brand/Confirm'
+import { SettingsBar, usePlace } from './SettingsBar'
+import { useBuildingDepartments, useBuildings, useCamps, useDepartments, useStructureMutations, type Building, type BuildingDepartment } from './api'
 
-type Draft = { building: number | ''; department: number | ''; category: string; shift: string; sex: string; is_guest: boolean }
-const EMPTY: Draft = { building: '', department: '', category: '', shift: '', sex: '', is_guest: false }
+type Draft = { id?: number; building: number; department: number | ''; category: string; shift: string; sex: string; is_guest: boolean }
 
-/** S1: which people belong to which building (editable mapping). */
 export default function Mapping() {
   const { t } = useTranslation('structure')
+  const camps = useCamps()
+  const place = usePlace(camps.data)
+  const camp = place.camp
   const rows = useBuildingDepartments()
-  const buildings = useBuildings()
+  const buildings = useBuildings(camp?.id, !!camp)
   const departments = useDepartments()
-  const { create, remove } = useStructureMutations('building-departments')
-  const [d, setD] = useState<Draft>(EMPTY)
+  const { create, update, remove } = useStructureMutations('building-departments')
+  const [draft, setDraft] = useState<Draft | null>(null)
 
-  const bName = (id: number) => buildings.data?.find((b) => b.id === id)?.code ?? id
-  const dName = (r: BuildingDepartment) => (r.department ? (departments.data?.find((x) => x.id === r.department)?.name ?? r.department) : t('anyValue'))
+  const dep = (id: number | null) => (id ? (departments.data?.find((x) => x.id === id)?.name ?? `#${id}`) : '')
+  /** Rule as a phrase: only the parts that narrow it down. */
+  const phrase = (r: Pick<BuildingDepartment, 'department' | 'category' | 'shift' | 'sex' | 'is_guest'>) => {
+    const parts = [
+      r.is_guest ? t('mapGuests') : '',
+      dep(r.department),
+      r.category ? t(`common:category.${r.category}`) : '',
+      r.shift ? t(`mapShift.${r.shift}`) : '',
+      r.sex ? t(`mapSex.${r.sex}`) : '',
+    ].filter(Boolean)
+    return parts.length ? parts.join(' · ') : t('mapEveryone')
+  }
+  const byBuilding = (b: Building) => (rows.data ?? []).filter((r) => r.building === b.id)
+  const save = () => {
+    if (!draft) return
+    const body = { building: draft.building, department: draft.department === '' ? null : draft.department, category: draft.category, shift: draft.shift, sex: draft.sex, is_guest: draft.is_guest }
+    if (draft.id) update.mutate({ id: draft.id, ...body }, { onSuccess: () => setDraft(null) })
+    else create.mutate(body, { onSuccess: () => setDraft(null) })
+  }
+  const del = async (r: BuildingDepartment, b: Building) => {
+    if (await confirmDialog({ title: t('mapDeleteQ', { what: phrase(r), code: b.code }), text: t('mapDeleteText'), ok: t('common:delete'), danger: true })) remove.mutate(r.id)
+  }
+  const draftBuilding = buildings.data?.find((b) => b.id === draft?.building)
 
   return (
-    <Card title={t('mappingTitle')}>
-      <div className="muted" style={{ marginBottom: 8 }}>{t('mappingHint')}</div>
-      <ErrorBox error={rows.error ?? create.error ?? remove.error} />
-      {rows.isLoading && <Loading />}
-      {rows.data?.length === 0 && <EmptyState>{t('common:empty')}</EmptyState>}
-      <table className="table">
-        <thead>
-          <tr><th>{t('common:building')}</th><th>{t('department')}</th><th>{t('categoryL')}</th><th>{t('shiftL')}</th><th>{t('sexL')}</th><th>{t('guests')}</th><th /></tr>
-        </thead>
-        <tbody>
-          {rows.data?.map((r) => (
-            <tr key={r.id}>
-              <td><b>{bName(r.building)}</b></td>
-              <td>{dName(r)}</td>
-              <td>{r.category ? t(`common:category.${r.category}`) : t('anyValue')}</td>
-              <td>{r.shift ? t(`common:shift.${r.shift}`) : t('anyValue')}</td>
-              <td>{r.sex ? t(`common:sex.${r.sex}`) : t('anyValue')}</td>
-              <td>{r.is_guest ? t('common:yes') : ''}</td>
-              <td><Button size="sm" variant="ghost" onClick={() => remove.mutate(r.id)}>{t('common:delete')}</Button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <form
-        className="row wrap"
-        style={{ alignItems: 'flex-end', marginTop: 16 }}
-        onSubmit={(e) => {
-          e.preventDefault()
-          create.mutate({ ...d, building: Number(d.building), department: d.department === '' ? null : Number(d.department) }, { onSuccess: () => setD(EMPTY) })
-        }}
+    <div className="col st">
+      <SettingsBar
+        where={camp && (
+          <span className="addr">
+            <Select variant="address" aria-label={t('camp')} value={camp.id} onChange={(e) => place.set({ camp: Number(e.target.value) })}>
+              {camps.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </Select>
+          </span>
+        )}
+        meta={<span className="set-stats"><b className="map-rule">S1</b> {t('mapIntro')}</span>}
+      />
+      <ErrorBox error={rows.error ?? buildings.error ?? remove.error} />
+      {(rows.isLoading || buildings.isLoading) && <Loading />}
+      {buildings.data?.length === 0 && <EmptyState>{t('noBuildings')}</EmptyState>}
+
+      <div className="map-grid">
+        {buildings.data?.map((b) => {
+          const list = byBuilding(b)
+          return (
+            <section key={b.id} className="map-card">
+              <header className="map-card-head">
+                <span className="st-building-code">{b.code}</span>
+                <div className="grow">
+                  <div className="map-card-title">{t('whoLives')}</div>
+                  <div className="map-card-sub">{list.length ? t('mapRulesN', { count: list.length }) : t('mapNoRules')}</div>
+                </div>
+                {b.is_guest_default && <span className="badge badge-orange">{t('guestDefault')}</span>}
+              </header>
+              <div className="map-rules">
+                {list.map((r) => (
+                  <span key={r.id} className={`map-chip ${r.is_guest ? 'guest' : ''}`}>
+                    <button type="button" className="map-chip-text" title={t('edit')}
+                      onClick={() => setDraft({ id: r.id, building: r.building, department: r.department ?? '', category: r.category, shift: r.shift, sex: r.sex, is_guest: r.is_guest })}>
+                      {phrase(r)}
+                    </button>
+                    <button type="button" className="map-chip-x" aria-label={`${t('common:delete')}: ${phrase(r)}`} onClick={() => void del(r, b)}>×</button>
+                  </span>
+                ))}
+                <button type="button" className="map-add" onClick={() => setDraft({ building: b.id, department: '', category: '', shift: '', sex: '', is_guest: false })}>+ {t('mapAdd')}</button>
+              </div>
+            </section>
+          )
+        })}
+      </div>
+
+      <Modal
+        open={!!draft}
+        onClose={() => setDraft(null)}
+        title={draft?.id ? t('mapEditT', { code: draftBuilding?.code ?? '' }) : t('mapNewT', { code: draftBuilding?.code ?? '' })}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setDraft(null)}>{t('common:cancel')}</Button>
+            <Button loading={create.isPending || update.isPending} onClick={save}>{draft?.id ? t('common:save') : t('mapAddBtn')}</Button>
+          </>
+        }
       >
-        <Field label={t('common:building')}>
-          <Select className="select" required value={d.building} onChange={(e) => setD({ ...d, building: e.target.value ? Number(e.target.value) : '' })}>
-            <option value="" />
-            {buildings.data?.map((b) => <option key={b.id} value={b.id}>{b.code}</option>)}
-          </Select>
-        </Field>
-        <Field label={t('department')}>
-          <Select className="select" value={d.department} onChange={(e) => setD({ ...d, department: e.target.value ? Number(e.target.value) : '' })}>
-            <option value="">{t('anyValue')}</option>
-            {departments.data?.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-          </Select>
-        </Field>
-        <Field label={t('categoryL')}>
-          <Select className="select" value={d.category} onChange={(e) => setD({ ...d, category: e.target.value })}>
-            <option value="">{t('anyValue')}</option>
-            <option value="ITR">{t('common:category.ITR')}</option>
-            <option value="WORKER">{t('common:category.WORKER')}</option>
-          </Select>
-        </Field>
-        <Field label={t('shiftL')}>
-          <Select className="select" value={d.shift} onChange={(e) => setD({ ...d, shift: e.target.value })}>
-            <option value="">{t('anyValue')}</option>
-            <option value="DAY">{t('common:shift.DAY')}</option>
-            <option value="NIGHT">{t('common:shift.NIGHT')}</option>
-          </Select>
-        </Field>
-        <Field label={t('sexL')}>
-          <Select className="select" value={d.sex} onChange={(e) => setD({ ...d, sex: e.target.value })}>
-            <option value="">{t('anyValue')}</option>
-            <option value="M">{t('common:sex.M')}</option>
-            <option value="F">{t('common:sex.F')}</option>
-          </Select>
-        </Field>
-        <Toggle checked={d.is_guest} onChange={(v) => setD({ ...d, is_guest: v })} label={t('guests')} />
-        <Button type="submit" loading={create.isPending}>{t('common:create')}</Button>
-      </form>
-    </Card>
+        {draft && (
+          <div className="col" style={{ gap: 16 }}>
+            <div className="map-preview">
+              <span className="caps">{t('mapPreview', { code: draftBuilding?.code ?? '' })}</span>
+              <b>{phrase({ ...draft, department: draft.department === '' ? null : draft.department })}</b>
+            </div>
+            <Toggle checked={draft.is_guest} onChange={(v) => setDraft({ ...draft, is_guest: v })} label={t('mapGuestsToggle')} />
+            <Field label={t('department')}>
+              <Select className="select" value={draft.department} onChange={(e) => setDraft({ ...draft, department: e.target.value ? Number(e.target.value) : '' })}>
+                <option value="">{t('anyValue')}</option>
+                {departments.data?.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              </Select>
+            </Field>
+            <Seg label={t('categoryL')} value={draft.category} onChange={(v) => setDraft({ ...draft, category: v })}
+              options={[['', t('anyValue')], ['ITR', t('common:category.ITR')], ['WORKER', t('common:category.WORKER')]]} />
+            <Seg label={t('shiftL')} value={draft.shift} onChange={(v) => setDraft({ ...draft, shift: v })}
+              options={[['', t('anyValue')], ['DAY', t('common:shift.DAY')], ['NIGHT', t('common:shift.NIGHT')]]} />
+            <Seg label={t('sexL')} value={draft.sex} onChange={(v) => setDraft({ ...draft, sex: v })}
+              options={[['', t('anyValue')], ['M', t('common:sex.M')], ['F', t('common:sex.F')]]} />
+            <p className="muted" style={{ margin: 0, fontSize: 13 }}>{t('mappingHint')}</p>
+            <ErrorBox error={create.error ?? update.error} />
+          </div>
+        )}
+      </Modal>
+    </div>
+  )
+}
+
+function Seg({ label, value, options, onChange }: { label: string; value: string; options: [string, string][]; onChange: (v: string) => void }) {
+  return (
+    <div className="field">
+      <label>{label}</label>
+      <div className="seg-sm" role="group" aria-label={label} style={{ alignSelf: 'flex-start' }}>
+        {options.map(([v, l]) => <button key={v || 'any'} type="button" aria-pressed={value === v} onClick={() => onChange(v)}>{l}</button>)}
+      </div>
+    </div>
   )
 }

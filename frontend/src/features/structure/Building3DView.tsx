@@ -1,6 +1,6 @@
 // 3D maquette of one building inside «Структура»: the same scene as «Общежитие 3D», fed by today's floor maps.
 // Click a room → the room sheet; pick a floor → the scene isolates it and its plan editor opens below.
-import { Suspense, lazy, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/api/client'
@@ -14,9 +14,11 @@ import type { Floor } from './api'
 
 const DormScene = lazy(() => import('@/features/dorm-3d/Scene').then((m) => ({ default: m.DormScene })))
 
-export function Building3DView({ floors, focusFloor, onFocusFloor, selectedRoom, onSelectRoom, height = 460 }: {
+export function Building3DView({ floors, focusFloor, onFocusFloor, selectedRoom, onSelectRoom, selectedBed = null, side, stageRef, height = 500 }: {
   floors: Floor[]; focusFloor: number | null; onFocusFloor: (id: number | null) => void
-  selectedRoom: number | null; onSelectRoom: (roomId: number) => void; height?: number
+  selectedRoom: number | null; onSelectRoom: (roomId: number) => void; selectedBed?: number | null
+  /** Panel to the right of the scene (the open room); the scene narrows so the room stays visible. */
+  side?: ReactNode; stageRef?: RefObject<HTMLDivElement | null>; height?: number
 }) {
   const { t } = useTranslation('structure')
   const scene = useRef<SceneHandle>(null)
@@ -49,6 +51,7 @@ export function Building3DView({ floors, focusFloor, onFocusFloor, selectedRoom,
         <button type="button" className="st-link" disabled={focusFloor != null} onClick={() => setExploded((v) => !v)}>{exploded ? t('assemble') : t('explode')}</button>
         <button type="button" className="st-link" onClick={() => scene.current?.reset()}>{t('resetView')}</button>
       </div>
+      <div className="st3d-row" ref={stageRef}>
       <div className="d3-stage" style={{ height }}>
         <span className="d3-corner tl" />
         <span className="d3-corner tr" />
@@ -65,13 +68,17 @@ export function Building3DView({ floors, focusFloor, onFocusFloor, selectedRoom,
               exploded={exploded}
               focusFloor={focusFloor}
               selectedRoom={selectedRoom}
+              selectedBed={selectedBed}
+              bedTag={(b) => b.code.split('-').pop() ?? b.code}
               floorLabel={(n, female) => (female ? `${t('floorN', { n })} · ${t('female')}` : t('floorN', { n }))}
               onSelectRoom={(r: Room3D | null) => r && onSelectRoom(r.room.id)}
               onHoverRoom={() => {}}
             />
           </Suspense>
         )}
-        <div className="st3d-hint">{t('hint3d')}</div>
+        {!side && <div className="st3d-hint">{t('hint3d')}</div>}
+      </div>
+      {side}
       </div>
     </div>
   )

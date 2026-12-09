@@ -2,6 +2,7 @@ import { Suspense, lazy, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/app/auth'
 import { Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
+import { confirmDialog } from '@/brand/Confirm'
 import { LayoutEditor } from './LayoutEditor'
 import { gymMachines, seatCodes, sportOf } from '../sports-worker/helpers'
 
@@ -45,7 +46,7 @@ export default function Objects() {
             <div className="so-cap"><b>{o.capacity}</b><span>{t('objects.capacity')}</span></div>
             <div className="so-actions">
               <Button variant="secondary" size="sm" onClick={() => { setOriginal(o.layout_template); setDraft({ id: o.id, name: o.name, camp: o.camp, layout_template: o.layout_template, layout: o.layout, capacity: o.capacity }) }}>{t('edit')}</Button>
-              <Button variant="ghost" size="sm" onClick={() => window.confirm(t('confirmDelete')) && del.mutate(o.id)}>{t('delete')}</Button>
+              <Button variant="ghost" size="sm" onClick={async () => (await confirmDialog({ title: `${t('delete')} «${o.name}»?`, text: t('confirmDelete'), ok: t('delete'), danger: true })) && del.mutate(o.id)}>{t('delete')}</Button>
             </div>
           </article>
         ))}

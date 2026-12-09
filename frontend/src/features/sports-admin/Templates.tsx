@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
+import { confirmDialog } from '@/brand/Confirm'
 import { weekdayName } from '../sports-worker/format'
 import { WEEKDAYS } from '../sports-worker/helpers'
 import { useDeleteResource, useGenerate, useResource, useSaveResource, type ScheduleTemplate, type Section } from './api'
@@ -49,7 +50,7 @@ export default function Templates() {
               <td>{weekdayName(x.weekday, i18n.language)}</td><td>{x.start.slice(0, 5)}</td><td>{x.end.slice(0, 5)}</td>
               <td className="row" style={{ justifyContent: 'flex-end' }}>
                 <Button variant="secondary" size="sm" onClick={() => setDraft({ id: x.id, section: x.section, weekday: x.weekday, start: x.start.slice(0, 5), end: x.end.slice(0, 5) })}>{t('edit')}</Button>
-                <Button variant="ghost" size="sm" onClick={() => window.confirm(t('confirmDelete')) && del.mutate(x.id)}>{t('delete')}</Button>
+                <Button variant="ghost" size="sm" onClick={async () => (await confirmDialog({ title: `${t('delete')}?`, text: t('confirmDelete'), ok: t('delete'), danger: true })) && del.mutate(x.id)}>{t('delete')}</Button>
               </td>
             </tr>
           ))}

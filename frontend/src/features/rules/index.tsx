@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { Badge, Button, Card, ErrorBox, Loading, PageHeader, Toggle } from '@/brand/components'
-import { SettingsTabs } from '@/features/structure/SettingsTabs'
+import { Badge, Button, Card, ErrorBox, Loading, Toggle } from '@/brand/components'
+import { SettingsBar } from '@/features/structure/SettingsBar'
 import { usePatchRule, useRuleConfigs, type RuleConfig } from './api'
 
 function RuleRow({ rule }: { rule: RuleConfig }) {
@@ -37,8 +37,7 @@ export default function RulesPage() {
   const q = useRuleConfigs()
   return (
     <>
-      <PageHeader title={t('structure:title')} subtitle={t('structure:subtitle')} />
-      <SettingsTabs />
+      <SettingsBar where={<span className="set-where">{t('structure:tabs.rules')}</span>} />
       <p className="muted" style={{ margin: '0 0 16px' }}>{t('subtitle')}</p>
       <ErrorBox error={q.error} />
       {q.isLoading && <Loading />}

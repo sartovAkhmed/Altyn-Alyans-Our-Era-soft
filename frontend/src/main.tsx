@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { ApiError } from '@/api/client'
 import { AuthProvider } from '@/app/auth'
 import { AppRoutes } from '@/app/router'
+import { ConfirmHost } from '@/brand/Confirm'
 import '@/brand/global.css'
 import { applyTokensToCss } from '@/brand/tokens'
 import '@/i18n'
@@ -29,6 +30,7 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <AuthProvider>
           <AppRoutes />
+          <ConfirmHost />
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, ErrorBox, Field, Loading, Modal, PageHeader, Toggle } from '@/brand/components'
+import { confirmDialog } from '@/brand/Confirm'
 import { useDeleteResource, useResource, useSaveResource, type ActivityType } from './api'
 
 type Draft = { id?: number; name: string; requires_booking: boolean; has_instructor: boolean; cancel_window_minutes: number }
@@ -29,7 +30,7 @@ export default function ActivityTypes() {
               <td>{x.cancel_window_minutes}</td>
               <td className="row" style={{ justifyContent: 'flex-end' }}>
                 <Button variant="secondary" size="sm" onClick={() => setDraft({ ...x })}>{t('edit')}</Button>
-                <Button variant="ghost" size="sm" onClick={() => window.confirm(t('confirmDelete')) && del.mutate(x.id)}>{t('delete')}</Button>
+                <Button variant="ghost" size="sm" onClick={async () => (await confirmDialog({ title: `${t('delete')} «${x.name}»?`, text: t('confirmDelete'), ok: t('delete'), danger: true })) && del.mutate(x.id)}>{t('delete')}</Button>
               </td>
             </tr>
           ))}
