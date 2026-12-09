@@ -41,7 +41,7 @@ b,strong{font-weight:500}
 
 /* ---------- header ---------- */
 .top{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px var(--pad);transition:background .3s,backdrop-filter .3s}
-.top.solid{background:rgba(0,0,0,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.top.solid{background:rgba(8,8,8,.94);box-shadow:0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .top img{height:34px;width:auto}
 .top a.cta{font-size:14px;font-weight:500;color:#000;background:var(--y);padding:9px 16px;border-radius:99px;text-decoration:none}
 
@@ -300,6 +300,7 @@ h2 + p.sub{margin-top:22px;max-width:620px;font-size:clamp(17px,2.1vw,22px);colo
 /* ---------- gallery ---------- */
 .gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px var(--pad) 24px;margin:40px calc(var(--pad) * -1) 0;scrollbar-width:none}
 .gal::-webkit-scrollbar{display:none}
+.gal{align-items:flex-start}
 .gal figure{flex:0 0 auto;scroll-snap-align:center;background:#fff;border-radius:var(--rad);padding:12px;box-shadow:0 20px 50px -30px rgba(0,0,0,.4)}
 .gal figure.wide{width:min(820px,86vw)}
 .gal figure.ph{width:min(300px,66vw)}
@@ -410,6 +411,9 @@ footer img{height:26px;opacity:.8}
   .stamp{font-size:10px;padding:3px 5px}
   .stats b{font-size:clamp(40px,12vw,64px)}
   .top img{height:28px}
+  .gal figure.wide{width:88vw}
+  .gal figure.wide img{aspect-ratio:1/1;object-fit:cover;object-position:62% 55%}
+  .gal figure.ph{width:62vw}
   .step{display:grid;grid-template-columns:44px 1fr;column-gap:16px;align-items:center;padding:20px}
   .step svg{margin:0;grid-row:span 2}
 }
@@ -620,12 +624,13 @@ footer img{height:26px;opacity:.8}
 <!-- GALLERY -->
 <section class="s white">
   <div class="wrap">
-        <h2 class="rv">Так это <span class="or">выглядит.</span></h2>
+        <h2 class="rv">Уже работает. <span class="or">Экраны прототипа.</span></h2>
     <div class="gal">
-      <figure class="wide"><img src="assets/mk-admin.jpg" alt="Схема этажа" loading="lazy"><figcaption><b>Комендант.</b> Схема этажа и список «Требует решения».</figcaption></figure>
-      <figure class="ph"><img src="assets/mk-pass.jpg" alt="Пропуск вахтовика" loading="lazy"><figcaption><b>Вахтовик.</b> Пропуск и койка.</figcaption></figure>
-      <figure class="ph"><img src="assets/mk-sport.jpg" alt="Спорт" loading="lazy"><figcaption><b>Вахтовик.</b> Расписание и запись.</figcaption></figure>
-      <figure class="wide"><img src="assets/mk-dorm.jpg" alt="Общежитие в 3D" loading="lazy"><figcaption><b>Комендант.</b> Корпус в 3D, макет команды.</figcaption></figure>
+      <figure class="wide"><img src="assets/mk-dorm.jpg" alt="Общежитие в 3D" loading="lazy"><figcaption><b>Комендант.</b> Корпус в 3D на живых данных: кто где спит, сколько свободно.</figcaption></figure>
+      <figure class="ph"><img src="assets/mk-pass.jpg" alt="Пропуск вахтовика" loading="lazy"><figcaption><b>Вахтовик.</b> Пропуск, койка и сменщик.</figcaption></figure>
+      <figure class="ph"><img src="assets/mk-qr.jpg" alt="QR-код для КПП" loading="lazy"><figcaption><b>Вахтовик.</b> QR для охраны на КПП.</figcaption></figure>
+      <figure class="ph"><img src="assets/mk-sport.jpg" alt="Запись в спортзал" loading="lazy"><figcaption><b>Вахтовик.</b> Запись в зал с подсказкой по смене.</figcaption></figure>
+      <figure class="wide"><img src="assets/mk-admin.jpg" alt="Календарь занятости" loading="lazy"><figcaption><b>Комендант.</b> Календарь коек: заезды, брони гостей, предложения системы.</figcaption></figure>
     </div>
   </div>
 </section>
