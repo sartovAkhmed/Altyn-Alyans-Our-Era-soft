@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, DateInput, ErrorBox, Field, Loading, PageHeader, Select } from '@/brand/components'
+import { Button, DateInput, ErrorBox, Field, Loading, PageHeader, Select, Toggle } from '@/brand/components'
 import { useBuildings, useCamps } from '@/features/structure/api'
 import { useDeleteTemplate, useReports, useRunExport, useSaveTemplate, useTemplates, type ExportFormat, type ExportTemplate } from './api'
 import { cleanFilters, validFields } from './helpers'
@@ -64,7 +64,7 @@ export default function ExportsPage() {
           </Select>
         </Field>
       )
-    if (k === 'female_only') return <label key={k} className="row" style={{ minHeight: 44 }}><input type="checkbox" checked={!!filters[k]} onChange={(e) => setF(k, e.target.checked)} /> {label}</label>
+    if (k === 'female_only') return <div key={k} className="row" style={{ minHeight: 44 }}><Toggle checked={!!filters[k]} onChange={(v) => setF(k, v)} label={label} /></div>
     return <Field key={k} label={label}><input className="input" value={(filters[k] as string) ?? ''} onChange={(e) => setF(k, e.target.value)} /></Field>
   }
 

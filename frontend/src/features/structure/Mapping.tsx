@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Card, EmptyState, ErrorBox, Field, Loading, Select } from '@/brand/components'
+import { Button, Card, EmptyState, ErrorBox, Field, Loading, Select, Toggle } from '@/brand/components'
 import { useBuildingDepartments, useBuildings, useDepartments, useStructureMutations, type BuildingDepartment } from './api'
 
 type Draft = { building: number | ''; department: number | ''; category: string; shift: string; sex: string; is_guest: boolean }
@@ -83,7 +83,7 @@ export default function Mapping() {
             <option value="F">{t('common:sex.F')}</option>
           </Select>
         </Field>
-        <label className="row"><input type="checkbox" checked={d.is_guest} onChange={(e) => setD({ ...d, is_guest: e.target.checked })} /> {t('guests')}</label>
+        <Toggle checked={d.is_guest} onChange={(v) => setD({ ...d, is_guest: v })} label={t('guests')} />
         <Button type="submit" loading={create.isPending}>{t('common:create')}</Button>
       </form>
     </Card>

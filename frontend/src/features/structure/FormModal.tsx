@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, ErrorBox, Field, Modal } from '@/brand/components'
+import { Button, ErrorBox, Field, Modal, Toggle } from '@/brand/components'
 
 export type FieldSpec = { key: string; label: string; type?: 'text' | 'number' | 'checkbox'; required?: boolean }
 
@@ -48,9 +48,7 @@ export function FormModal({
       >
         {fields.map((f) =>
           f.type === 'checkbox' ? (
-            <label key={f.key} className="row">
-              <input type="checkbox" checked={!!v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.checked })} /> {f.label}
-            </label>
+            <Toggle key={f.key} checked={!!v[f.key]} onChange={(x) => setV({ ...v, [f.key]: x })} label={f.label} />
           ) : (
             <Field key={f.key} label={f.label}>
               <input className="input" type={f.type ?? 'text'} required={f.required} value={(v[f.key] as string | number | undefined) ?? ''} onChange={(e) => setV({ ...v, [f.key]: e.target.value })} />

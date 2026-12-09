@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/app/auth'
-import { Button, Card, EmptyState, ErrorBox, FeedDay, groupByDay, Loading, PageHeader, useDayLabel } from '@/brand/components'
+import { Button, Card, EmptyState, ErrorBox, FeedDay, groupByDay, Loading, PageHeader, useDayLabel, Toggle } from '@/brand/components'
 import { useMarkRead, useNotifications, useReadAll } from './api'
 import { notificationLink, notificationText } from './format'
 
@@ -21,9 +21,7 @@ export default function NotificationsPage() {
         subtitle={t('subtitle')}
         actions={
           <div className="row">
-            <label className="row">
-              <input type="checkbox" checked={unread} onChange={(e) => setUnread(e.target.checked)} /> {t('onlyUnread')}
-            </label>
+            <Toggle checked={unread} onChange={setUnread} label={t('onlyUnread')} />
             <Button variant="secondary" onClick={() => readAll.mutate()} loading={readAll.isPending}>
               {t('readAll')}
             </Button>

@@ -105,6 +105,17 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
 /** Same component under the name the design uses. */
 export const Sheet = Modal
 
+/** On/off switch for settings. `label` sits to the right; without it pass `aria-label`. */
+export function Toggle({ checked, onChange, label, disabled, 'aria-label': ariaLabel }: { checked: boolean; onChange: (v: boolean) => void; label?: ReactNode; disabled?: boolean; 'aria-label'?: string }) {
+  return (
+    <label className={`toggle ${disabled ? 'is-disabled' : ''}`}>
+      <input type="checkbox" role="switch" checked={checked} disabled={disabled} aria-label={ariaLabel} onChange={(e) => onChange(e.target.checked)} />
+      <span className="toggle-track" aria-hidden><span className="toggle-knob" /></span>
+      {label != null && <span className="toggle-label">{label}</span>}
+    </label>
+  )
+}
+
 export function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <div className="field">

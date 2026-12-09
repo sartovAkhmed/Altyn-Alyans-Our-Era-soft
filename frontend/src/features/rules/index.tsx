@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { Badge, Button, Card, ErrorBox, Loading, PageHeader } from '@/brand/components'
+import { Badge, Button, Card, ErrorBox, Loading, PageHeader, Toggle } from '@/brand/components'
 import { SettingsTabs } from '@/features/structure/SettingsTabs'
 import { usePatchRule, useRuleConfigs, type RuleConfig } from './api'
 
@@ -18,8 +18,8 @@ function RuleRow({ rule }: { rule: RuleConfig }) {
           {t(`common:rules.${rule.code}`, { defaultValue: rule.code })}
           {rule.code === 'S1' && <div><Link to="/structure/mapping">{t('mappingLink')}</Link></div>}
         </td>
-        <td><input type="checkbox" aria-label={t('enabled')} checked={rule.enabled} onChange={(e) => patch.mutate({ code: rule.code, enabled: e.target.checked })} /></td>
-        <td><input type="checkbox" aria-label={t('hard')} checked={rule.is_hard} disabled={!rule.enabled} onChange={(e) => patch.mutate({ code: rule.code, is_hard: e.target.checked })} /></td>
+        <td><Toggle aria-label={t('enabled')} checked={rule.enabled} onChange={(v) => patch.mutate({ code: rule.code, enabled: v })} /></td>
+        <td><Toggle aria-label={t('hard')} checked={rule.is_hard} disabled={!rule.enabled} onChange={(v) => patch.mutate({ code: rule.code, is_hard: v })} /></td>
         <td>
           <div className="row">
             <input className="input" type="number" style={{ width: 90 }} value={weight} disabled={!rule.enabled || rule.is_hard} onChange={(e) => setWeight(e.target.value)} />

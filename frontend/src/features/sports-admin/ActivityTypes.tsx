@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, ErrorBox, Field, Loading, Modal, PageHeader } from '@/brand/components'
+import { Badge, Button, ErrorBox, Field, Loading, Modal, PageHeader, Toggle } from '@/brand/components'
 import { useDeleteResource, useResource, useSaveResource, type ActivityType } from './api'
 
 type Draft = { id?: number; name: string; requires_booking: boolean; has_instructor: boolean; cancel_window_minutes: number }
@@ -40,8 +40,8 @@ export default function ActivityTypes() {
         {draft && (
           <div className="col" style={{ gap: 12 }}>
             <Field label={t('types.name')}><input className="input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
-            <label className="row"><input type="checkbox" checked={draft.requires_booking} onChange={(e) => setDraft({ ...draft, requires_booking: e.target.checked })} /> {t('types.requiresBooking')}</label>
-            <label className="row"><input type="checkbox" checked={draft.has_instructor} onChange={(e) => setDraft({ ...draft, has_instructor: e.target.checked })} /> {t('types.hasInstructor')}</label>
+            <Toggle checked={draft.requires_booking} onChange={(v) => setDraft({ ...draft, requires_booking: v })} label={t('types.requiresBooking')} />
+            <Toggle checked={draft.has_instructor} onChange={(v) => setDraft({ ...draft, has_instructor: v })} label={t('types.hasInstructor')} />
             <Field label={t('types.cancelWindow')}><input className="input" type="number" min={0} value={draft.cancel_window_minutes} onChange={(e) => setDraft({ ...draft, cancel_window_minutes: Number(e.target.value) })} /></Field>
             <ErrorBox error={save.error} />
           </div>
