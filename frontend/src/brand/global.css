@@ -187,8 +187,8 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--c-orange); wid
 .nav-scrim { display: none; }
 .content { padding: 32px; flex: 1; min-width: 0; }
 @media (max-width: 960px) {
-  .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .2s ease; box-shadow: 0 0 40px #00000059; }
-  .nav-open .sidebar { transform: none; }
+  .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .2s ease; }
+  .nav-open .sidebar { transform: none; box-shadow: 0 0 40px #00000059; }
   .nav-open .nav-scrim { display: block; position: fixed; inset: 0; background: #00000059; z-index: 35; }
   .topbar-burger { display: inline-flex; }
   .topbar { padding: 0 12px; }
@@ -255,12 +255,16 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--c-orange); wid
 .worker-top { background: var(--c-black); color: var(--c-white); padding: 16px 20px 18px; border-radius: 0 0 28px 28px; display: flex; flex-direction: column; gap: 14px; }
 .worker-top-row { display: flex; align-items: center; gap: 12px; }
 .worker-top h1 { margin: 0; flex: 1; font-size: 28px; font-weight: 300; color: var(--c-white); }
-.worker-tabbar { position: sticky; bottom: 0; padding: 6px 12px 16px; background: linear-gradient(to bottom, transparent, var(--c-surface) 40%); }
+.worker-tabbar { position: sticky; z-index: 10; bottom: 0; padding: 6px 12px 16px; background: linear-gradient(to bottom, transparent, var(--c-surface) 40%); }
 .worker-tabs { display: flex; gap: 4px; padding: 6px; background: var(--c-black); border-radius: 30px; box-shadow: 0 8px 24px #00000033; }
 .worker-tabs a { flex: 1; min-width: 0; height: 58px; border-radius: 24px; color: var(--c-light); text-decoration: none; font-size: 14px; font-weight: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }
 .worker-tabs a.active { background: var(--c-yellow); color: var(--c-black); }
 .worker-pass { background: var(--c-black); color: var(--c-white); border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 16px 40px #00000040; }
 .worker-pass .sub { color: var(--c-light); }
+/* Name and bell share the first line; the status goes below so the app name is not squeezed. */
+.worker-pass-head { flex-wrap: wrap; }
+.worker-pass-head .grow { min-width: 0; }
+.worker-pass-head .worker-pass-status { order: 1; width: 100%; }
 .worker-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid var(--c-dark); padding-top: 14px; }
 .worker-stats > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 /* Values may wrap to two lines (a guest's purpose) instead of being cut with an ellipsis. */
@@ -951,3 +955,16 @@ a.bed-chip:hover { background: var(--c-dark); }
 .feed-obj { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .feed-obj-link { color: var(--c-black); text-decoration: none; box-shadow: inset 0 0 0 1px var(--c-gray-200); transition: background-color .15s, box-shadow .15s; }
 .feed-obj-link:hover { background: var(--c-yellow); box-shadow: none; }
+
+/* Phones: page title and description take the full width, filters go below. */
+@media (max-width: 520px) {
+  .page-head > .grow { flex-basis: 100%; }
+}
+
+/* Narrowest phones (320px). */
+@media (max-width: 340px) {
+  .worker-pass-head img { height: 32px; width: auto; }
+  .worker-pass-head .grow > span:first-child { font-size: 16px !important; }
+  .night-side { width: 100%; }
+  .night-stat { flex: 1; min-width: 0; }
+}

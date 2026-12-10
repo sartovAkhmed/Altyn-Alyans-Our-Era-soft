@@ -53,7 +53,7 @@ export default function MyBed() {
   return (
     <div className="worker-body" style={{ alignItems: 'stretch' }}>
       <div className="worker-pass">
-        <div className="row" style={{ gap: 12 }}>
+        <div className="row worker-pass-head" style={{ gap: 12 }}>
           <Logo variant="gradient" height={46} />
           <div className="grow" style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
             <span style={{ fontSize: 18, fontWeight: 600 }}>{t('appName', { ns: 'common' })}</span>
