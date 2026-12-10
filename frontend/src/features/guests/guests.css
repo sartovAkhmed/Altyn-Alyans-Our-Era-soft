@@ -1,0 +1,9 @@
+/* Guest booking sheet: bed assignment. Colors only via brand CSS variables. */
+.guest-pick-cta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: var(--r-md); background: var(--c-yellow-soft); }
+.guest-options { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
+.guest-option { padding: 10px 12px; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--c-gray-200); }
+.guest-option-main { display: flex; align-items: center; gap: 10px; }
+.guest-option-code { font-weight: 500; white-space: nowrap; }
+.guest-option-where { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+.guest-option-score { font-size: 14px; }
+.guest-option-warn { margin-top: 4px; color: var(--c-orange); font-size: 12px; }

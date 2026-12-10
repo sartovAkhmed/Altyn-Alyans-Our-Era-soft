@@ -43,5 +43,10 @@
   "refreshHint": "Re-check blocked bookings in case beds became free",
   "allBookings": "All bookings",
   "dayToday": "today",
-  "nights": "{{count}} nights"
+  "nights": "{{count}} nights",
+  "pickOnMap": "Pick a bed on the map",
+  "pickOnMapHint_one": "{{count}} bed fits all dates; it is lit on the map.",
+  "pickOnMapHint_other": "{{count}} beds fit all dates; they are lit on the map.",
+  "optionsList": "Or pick from the list",
+  "pickTitle": "Bed for {{name}} ({{code}})"
 }

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, ErrorBox, Loading, Modal, PageHeader } from '@/brand/components'
 import { useAuth } from '@/app/auth'
+import { Bed3DButton } from '@/features/housing-shared'
 import { formatDateTime } from '@/features/sports-worker/format'
 import { RequestPhoto } from './RequestPhoto'
 import { nextStatuses } from './helpers'
@@ -55,6 +56,7 @@ export default function ServiceRequestsPage() {
                     {r.resolution_comment && <p className="req-note">{r.resolution_comment}</p>}
                     <div className="req-meta">
                       <span className="bed-chip">{r.location}</span>
+                      {r.location && <Bed3DButton roomCode={r.location} camp={r.camp} />}
                       <span className="muted">{r.author_name}{me?.role === 'superadmin' && r.camp_name ? ` · ${r.camp_name}` : ''}</span>
                     </div>
                     {(r.has_photo || nextStatuses(r.status).length > 0) && (

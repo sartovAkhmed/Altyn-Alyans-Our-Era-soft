@@ -1,5 +1,6 @@
 // Small building blocks for people lists: initials + name + quiet line, bed chip, shift with sun/moon.
 import { Suspense, lazy, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/app/auth'
@@ -8,37 +9,53 @@ import { useAuth } from '@/app/auth'
 const Bed3DDialog = lazy(() => import('@/features/dorm-3d/BedSpot3D'))
 const BedSpot3D = lazy(() => import('@/features/dorm-3d/BedSpot3D').then((m) => ({ default: m.BedSpot3D })))
 
-/** The bed right in the page, in 3D (settling, bed card). Nothing for roles without floor maps. */
-export function Bed3DInline({ bedId, code, date, height = 260 }: { bedId?: number | null; code?: string | null; date?: string; height?: number }) {
+/** Target of a 3D view: a bed (id or code) or a room. */
+type Spot = { bedId?: number | null; code?: string | null; roomId?: number | null; roomCode?: string | null; camp?: number | null; date?: string }
+const canSee = (role: string | undefined) => role === 'superadmin' || role === 'commandant'
+const hasTarget = (s: Spot) => s.bedId != null || !!s.code || s.roomId != null || !!s.roomCode
+
+/** The bed right in the page, in its building in 3D (settling, bed card). Nothing for roles without floor maps. */
+export function Bed3DInline({ height = 260, ...spot }: Spot & { height?: number | string }) {
   const { me } = useAuth()
-  if (!(me?.role === 'superadmin' || me?.role === 'commandant') || (bedId == null && !code)) return null
+  if (!canSee(me?.role) || !hasTarget(spot)) return null
   return (
     <Suspense fallback={<div style={{ height }} />}>
-      <BedSpot3D bedId={bedId} code={code} date={date} height={height} />
+      <BedSpot3D {...spot} height={height} />
     </Suspense>
   )
 }
 
 /**
- * «3D» button next to a bed: opens the bed in the 3D maquette of its floor. Only for housing roles
- * (they can read floor maps). Pass the id when known, else the code.
+ * «В здании» button next to a bed or a room: opens it in the 3D maquette of its whole building, the bed marked,
+ * one tap flies into the room. Only for housing roles (they can read floor maps). Pass the id when known, else the code.
  */
-export function Bed3DButton({ bedId, code, date }: { bedId?: number | null; code?: string | null; date?: string }) {
+export function Bed3DButton(spot: Spot) {
   const { t } = useTranslation('common')
   const { me } = useAuth()
   const [open, setOpen] = useState(false)
-  if (!(me?.role === 'superadmin' || me?.role === 'commandant') || (bedId == null && !code)) return null
+  if (!canSee(me?.role) || !hasTarget(spot)) return null
+  const label = spot.bedId != null || spot.code ? t('bed3d', { code: spot.code ?? '' }) : t('room3d')
   return (
     <>
-      <button type="button" className="bed-3d-btn" title={t('bed3d', { code: code ?? '' })} aria-label={t('bed3d', { code: code ?? '' })}
+      <button type="button" className="bed-3d-btn" title={label} aria-label={label}
+        onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => { e.stopPropagation(); setOpen(true) }}>
-        3D
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+          <path d="M2.5 14V5.5L8 2l5.5 3.5V14" /><path d="M5.5 14v-3h5v3M5.5 7.5h1M9.5 7.5h1" />
+        </svg>
+        {t('inBuilding')}
       </button>
-      {open && (
-        <Suspense fallback={null}>
-          <Bed3DDialog bedId={bedId} code={code} date={date} onClose={() => setOpen(false)} />
-        </Suspense>
-      )}
+      {open &&
+        createPortal(
+          // On top of the page (lists, search overlay); React events still bubble to the row that holds the button,
+          // so its clicks and keys stop here and do not open that row too.
+          <span onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+            <Suspense fallback={null}>
+              <Bed3DDialog {...spot} onClose={() => setOpen(false)} />
+            </Suspense>
+          </span>,
+          document.body,
+        )}
     </>
   )
 }

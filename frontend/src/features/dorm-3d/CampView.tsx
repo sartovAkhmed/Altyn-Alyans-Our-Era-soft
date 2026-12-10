@@ -10,12 +10,14 @@ import { BED_STATUS, buildModel, type ViewMode } from './model'
 import { campLayout, type CampBuilding } from './campLayout'
 import type { SceneHandle } from './Scene'
 import { SceneDock, useSceneKeys } from './Controls'
+import { useMediaQuery } from './useMediaQuery'
 
 const CampScene = lazy(() => import('./CampScene').then((m) => ({ default: m.CampScene })))
 
 export function CampView({ camp, date, mode, onOpen }: { camp: number; date: string; mode: ViewMode; onOpen: (building: number, room?: number) => void }) {
   const { t } = useTranslation('dorm3d')
   const scene = useRef<SceneHandle>(null)
+  const phone = useMediaQuery('(max-width: 640px)')
   const keys = useSceneKeys(scene)
   const [hot, setHot] = useState<number | null>(null)
   const buildings = useBuildings(camp)
@@ -74,7 +76,7 @@ export function CampView({ camp, date, mode, onOpen }: { camp: number; date: str
                 </span>
               ))}
             </div>
-            <SceneDock scene={scene} />
+            <SceneDock scene={scene} touch={phone} />
           </>
         )}
       </div>

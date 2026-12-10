@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, DateInput, ErrorBox, Field, Loading, Modal, Select } from '@/brand/components'
 import { confirmDialog } from '@/brand/Confirm'
 import { useCamps } from '@/features/structure/api'
-import { Bed3DButton, Bed3DInline } from '@/features/housing-shared'
+import { Bed3DButton } from '@/features/housing-shared'
+import { BedPicker } from '@/features/dorm-3d/BedPicker'
 import { useAssign, useCancelBooking, useOptions, useReissueCode, useSaveBooking, type Booking, type BookingInput } from './api'
 import { defaultCamp, todayIso } from './helpers'
+import './guests.css'
 
 const EMPTY: BookingInput = { external_id: '', full_name: '', sex: 'M', organization: '', purpose: '', date_from: todayIso(), date_to: todayIso(1), email: '', camp: null }
 
@@ -25,13 +27,13 @@ export function BookingModal({ booking, onClose }: { booking: Booking | null; on
   const campId = campSel ?? defaultCamp(booking ?? undefined, camps.data)
   const options = useOptions(booking?.id, campId)
   const [code, setCode] = useState<string | null>(null)
-  /** Option shown in 3D: the clicked one, else the best one. */
-  const [peek, setPeek] = useState<number | null>(null)
-  const peekBed = options.data?.find((o) => o.bed_id === peek) ?? options.data?.[0]
+  /** Full-screen map picker with every bed the guest can take. */
+  const [picking, setPicking] = useState(false)
+  const preferred = useMemo(() => new Set((options.data ?? []).filter((o, i) => o.is_default ?? i === 0).map((o) => o.bed_id)), [options.data])
   const set = (k: keyof BookingInput, v: unknown) => setForm({ ...form, [k]: v })
 
   return (
-    <Modal open onClose={onClose} title={booking ? `${booking.external_id} · ${booking.full_name}` : t('newBooking')} footer={<><Button variant="secondary" onClick={onClose}>{t('common:close')}</Button><Button type="submit" form="booking-form" loading={save.isPending}>{t('common:save')}</Button></>}>
+    <Modal wide open onClose={onClose} title={booking ? `${booking.external_id} · ${booking.full_name}` : t('newBooking')} footer={<><Button variant="secondary" onClick={onClose}>{t('common:close')}</Button><Button type="submit" form="booking-form" loading={save.isPending}>{t('common:save')}</Button></>}>
       <form
         id="booking-form"
         className="col"
@@ -84,23 +86,44 @@ export function BookingModal({ booking, onClose }: { booking: Booking | null; on
           </div>
           {booking.sex === 'F' && <div className="muted">{t('femaleHint')}</div>}
           {options.isLoading && <Loading />}
-          <ErrorBox error={options.error ?? assign.error} />
+          <ErrorBox error={options.error ?? (picking ? null : assign.error)} />
           {options.data?.length === 0 && <div className="alert">{t('noOptions')}</div>}
-          {peekBed && <Bed3DInline bedId={peekBed.bed_id} date={booking.date_from} height={240} />}
-          <div style={{ maxHeight: 240, overflow: 'auto' }}>
-            <table className="table">
-              <tbody>
-                {options.data?.map((o, i) => (
-                  <tr key={o.bed_id} onClick={() => setPeek(o.bed_id)} aria-selected={peekBed?.bed_id === o.bed_id} style={{ cursor: 'pointer', background: peekBed?.bed_id === o.bed_id ? 'var(--c-yellow-soft)' : undefined }}>
-                    <td><b>{o.bed_code}</b> {(o.is_default ?? i === 0) && <Badge tone="yellow">{t('best')}</Badge>}{o.warnings?.map((w, j) => <div key={j} style={{ color: 'var(--c-orange)', fontSize: 12 }}>{w.rule_code ? `${w.rule_code}: ` : ''}{w.text}</div>)}</td>
-                    <td>{o.building_code} · {o.room_code}</td>
-                    <td>{o.score}</td>
-                    <td><Button size="sm" loading={assign.isPending} onClick={(e) => { e.stopPropagation(); assign.mutate({ id: booking.id, bed_id: o.bed_id, camp: campId }, { onSuccess: onClose }) }}>{t('assign')}</Button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          {booking.status !== 'cancelled' && (
+            <div className="guest-pick-cta">
+              <Button disabled={campId == null} onClick={() => setPicking(true)}>{t('pickOnMap')}</Button>
+              <span className="muted">{t('pickOnMapHint', { count: options.data?.length ?? 0 })}</span>
+            </div>
+          )}
+          {!!options.data?.length && <div className="caps">{t('optionsList')}</div>}
+          <div className="guest-options">
+            {options.data?.map((o, i) => (
+              <div key={o.bed_id} className="guest-option">
+                <div className="guest-option-main">
+                  <span className="guest-option-code">{o.bed_code}</span>
+                  <span className="muted guest-option-where">{o.building_code} · {o.room_code}</span>
+                  {(o.is_default ?? i === 0) && <Badge tone="yellow">{t('best')}</Badge>}
+                  <span className="num muted guest-option-score">{o.score}</span>
+                  <Bed3DButton bedId={o.bed_id} code={o.bed_code} date={booking.date_from} />
+                  <Button size="sm" loading={assign.isPending} onClick={() => assign.mutate({ id: booking.id, bed_id: o.bed_id, camp: campId }, { onSuccess: onClose })}>{t('assign')}</Button>
+                </div>
+                {o.warnings?.map((w, j) => <div key={j} className="guest-option-warn">{w.rule_code ? `${w.rule_code}: ` : ''}{w.text}</div>)}
+              </div>
+            ))}
           </div>
+          {picking && campId != null && (
+            <BedPicker
+              title={t('pickTitle', { name: booking.full_name, code: booking.external_id })}
+              person={{ type: 'guest', id: booking.id }}
+              camp={campId}
+              dateFrom={booking.date_from}
+              dateTo={booking.date_to}
+              preferred={preferred}
+              assigning={assign.isPending}
+              error={assign.error}
+              onAssign={(bedId, reason) => assign.mutate({ id: booking.id, bed_id: bedId, camp: campId, reason }, { onSuccess: () => { setPicking(false); onClose() } })}
+              onClose={() => setPicking(false)}
+            />
+          )}
         </div>
       )}
 

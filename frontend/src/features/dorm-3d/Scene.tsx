@@ -35,6 +35,10 @@ import {
 const TagScale = createContext(1)
 /** Floating markers over free and out-of-service beds (commandant views). */
 const MarkCtx = createContext(false)
+/** Bed picker: only these beds may be chosen; the rest are greyed out. Null = no picker. */
+const PickCtx = createContext<ReadonlySet<number> | null>(null)
+/** Overview of the whole building: the selected bed gets a pin seen from far away. */
+const OverviewCtx = createContext(false)
 
 /** Which way the camera looks at the building: walls on that side are lowered so rooms stay open to view. */
 type Facing = { dx: 1 | -1; dz: 1 | -1; down: boolean }
@@ -74,6 +78,10 @@ type Props = {
   onFocusFloor?: (floorId: number) => void
   /** Markers above free / repair / broken beds, seen from far away. */
   markers?: boolean
+  /** Bed picker: beds that may be chosen stand out in «Норма» with a marker, every other bed turns grey. */
+  allowedBeds?: ReadonlySet<number> | null
+  /** Whole building in view: the selected bed and its room are marked, but the camera does not fly into the room. */
+  overview?: boolean
 }
 
 // ---------- shared GPU resources (one geometry / material per kind for the whole scene) ----------
@@ -182,7 +190,10 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
   const { model, exploded, focusFloor } = props
   const floorIndex = focusFloor == null ? -1 : model.floors.findIndex((f) => f.id === focusFloor)
   // The room the camera is zoomed into: the selected bed's room, else the selected room.
-  const focus = useMemo(() => findRoom(model, props.selectedBed ?? null, props.selectedRoom), [model, props.selectedBed, props.selectedRoom])
+  const focus = useMemo(
+    () => (props.overview ? null : findRoom(model, props.selectedBed ?? null, props.selectedRoom)),
+    [model, props.selectedBed, props.selectedRoom, props.overview],
+  )
   const ghostIndex = focus ? focus.floorIndex : floorIndex
 
   // Camera framing: the whole building at an architectural angle, or almost top-down at one floor.
@@ -227,6 +238,8 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
     <Canvas frameloop={visible ? 'always' : 'never'} shadows dpr={[1, 1.5]} camera={{ position: [8, 6, 9], fov: 30, near: 0.25, far: 200 }} onPointerMissed={() => props.onSelectRoom(null)}>
       <TagScale.Provider value={props.tagScale ?? 1}>
       <MarkCtx.Provider value={!!props.markers}>
+      <PickCtx.Provider value={props.allowedBeds ?? null}>
+      <OverviewCtx.Provider value={!!props.overview}>
       <FacingCtx.Provider value={facing}>
       <color attach="background" args={[colors.white]} />
       <hemisphereLight args={[colors.white, colors.gray200, 1.25]} />
@@ -282,6 +295,8 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
       <LookFlyer controls={controls} model={model} look={props.highlight ?? null} exploded={exploded} busy={focus != null} onLeave={() => apply(true)} />
       <FacingWatcher controls={controls} facing={facing} onChange={setFacing} />
       </FacingCtx.Provider>
+      </OverviewCtx.Provider>
+      </PickCtx.Provider>
       </MarkCtx.Provider>
       </TagScale.Provider>
     </Canvas>
@@ -655,6 +670,9 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selected
   const f = useMemo(() => roomFurniture(r.room, r.side), [r.room, r.side])
   const o = f.outer
   const repair = r.state === 'repair'
+  const picking = useContext(PickCtx) != null
+  // Whole-building view of a room alone (no bed chosen): the pin stands over the room itself.
+  const roomPin = useContext(OverviewCtx) && selected && !r.room.beds.some((b) => b.id === selectedBed)
 
   const click = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation()
@@ -700,8 +718,9 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selected
 
   return (
     <group position={[r.x, 0, r.z]} onClick={click} onDoubleClick={(e) => e.stopPropagation()} onPointerOver={over} onPointerOut={out}>
+      {roomPin && <Pin color={colors.orange} />}
       {/* Floor */}
-      <Block p={[0, 0.006, 0]} s={[W, 0.012, D]} m={repair ? M.floorRepair() : highlight ? M.floor() : ROOM_FLOOR[r.state]()} />
+      <Block p={[0, 0.006, 0]} s={[W, 0.012, D]} m={repair ? M.floorRepair() : highlight || picking ? M.floor() : ROOM_FLOOR[r.state]()} />
 
       {/* Side walls */}
       <Block p={[-W / 2 + WALL / 2, sideH(-1) / 2, 0]} s={[WALL, sideH(-1), D]} m={wallM} shadow />
@@ -887,8 +906,11 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
   const look = lookInRoom(s.bed, { state: repair ? 'repair' : 'free' })
   const broken = look === 'broken'
   const markers = useContext(MarkCtx)
+  const pick = useContext(PickCtx)
+  const overview = useContext(OverviewCtx)
+  const allowed = pick?.has(s.bed.id) ?? false
   // Legend filter: beds of other states turn grey so the chosen ones stand out.
-  const dim = highlight != null && highlight !== look
+  const dim = (pick != null && !allowed) || (highlight != null && highlight !== look)
   const blanket = dim && blanketColor(s.bed, mode) ? colors.gray300 : blanketColor(s.bed, mode)
   const guest = s.bed.state === 'guest'
   const leg = 0.012
@@ -900,7 +922,7 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
   const hw = w / 2
   const y0 = 0.008 // outline just above the status plate
 
-  const status = dim ? colors.gray200 : BED_STATUS[look]
+  const status = dim ? colors.gray200 : allowed ? colors.norm : BED_STATUS[look]
   // A person in the bed shows that it is taken; an empty made bed is booked; a bare mattress is free.
   const sleeper = !bare && (s.bed.state === 'occupied' || s.bed.state === 'guest')
   const made = !!blanket || look === 'booked' // booked: fresh linen and a pillow, nobody under the blanket yet
@@ -923,6 +945,7 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
       {/* Status plate under the bed: the state is readable from any distance. */}
       <mesh geometry={rounded(w + 0.06, 0.006, l + 0.06, 0.003)} material={mat(status, { rough: 0.7 })} position={[0, 0.003, 0]} receiveShadow />
       {(selected || mine) && <Beacon w={w} l={l} mine={mine} color={mine ? colors.orange : colors.yellow} />}
+      {selected && overview && <Pin color={colors.orange} />}
       {lit && (
         <>
           <Line points={[[-hw - 0.04, 0.009, -l / 2 - 0.04], [hw + 0.04, 0.009, -l / 2 - 0.04], [hw + 0.04, 0.009, l / 2 + 0.04], [-hw - 0.04, 0.009, l / 2 + 0.04], [-hw - 0.04, 0.009, -l / 2 - 0.04]]} color={colors.black} lineWidth={2} />
@@ -930,7 +953,7 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
           {pin && <Pin color={look === 'pending' ? colors.orange : status} />}
         </>
       )}
-      {markers && !tag && !hover && !dim && !selected && !mine && !(lit && pin) && MARKED_LOOKS.includes(look) && <StatusMarker look={look} />}
+      {markers && !tag && !hover && !dim && !selected && !mine && !(lit && pin) && (pick ? allowed : MARKED_LOOKS.includes(look)) && <StatusMarker look={pick ? 'free' : look} />}
       {(tag || hover) && <BedTag text={tag ?? s.bed.code} dot={status} mine={mine} selected={selected || hover} />}
       {hover && (
         <Line
