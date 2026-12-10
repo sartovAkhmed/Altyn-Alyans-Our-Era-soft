@@ -44,3 +44,47 @@ export function shortageRuns(items: Shortage[]): ShortageRun[] {
   }
   return runs.sort((a, b) => a.from.localeCompare(b.from) || a.kind.localeCompare(b.kind))
 }
+
+export type MonthSpan = { month: string; start: number; length: number }
+
+/** Group consecutive days ("YYYY-MM-DD") into month bands for the header. */
+export function monthSpans(days: string[]): MonthSpan[] {
+  const spans: MonthSpan[] = []
+  days.forEach((d, i) => {
+    const month = d.slice(0, 7)
+    const last = spans[spans.length - 1]
+    if (last && last.month === month) last.length += 1
+    else spans.push({ month, start: i, length: 1 })
+  })
+  return spans
+}
+
+type Span = { bed_id: number; date_from: string; date_to: string }
+
+/** Busy flags per bed for each day of [from, from + n): 1 = some stay covers the day. */
+export function busyGrid(bedIds: number[], items: Span[], from: string, n: number): Map<number, Uint8Array> {
+  const grid = new Map<number, Uint8Array>(bedIds.map((id) => [id, new Uint8Array(n)]))
+  for (const it of items) {
+    const row = grid.get(it.bed_id)
+    if (!row) continue
+    const start = Math.max(0, diffDays(from, it.date_from))
+    const end = Math.min(n, diffDays(from, it.date_to))
+    for (let d = start; d < end; d++) row[d] = 1
+  }
+  return grid
+}
+
+/** Number of free beds on each day. */
+export function freePerDay(grid: Map<number, Uint8Array>, n: number): number[] {
+  const free = new Array<number>(n).fill(0)
+  for (const row of grid.values()) for (let d = 0; d < n; d++) if (!row[d]) free[d] += 1
+  return free
+}
+
+/** Free days of one bed in the range. */
+export function freeDays(row: Uint8Array | undefined, n: number): number {
+  if (!row) return n
+  let c = 0
+  for (let d = 0; d < n; d++) if (!row[d]) c += 1
+  return c
+}

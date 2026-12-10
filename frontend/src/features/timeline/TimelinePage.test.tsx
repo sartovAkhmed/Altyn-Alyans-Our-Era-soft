@@ -38,6 +38,20 @@ test('timeline virtualizes 600 beds and shows the guest shortage', async () => {
   expect(document.querySelector('.tl-bar.tl-guest.tl-proposed')).not.toBeNull()
 })
 
+beforeEach(() => localStorage.clear())
+
+test('timeline period presets, free-beds row and bed filter', async () => {
+  wrap(<TimelinePage />)
+  expect(await screen.findByText('П4-100-1')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Неделя' }))
+  expect(document.querySelectorAll('.tl-day')).toHaveLength(7)
+  expect(document.querySelectorAll('.tl-free')).toHaveLength(7)
+  expect(JSON.parse(localStorage.getItem('timeline.view')!)).toMatchObject({ period: 7 })
+  // Every bed has free days in the period, so "busy all period" leaves nothing.
+  fireEvent.click(screen.getByRole('button', { name: 'Заняты весь период' }))
+  expect(await screen.findByText('Нет коек по условиям')).toBeInTheDocument()
+})
+
 test('Ctrl+K palette searches and navigates with the keyboard', async () => {
   const onClose = vi.fn()
   wrap(<CommandPalette onClose={onClose} />)

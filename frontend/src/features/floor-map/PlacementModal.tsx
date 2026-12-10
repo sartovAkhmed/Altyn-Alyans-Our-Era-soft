@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/api/client'
 import { Button, DateInput, ErrorBox, Field, Modal } from '@/brand/components'
 import {
+  Bed3DInline,
   PersonCard,
   RuleCheckView,
   formatRange,
@@ -79,6 +80,7 @@ export function PlacementModal({ placement, onClose, onDone }: { placement: Plac
     >
       <div className="col" style={{ gap: 16 }}>
         <PersonCard person={placement.person} />
+        <Bed3DInline bedId={placement.bed.id} date={dateFrom} height={260} />
         <div className="row wrap" style={{ alignItems: 'flex-end' }}>
           <Field label={isMove ? t('placement.moveFrom') : t('housing:dates.from')}>
             <DateInput value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />

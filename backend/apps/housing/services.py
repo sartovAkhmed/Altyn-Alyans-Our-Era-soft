@@ -19,7 +19,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.audit.services import log_action, snapshot
-from apps.camps.models import Bed, Building, BuildingDepartment, Camp, Floor, Room, RoomStatus
+from apps.camps.models import Bed, BedStatus, Building, BuildingDepartment, Camp, Floor, Room, RoomStatus
 from apps.core.exceptions import RuleViolation, ServiceError
 from apps.staff.models import Employee
 
@@ -60,7 +60,7 @@ def to_bed_in(bed: Bed) -> eng.BedIn:
     partners = [p for p in (bed.partner_a, bed.partner_b) if p is not None]
     return eng.BedIn(
         id=bed.id, code=bed.code, room_id=room.id, room_code=room.code, room_capacity=room.capacity,
-        room_active=room.status == RoomStatus.ACTIVE, floor_id=floor.id, floor_is_female=floor.is_female,
+        room_active=room.status == RoomStatus.ACTIVE, bed_active=bed.status == BedStatus.ACTIVE, floor_id=floor.id, floor_is_female=floor.is_female,
         building_id=building.id, building_code=building.code, camp_id=building.camp_id,
         partner_ids=tuple(p.id for p in partners), partner_shifts=tuple(p.shift for p in partners if p.is_active),
     )
@@ -716,20 +716,28 @@ def release_employee(employee, on_date, actor, reason):
 
 def handle_room_repair(room, actor):
     """Room put under repair (H5): current/future occupants -> 'Требует решения', future proposals cancelled."""
+    return _out_of_service(room.floor.building.camp_id, {"bed__room": room}, "room_repair", {"room": room.code}, actor)
+
+
+def handle_bed_repair(bed, actor):
+    """A single bed under repair or broken (H5): the same as a room under repair, for this bed only."""
+    return _out_of_service(bed.room.floor.building.camp_id, {"bed": bed}, "bed_repair", {"bed": bed.code}, actor)
+
+
+def _out_of_service(camp_id, where: dict, code: str, params: dict, actor):
     on = today()
     decisions = []
-    camp_id = room.floor.building.camp_id
     with transaction.atomic():
-        for stay in stay_queryset().filter(ACTIVE, bed__room=room, date_to__gt=on).order_by("date_from", "id"):
+        for stay in stay_queryset().filter(ACTIVE, date_to__gt=on, **where).order_by("date_from", "id"):
             if stay.status == StayStatus.PROPOSED:
                 before = snapshot(stay)
                 stay.status = StayStatus.CANCELLED
                 stay.save(update_fields=["status", "updated_at"])
                 log_action(actor, "stay.cancel", stay, before=before, after=snapshot(stay),
-                           reason=render("room_repair", {"room": room.code}), camp=camp_id)
+                           reason=render(code, params), camp=camp_id)
             decisions.append(upsert_decision(
                 kind=DecisionKind.REPAIR, camp_id=camp_id, date_from=max(stay.date_from, on), date_to=stay.date_to,
-                rule_code="H5", reason=as_reason("room_repair", {"room": room.code, "stay_id": stay.id}),
+                rule_code="H5", reason=as_reason(code, {**params, "stay_id": stay.id}),
                 employee=stay.employee, guest=stay.guest_booking, actor=actor,
             ))
     return decisions
@@ -854,7 +862,8 @@ def _room_index(code: str) -> int:
 
 def _free_beds_per_day(camp_id, d_from, d_to):
     """{date: {"female": n, "guest": n}} free beds for guests: female floors and guest (non-female) buildings."""
-    beds = list(bed_queryset().filter(room__floor__building__camp_id=camp_id, room__status=RoomStatus.ACTIVE))
+    beds = list(bed_queryset().filter(room__floor__building__camp_id=camp_id, room__status=RoomStatus.ACTIVE,
+                                      status=BedStatus.ACTIVE))
     guest_b = _guest_buildings(camp_id)
     if not guest_b:
         guest_b = {b.room.floor.building_id for b in beds}
@@ -1054,7 +1063,7 @@ def floor_map(floor, on: date) -> dict:
         shifts = set()
         for b in sorted(beds_by_room[r.id], key=lambda x: x.number):
             s = current.get(b.id)
-            if r.status != RoomStatus.ACTIVE:
+            if r.status != RoomStatus.ACTIVE or b.status != BedStatus.ACTIVE:
                 state = "repair"
             elif s is not None:
                 state = "guest" if s.guest_booking_id else "occupied"
@@ -1065,7 +1074,7 @@ def floor_map(floor, on: date) -> dict:
             else:
                 state = "free"
             out_beds.append({
-                "id": b.id, "code": b.code, "number": b.number, "state": state, "is_assigned": b.is_assigned,
+                "id": b.id, "code": b.code, "number": b.number, "state": state, "status": b.status, "is_assigned": b.is_assigned,
                 # Free today but someone is already booked to arrive later.
                 "booked": s is None and b.id in nxt and state != "repair",
                 # Stay proposed by the engine, not yet confirmed by the commandant.

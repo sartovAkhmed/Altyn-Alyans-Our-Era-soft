@@ -4,6 +4,7 @@ import { Badge, Button, DateInput, EmptyState, ErrorBox, Field, Loading } from '
 import { useBedCard, useCancelStay, useCheckoutStay, useConfirmStay, useExtendStay } from './api'
 import { formatDate, formatRange, todayISO } from './dates'
 import { PersonCard } from './PersonCard'
+import { Bed3DInline } from './People'
 import { WarningList } from './RuleCheckView'
 import type { Stay } from './types'
 import './housing.css'
@@ -183,6 +184,7 @@ export function BedCard({ bedId, date, onClose, onMove }: { bedId: number; date?
                 <span>{t('bedCard.room', { code: d.room.code, capacity: d.room.capacity })}</span>
                 {d.room.status === 'repair' && <Badge tone="alarm">{t('bedCard.roomRepair')}</Badge>}
               </div>
+              <Bed3DInline bedId={d.bed.id} date={date} height={240} />
               <section>
                 <div className="caps hs-section-title">{t('bedCard.partners')}</div>
                 {d.partners.length ? (

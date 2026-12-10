@@ -92,7 +92,7 @@ def _free_beds(user, filters):
     on = _date(filters)
     ids = _ids(user, filters)
     busy = Stay.objects.filter(date_from__lte=on, date_to__gt=on).exclude(status="cancelled").values("bed_id")
-    qs = Bed.objects.exclude(pk__in=busy).exclude(room__status="repair").select_related("room__floor__building__camp",
+    qs = Bed.objects.exclude(pk__in=busy).exclude(room__status="repair").filter(status="active").select_related("room__floor__building__camp",
                                                                                          "partner_a", "partner_b")
     qs = _limit(qs, ids, "room__floor__building__camp")
     if filters.get("building"):

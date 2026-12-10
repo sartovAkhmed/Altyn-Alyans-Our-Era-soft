@@ -29,7 +29,7 @@ class SectionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Section
         fields = ["id", "sport_object", "activity_type", "name", "instructor", "instructor_name", "capacity_override",
-                  "cancel_window_minutes", "is_active", "camp", "object_name", "activity_type_name", "layout_template",
+                  "cancel_window_minutes", "teams_count", "team_size", "is_active", "camp", "object_name", "activity_type_name", "layout_template",
                   "capacity", "effective_cancel_window"]
 
     def get_capacity(self, obj) -> int:

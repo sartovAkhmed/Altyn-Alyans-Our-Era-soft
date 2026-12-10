@@ -7,9 +7,19 @@ import { CameraControls, Line, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import { colors } from '@/brand/tokens'
 import onestUrl from '@/brand/fonts/Onest-VariableFont_wght.ttf?url'
-import { BED_STATUS, ROOM_D, ROOM_W, SLAB, bedLook, roomFurniture, roomLook, type Room3D, type ViewMode } from './model'
+import { BED_STATUS, ROOM_D, ROOM_W, SLAB, lookInRoom, roomFurniture, roomLook, type Room3D, type ViewMode } from './model'
 import type { CampLayout, PlacedBuilding } from './campLayout'
 import type { SceneHandle } from './Scene'
+
+const tint = (c: string, k: number) => '#' + new THREE.Color(colors.white).lerp(new THREE.Color(c), k).getHexString()
+/** Room floor by occupancy: green-ish rooms have free beds, so the camp reads at a glance. */
+const OCCUPANCY_TILE: Record<Room3D['state'], string> = {
+  free: tint(colors.norm, 0.35),
+  partial: tint(colors.yellow, 0.45),
+  full: colors.gray200,
+  guest: tint(colors.orange, 0.35),
+  repair: colors.alarm,
+}
 
 /** Floors of a building in the camp view: a little apart, so the beds of lower floors stay visible from the side. */
 const STEP = 0.8
@@ -125,7 +135,7 @@ function BuildingBlock({ b, mode, hot, caption, onHover, onOpen }: {
       const y = i * STEP
       for (const r of f.rooms) {
         // Light floor so the colored beds read; shift mode tints the floor by the room's shift, repair is red.
-        const tile = r.state === 'repair' ? colors.alarm : mode === 'shift' ? roomLook(r, mode).fill : colors.gray200
+        const tile = r.state === 'repair' ? colors.alarm : mode === 'shift' ? roomLook(r, mode).fill : OCCUPANCY_TILE[r.state]
         tiles.push({ pos: [r.x, y + 0.006, r.z], scale: [ROOM_W - 0.02, 0.012, ROOM_D - 0.02], color: tile, room: r })
         const outer = r.side === 'top' ? -1 : 1
         const wall = (x: number, z: number, sx: number, sz: number) =>
@@ -135,8 +145,10 @@ function BuildingBlock({ b, mode, hot, caption, onHover, onOpen }: {
         wall(0, outer * (ROOM_D / 2 - WALL_T / 2), ROOM_W, WALL_T)
         wall(0, -outer * (ROOM_D / 2 - WALL_T / 2), ROOM_W, WALL_T * 0.6)
         for (const s of roomFurniture(r.room, r.side).beds) {
-          const color = r.state === 'repair' ? BED_STATUS.repair : BED_STATUS[bedLook(s.bed)]
-          beds.push({ pos: [r.x + s.x, y + 0.05, r.z + s.z], scale: [s.w, 0.07, s.l], color, room: r })
+          const look = lookInRoom(s.bed, r)
+          // Free and out-of-service beds stand taller: they are what the commandant looks for from afar.
+          const tall = look === 'free' || look === 'repair' || look === 'broken'
+          beds.push({ pos: [r.x + s.x, y + (tall ? 0.08 : 0.05), r.z + s.z], scale: [s.w, tall ? 0.13 : 0.07, s.l], color: BED_STATUS[look], room: r })
         }
       }
     })

@@ -869,3 +869,48 @@ msgstr "На убираемое место кто-то записан: %(seats)s
 #, python-format
 msgid "There cannot be fewer places (%(capacity)s) than bookings (%(booked)s)"
 msgstr "Мест (%(capacity)s) не может быть меньше, чем записей (%(booked)s)"
+
+msgid "Unknown bed status"
+msgstr "Неизвестный статус койки"
+
+msgid "Койка %(bed)s на ремонте или сломана"
+msgstr ""
+
+msgid "Койка %(bed)s выведена из работы (ремонт или поломка)"
+msgstr ""
+
+msgid "Men live or will live on this floor: it cannot become female (%(n)s)"
+msgstr ""
+"На этаже живут или заселятся мужчины — он не может стать женским (%(n)s)"
+
+msgid "Women live or will live on this floor: it must stay female (%(n)s)"
+msgstr ""
+"На этаже живут или заселятся женщины — он должен остаться женским (%(n)s)"
+
+#: apps/sports/services.py
+#, python-format
+msgid "Set the number of teams and players in a team"
+msgstr "Укажите число команд и игроков в команде"
+
+#: apps/sports/services.py
+#, python-format
+msgid "Teams: from 1 to %(teams)s, players in a team: from 1 to %(size)s"
+msgstr "Команд — от 1 до %(teams)s, игроков в команде — от 1 до %(size)s"
+
+#: apps/sports/services.py
+#, python-format
+msgid ""
+"%(teams)s teams of %(size)s players (%(total)s) do not fit the field: "
+"%(capacity)s places"
+msgstr ""
+"%(teams)s команд по %(size)s игроков (%(total)s) не помещаются на площадку: "
+"мест %(capacity)s"
+
+#: apps/sports/services.py
+#, python-format
+msgid ""
+"A section of this field has %(total)s players: the field cannot have fewer "
+"places"
+msgstr ""
+"В секции на этой площадке %(total)s игроков: мест на площадке не может быть "
+"меньше"

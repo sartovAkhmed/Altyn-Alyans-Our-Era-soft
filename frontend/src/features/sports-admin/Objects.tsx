@@ -6,6 +6,7 @@ import { confirmDialog } from '@/brand/Confirm'
 import { LayoutEditor } from './LayoutEditor'
 import { sportOf } from '../sports-worker/helpers'
 import { LayoutEditor3D } from './LayoutEditor3D'
+import { EXAMPLE_TEAMS, exampleTeamSize, TeamsPreview3D } from './TeamsPreview3D'
 import { useDeleteResource, useResource, useSaveResource, type Camp, type SportObject } from './api'
 import type { Layout, LayoutTemplate } from '../sports-worker/types'
 
@@ -41,7 +42,7 @@ export default function Objects() {
             </div>
             <div className="so-cap"><b>{o.capacity}</b><span>{t('objects.capacity')}</span></div>
             <div className="so-actions">
-              <Button variant="secondary" size="sm" onClick={() => { setOriginal(o.layout_template); setDraft({ id: o.id, name: o.name, camp: o.camp, layout_template: o.layout_template, layout: o.layout, capacity: o.capacity }) }}>{t('edit')}</Button>
+              <Button variant="secondary" size="sm" onClick={() => { setOriginal(o.layout_template); setDraft({ id: o.id, name: o.name, camp: o.camp, layout_template: o.layout_template, layout: o.layout_template === 'teams' ? { sport: sportOf(o.layout) } : o.layout, capacity: o.capacity }) }}>{t('edit')}</Button>
               <Button variant="ghost" size="sm" onClick={async () => (await confirmDialog({ title: `${t('delete')} «${o.name}»?`, text: t('confirmDelete'), ok: t('delete'), danger: true })) && del.mutate(o.id)}>{t('delete')}</Button>
             </div>
           </article>
@@ -78,11 +79,19 @@ export default function Objects() {
             </Field>
             {original && original !== draft.layout_template && <div className="alert">SP16: {t('objects.sp16')}</div>}
             <LayoutEditor template={draft.layout_template} layout={draft.layout} capacity={draft.capacity} onChange={(layout, capacity) => setDraft({ ...draft, layout, capacity })} />
-            <div className="sheet-section">
-              <div className="sheet-section-title">{t('objects.editor3d')}</div>
-              <LayoutEditor3D template={draft.layout_template} layout={draft.layout} capacity={draft.capacity} onChange={(layout, capacity) => setDraft({ ...draft, layout: draft.layout_template === 'cards' ? null : layout, capacity })} />
-              <div className="muted" style={{ fontSize: 13 }}>{t('objects.editor3dHint')}</div>
-            </div>
+            {draft.layout_template === 'teams' ? (
+              <div className="sheet-section">
+                <div className="sheet-section-title">{t('objects.preview3d')}</div>
+                <TeamsPreview3D sport={sportOf(draft.layout)} teams={EXAMPLE_TEAMS} size={exampleTeamSize(draft.capacity)} />
+                <div className="muted" style={{ fontSize: 13 }}>{t('objects.teamsExampleHint', { count: EXAMPLE_TEAMS })}</div>
+              </div>
+            ) : (
+              <div className="sheet-section">
+                <div className="sheet-section-title">{t('objects.editor3d')}</div>
+                <LayoutEditor3D template={draft.layout_template} layout={draft.layout} capacity={draft.capacity} onChange={(layout, capacity) => setDraft({ ...draft, layout: draft.layout_template === 'cards' ? null : layout, capacity })} />
+                <div className="muted" style={{ fontSize: 13 }}>{t('objects.editor3dHint')}</div>
+              </div>
+            )}
             <ErrorBox error={save.error} />
           </div>
         )}

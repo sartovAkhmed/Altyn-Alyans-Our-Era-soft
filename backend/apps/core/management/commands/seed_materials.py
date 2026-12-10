@@ -278,8 +278,8 @@ class Command(BaseCommand):
                 camp=camp, name=name, defaults={"capacity": int(row["Мест на одно занятие"]), "layout_template": template}
             )
             if template == LayoutTemplate.TEAMS and not obj.layout:
-                half = obj.capacity // 2
-                obj.layout = {"teams": [{"code": "A", "size": half}, {"code": "B", "size": obj.capacity - half}]}
+                # SP21: the object is only the field; two teams are set on its sections below.
+                obj.layout = {"sport": "volleyball" if "волейбол" in lname else "football"}
                 obj.save(update_fields=["layout"])
             objects[(camp.name, name)] = (obj, row.get("Инструктор", ""))
         for row in read_csv(schedule_path):
@@ -296,6 +296,9 @@ class Command(BaseCommand):
                 sport_object=obj, activity_type=atype,
                 defaults={"name": f"{obj.name} — {atype.name}", "instructor_name": instructor_name},
             )
+            if obj.layout_template == LayoutTemplate.TEAMS and not section.teams_count:
+                section.teams_count, section.team_size = 2, max(1, min(14, obj.capacity // 2))
+                section.save(update_fields=["teams_count", "team_size"])
             h1, m1 = map(int, row["Начало"].split(":"))
             h2, m2 = map(int, row["Конец"].split(":"))
             ScheduleTemplate.objects.get_or_create(

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Badge, Button, DateInput, ErrorBox, Field, Loading, Modal, Select } from '@/brand/components'
 import { confirmDialog } from '@/brand/Confirm'
 import { useCamps } from '@/features/structure/api'
+import { Bed3DButton, Bed3DInline } from '@/features/housing-shared'
 import { useAssign, useCancelBooking, useOptions, useReissueCode, useSaveBooking, type Booking, type BookingInput } from './api'
 import { defaultCamp, todayIso } from './helpers'
 
@@ -24,6 +25,9 @@ export function BookingModal({ booking, onClose }: { booking: Booking | null; on
   const campId = campSel ?? defaultCamp(booking ?? undefined, camps.data)
   const options = useOptions(booking?.id, campId)
   const [code, setCode] = useState<string | null>(null)
+  /** Option shown in 3D: the clicked one, else the best one. */
+  const [peek, setPeek] = useState<number | null>(null)
+  const peekBed = options.data?.find((o) => o.bed_id === peek) ?? options.data?.[0]
   const set = (k: keyof BookingInput, v: unknown) => setForm({ ...form, [k]: v })
 
   return (
@@ -66,6 +70,7 @@ export function BookingModal({ booking, onClose }: { booking: Booking | null; on
           <div className="row wrap">
             <h3 className="grow" style={{ margin: 0 }}>{t('assignBed')}</h3>
             {booking.stay?.bed && <Badge tone="norm">{booking.stay.bed.code}</Badge>}
+            {booking.stay?.bed && <Bed3DButton code={booking.stay.bed.code} date={booking.date_from} />}
             {booking.status !== 'cancelled' && <Button size="sm" variant="ghost" loading={cancel.isPending} onClick={async () => (await confirmDialog({ title: t('cancelBooking'), text: t('confirmCancel'), ok: t('cancelBooking'), danger: true })) && cancel.mutate(booking.id, { onSuccess: onClose })}>{t('cancelBooking')}</Button>}
             <Button size="sm" variant="secondary" loading={reissue.isPending} onClick={() => reissue.mutate(booking.id, { onSuccess: (r) => setCode(r.code) })}>{t('reissueCode')}</Button>
           </div>
@@ -81,15 +86,16 @@ export function BookingModal({ booking, onClose }: { booking: Booking | null; on
           {options.isLoading && <Loading />}
           <ErrorBox error={options.error ?? assign.error} />
           {options.data?.length === 0 && <div className="alert">{t('noOptions')}</div>}
+          {peekBed && <Bed3DInline bedId={peekBed.bed_id} date={booking.date_from} height={240} />}
           <div style={{ maxHeight: 240, overflow: 'auto' }}>
             <table className="table">
               <tbody>
                 {options.data?.map((o, i) => (
-                  <tr key={o.bed_id}>
+                  <tr key={o.bed_id} onClick={() => setPeek(o.bed_id)} aria-selected={peekBed?.bed_id === o.bed_id} style={{ cursor: 'pointer', background: peekBed?.bed_id === o.bed_id ? 'var(--c-yellow-soft)' : undefined }}>
                     <td><b>{o.bed_code}</b> {(o.is_default ?? i === 0) && <Badge tone="yellow">{t('best')}</Badge>}{o.warnings?.map((w, j) => <div key={j} style={{ color: 'var(--c-orange)', fontSize: 12 }}>{w.rule_code ? `${w.rule_code}: ` : ''}{w.text}</div>)}</td>
                     <td>{o.building_code} · {o.room_code}</td>
                     <td>{o.score}</td>
-                    <td><Button size="sm" loading={assign.isPending} onClick={() => assign.mutate({ id: booking.id, bed_id: o.bed_id, camp: campId }, { onSuccess: onClose })}>{t('assign')}</Button></td>
+                    <td><Button size="sm" loading={assign.isPending} onClick={(e) => { e.stopPropagation(); assign.mutate({ id: booking.id, bed_id: o.bed_id, camp: campId }, { onSuccess: onClose }) }}>{t('assign')}</Button></td>
                   </tr>
                 ))}
               </tbody>

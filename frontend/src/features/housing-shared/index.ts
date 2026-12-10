@@ -9,4 +9,4 @@ export { RuleCheckView, ViolationList, WarningList, needsReason, formatRule, use
 export { StructureSelect, loadSavedSelection, saveSelection, type StructureValue } from './StructureSelect'
 export { ViewSwitch } from './ViewSwitch'
 export { DormBar } from './DormBar'
-export { Who, BedChip, ShiftIcon, initials } from './People'
+export { Who, BedChip, Bed3DButton, Bed3DInline, ShiftIcon, initials } from './People'

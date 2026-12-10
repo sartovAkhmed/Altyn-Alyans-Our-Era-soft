@@ -23,12 +23,25 @@ const LD = 0.44
 const LH = 1.02
 const FW = 13
 const FD = 8.4
-const ROOM_POS: [number, number][] = [
-  [-3.6, -6.35],
-  [3.6, -6.35],
-  [-3.6, 6.35],
-  [3.6, 6.35],
-]
+const ROOM_X = 3.6
+const ROOM_Z = 6.35
+/** Distance between rows of rooms: room depth + room for the team label. */
+export const ROOM_ROW_STEP = RD + 2.4
+
+/** Room centres for any number of teams: two rooms above and two below the field, the next teams in new rows
+ *  further from the field. A row that is not full is centred (1 room -> x 0; 3 rooms -> 2 above, 1 below). */
+export function roomPositions(n: number): [number, number][] {
+  const out: [number, number][] = []
+  for (let ring = 0; ring * 4 < n; ring++) {
+    const z = ROOM_Z + ring * ROOM_ROW_STEP
+    const m = Math.min(4, n - ring * 4)
+    const top = Math.ceil(m / 2), bottom = m - top
+    const xs = (k: number) => (k === 2 ? [-ROOM_X, ROOM_X] : [0])
+    for (const x of xs(top)) out.push([x, -z])
+    if (bottom) for (const x of xs(bottom)) out.push([x, z])
+  }
+  return out
+}
 
 /** "A-3" -> {team: "A", pos: 3}; null for anything else. */
 export function parseSeat(code: string): { team: string; pos: number } | null {
@@ -55,7 +68,7 @@ export function teamsFromSeats(seats: string[], taken: string[], mine: string | 
   }
   const m = mine ? parseSeat(mine) : null
   if (m && teams.get(m.team)) teams.get(m.team)!.mine = m.pos
-  return [...teams.values()].slice(0, ROOM_POS.length)
+  return [...teams.values()]
 }
 
 const canvasTex = (c: HTMLCanvasElement, aniso = 4) => {
@@ -314,11 +327,20 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
   const rooms: Room[] = []
   const hits: THREE.Mesh[] = []
   let slots = 0
+  let roomPos: [number, number][] = []
+  let extent = 1
   function buildRooms(n: number, nSlots: number) {
     slots = Math.max(1, Math.min(MAX_SLOTS, nSlots))
+    roomPos = roomPositions(n)
+    // more rows of rooms: the shadow and the start framing cover them all
+    const reach = Math.max(14, ROOM_Z + Math.ceil(n / 4 - 1) * ROOM_ROW_STEP + RD + 2)
+    Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach })
+    sun.shadow.camera.updateProjectionMatrix()
+    // start framing grows with the depth of the rows (one row = the original framing)
+    extent = (ROOM_Z + RD / 2 + Math.ceil(Math.max(1, n) / 4 - 1) * ROOM_ROW_STEP) / (ROOM_Z + RD / 2)
     const LW = (RW - 0.5) / slots
     for (let t = 0; t < n; t++) {
-      const [x, z] = ROOM_POS[t]
+      const [x, z] = roomPos[t]
       const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g)
       box(RW + 0.2, 0.1, RD + 0.2, BLACK, 0, 0.05, 0, g, false)
       const fl = new THREE.Mesh(keep(new THREE.PlaneGeometry(RW, RD)), keep(new THREE.MeshStandardMaterial({ color: 0x262626, roughness: 0.95 })))
@@ -373,12 +395,13 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
   // camera: fit everything, closer on the room in focus
   let W = 0, H = 0, focus = -1, dist = 34, goalDist = 34
   const goalT = new THREE.Vector3(0, 0, -1.9)
-  const fitDist = () => { const a = W / Math.max(1, H); return 26.5 * Math.max(1, Math.pow(1.25 / a, 0.85)) }
+
+  const fitDist = () => { const a = W / Math.max(1, H); return 26.5 * extent * Math.max(1, Math.pow(1.25 / a, 0.85)) }
   function setFocus(t: number) {
     focus = t
     rooms.forEach((R, k) => (R.frT = k === t ? 1 : 0))
     if (t < 0) { goalT.set(0, 0, -1.9); goalDist = fitDist() }
-    else { const [x, z] = ROOM_POS[t]; goalT.set(x, 0.5, z + 0.6); goalDist = Math.min(fitDist() * 0.62, 17) }
+    else { const [x, z] = roomPos[t] ?? [0, 0]; goalT.set(x, 0.5, z + 0.6); goalDist = Math.min(fitDist() * 0.62, 17) }
   }
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight
@@ -459,6 +482,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
     if (rooms.length !== s.teams.length || Math.min(MAX_SLOTS, need) !== slots) {
       rooms.forEach((R) => scene.remove(R.g)); rooms.length = 0; hits.length = 0
       buildRooms(s.teams.length, need)
+      setFocus(focus < rooms.length ? focus : -1)
     }
     const sel = s.selected ? s.selected : null
     const counts: [number, number] = [0, 0]

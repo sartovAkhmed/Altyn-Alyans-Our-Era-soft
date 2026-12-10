@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/api/client'
 import { Badge, Button, Field, Modal, Spinner } from '@/brand/components'
 import {
+  Bed3DButton,
   ViolationList,
   WarningList,
   formatRange,
@@ -31,7 +32,7 @@ function PairRow({ pair, state, onCheck }: { pair: GroupPair; state: RowState; o
           {formatRange(pair.date_from, pair.date_to)}
         </div>
       </td>
-      <td className="hs-code-badge">{pair.bed.code}</td>
+      <td><span className="hs-code-badge">{pair.bed.code}</span> <Bed3DButton bedId={pair.bed.id} code={pair.bed.code} date={pair.date_from} /></td>
       <td>
         {q.isLoading && <Spinner />}
         {q.error && <span className="text-alarm">{q.error instanceof ApiError ? q.error.display : String(q.error)}</span>}

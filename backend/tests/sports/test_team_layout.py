@@ -147,13 +147,15 @@ def test_sp20_only_staff_of_the_section(world, teams, api_client_for, user_facto
     assert layout_put(admin, teams, layout={"teams": [{"code": "A", "size": 5}]}).status_code == 200
 
 
-def test_sp20_object_layout_change_keeps_session_override(world, teams, api_client_for):
+def test_sp20_section_teams_change_keeps_session_override(world, teams, api_client_for):
     coach = api_client_for(user=world.instructor)
     layout_put(coach, teams, layout={"teams": [{"code": "A", "size": 5}]})
     other = world.session(world.at(2, 17))
     admin = api_client_for(user=world.admin)
-    r = admin.patch(f"/api/v1/sport-objects/{world.obj.pk}",
-                    {"layout": {"teams": [{"code": "A", "size": 7}, {"code": "B", "size": 7}]}}, format="json")
+    world.obj.capacity = 20
+    world.obj.save()
+    # SP21: teams are set by the section now
+    r = admin.patch(f"/api/v1/sections/{world.section.pk}", {"teams_count": 2, "team_size": 7}, format="json")
     assert r.status_code == 200
     assert Session.objects.get(pk=teams.pk).capacity == 5
     assert Session.objects.get(pk=other.pk).capacity == 14

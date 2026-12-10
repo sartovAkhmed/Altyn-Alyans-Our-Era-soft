@@ -35,10 +35,12 @@
 
 ## Структура (camps)
 
-- CRUD `camps`, `buildings?camp=`, `floors?building=`, `rooms?floor=&building=&camp=`, `beds?room=`.
+- CRUD `camps`, `buildings?camp=`, `floors?building=`, `rooms?floor=&building=&camp=`, `beds?room=&code=` (`code` — точный код койки, чтобы показать её в 3D там, где известен только код).
 - `Room = {id, floor, code, capacity, status: "active|repair", plan_x, plan_y, plan_side, beds_count}`.
 - `PATCH rooms/{id}/position {plan_x, plan_y, plan_side}`.
 - `POST rooms/{id}/set-status {status, reason}` — перевод в ремонт отправляет текущих жильцов в «Требует решения».
+- `Bed = {id, room, code, number, partner_a, partner_b, status: "active|repair|broken"}`.
+- `POST beds/{id}/set-status {status, reason}` — койка на ремонт / сломана / снова работает (H5); жильцы неработающей койки уходят в «Требует решения».
 - Удаление здания/этажа/комнаты/койки, где кто-то живёт или есть будущее заселение → 409 `{code: "in_use"}`.
 - CRUD `building-departments` — соответствие корпус → подразделения (S1).
 - `GET floors/{id}/map?date=YYYY-MM-DD` (housing). `booked` — койка сегодня свободна, но есть будущее заселение; `pending` — текущее проживание ещё не подтверждено комендантом:
@@ -47,13 +49,13 @@
    "date": "2026-12-12",
    "rooms": [{"id", "code", "capacity", "status", "plan_x", "plan_y", "plan_side", "shift": "DAY|NIGHT|null",
               "beds": [{"id", "code", "number", "state": "free|occupied|partner_away|guest|repair",
-                        "booked": false, "pending": false,
+                        "status": "active|repair|broken", "booked": false, "pending": false,
                         "is_assigned": true,
                         "partners": [Person, Person],
                         "stay": {"id", "status": "proposed|confirmed", "date_from", "date_to", "person": Person} | null,
                         "next_stay": {...} | null}]}]}
   ```
-  `state`: `free` — свободна; `occupied` — занята; `partner_away` — закреплена, но на дату никого (сменщик дома); `guest` — живёт гость; `repair` — комната на ремонте.
+  `state`: `free` — свободна; `occupied` — занята; `partner_away` — закреплена, но на дату никого (сменщик дома); `guest` — живёт гость; `repair` — комната или сама койка не работает (`status` койки уточняет: `repair` — ремонт, `broken` — сломана).
 
 ## Сотрудники (staff)
 
@@ -181,8 +183,8 @@
 - Комендант применяет только строки своего лагеря; партия становится `applied`, когда обработаны все лагеря.
 
 ### Спорт
-- Поля: `cancel_window_minutes`; шаблон расписания `{section, weekday (0 = пн), start, end}`; секция `{sport_object, activity_type, name, instructor, instructor_name, capacity_override, cancel_window_minutes}`.
-- Схема объекта (`layout`): места `{seats: [{code}]}`; команды `{teams: [{code, size}]}`, коды мест `A-3`; тренажёры `{machines: [{code, name}]}`; карточки — лимит `capacity`.
+- Поля: `cancel_window_minutes`; шаблон расписания `{section, weekday (0 = пн), start, end}`; секция `{sport_object, activity_type, name, instructor, instructor_name, capacity_override, cancel_window_minutes, teams_count, team_size}`; `teams_count` и `team_size` обязательны для объекта «Поле с командами» (SP21), лимит секции = `teams_count × team_size` ≤ `capacity` объекта.
+- Схема объекта (`layout`): места `{seats: [{code}]}`; поле с командами — у объекта только `{sport: football|volleyball}` и `capacity` (вместимость площадки), команды `{teams: [{code, size}]}` строятся из секции (`T1`…`Tn`, коды мест `T1-3`, SP21) и могут быть изменены в занятии (SP20); тренажёры `{machines: [{code, name}]}`; карточки — лимит `capacity`.
 - `GET sessions/{id}` дополнительно: `layout_template`, `seats`, `taken_seats`, `team_names: {код команды: название}`, `layout_overridden` (у занятия своя схема, SP20); `layout` и `seats` — уже с учётом схемы занятия. В `GET sessions/{id}/roster` — `team_names`; в `GET bookings/my` — `team_name` записи. Пустой `seat_code` — место назначается автоматически; для команд можно передать только код команды.
 - `POST bookings` для админа спорта принимает `user` и `reason`. Запись после начала занятия — 409 `SP9` c `params.code = "closed"`; отменённое занятие — `rule_code: "cancelled"`.
 - `POST bookings/recurring {section, weekdays: [0..6], template?, until?, team_name?}`; `until` по умолчанию — конец текущего или следующего проживания.

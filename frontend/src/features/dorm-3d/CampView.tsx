@@ -67,7 +67,7 @@ export function CampView({ camp, date, mode, onOpen }: { camp: number; date: str
               <span className="muted">{t('hud.free', { n: layout.freeBeds })}</span>
             </div>
             <div className="d3-camp-legend">
-              {(['free', 'booked', 'occupied', 'partner_away', 'guest', 'repair'] as const).map((k) => (
+              {(['free', 'booked', 'occupied', 'partner_away', 'guest', 'repair', 'broken'] as const).map((k) => (
                 <span key={k} className="d3-camp-legend-item">
                   <span className="d3-legend-chip" style={{ background: BED_STATUS[k] }} />
                   {t(`bedState.${k}`)}

@@ -27,5 +27,30 @@
       "total": "Баары"
     }
   },
-  "femaleShort": "аялдар кабаты"
+  "prev": "Артка",
+  "next": "Алдыга",
+  "periodLabel": "Мезгил",
+  "zoomLabel": "Масштаб",
+  "filterLabel": "Кайсы керебеттерди көрсөтүү",
+  "period": {
+    "d7": "Апта",
+    "d14": "2 апта",
+    "d30": "Ай",
+    "d90": "3 ай"
+  },
+  "filter": {
+    "all": "Баары",
+    "free": "Бош күндөрү бар",
+    "full": "Мезгил бою бош эмес"
+  },
+  "freeRow": "Бош",
+  "freeHintRow": "Бул күнү канча керебет бош",
+  "freeHint_one": "{{count}} бош керебет",
+  "freeHint_other": "{{count}} бош керебет",
+  "freeDaysShort": "бош",
+  "freeDaysColumn": "Мезгил ичинде керебеттин бош күндөрү",
+  "freeDaysHint_one": "Мезгил ичинде {{count}} күн бош",
+  "freeDaysHint_other": "Мезгил ичинде {{count}} күн бош",
+  "cellHint": "Бош клетка — керебетти ушул күнгө ачуу",
+  "femaleShort": "Аялдар кабаты"
 }

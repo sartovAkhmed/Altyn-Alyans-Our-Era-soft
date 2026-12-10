@@ -11,6 +11,7 @@ from . import services
 from .models import Bed, Building, BuildingDepartment, Camp, Floor, Room
 from .serializers import (
     BedSerializer,
+    BedStatusSerializer,
     BuildingDepartmentSerializer,
     BuildingSerializer,
     CampSerializer,
@@ -114,7 +115,7 @@ class BedViewSet(StructureViewSet):
     serializer_class = BedSerializer
     camp_path = "room__floor__building__camp"
     filter_params = {
-        "room": "room_id", "floor": "room__floor_id", "building": "room__floor__building_id",
+        "room": "room_id", "floor": "room__floor_id", "building": "room__floor__building_id", "code": "code",
         "camp": "room__floor__building__camp_id",
     }
 
@@ -124,6 +125,14 @@ class BedViewSet(StructureViewSet):
 
     def perform_destroy(self, instance):
         services.delete_bed(self.request.user, instance)
+
+    @action(detail=True, methods=["post"], url_path="set-status")
+    def set_status(self, request, pk=None):
+        bed = self.get_object()
+        ser = BedStatusSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        bed = services.set_bed_status(request.user, bed, ser.validated_data["status"], ser.validated_data["reason"])
+        return Response(BedSerializer(bed).data)
 
 
 class BuildingDepartmentViewSet(StructureViewSet):

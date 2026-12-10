@@ -52,6 +52,9 @@ const BUSY: MapBed['state'][] = ['occupied', 'partner_away', 'guest']
 export function roomState(room: MapRoom): RoomState {
   const beds = room.beds
   if (room.status === 'repair' || (beds.length > 0 && beds.every((b) => b.state === 'repair'))) return 'repair'
+  // A room with some beds out of service is still judged by the beds that work.
+  const working = beds.filter((b) => b.state !== 'repair')
+  if (working.length < beds.length) return roomState({ ...room, beds: working })
   if (beds.some((b) => b.state === 'guest')) return 'guest'
   const busy = beds.filter((b) => BUSY.includes(b.state)).length
   if (busy === 0) return 'free'
@@ -187,9 +190,10 @@ export function roomFurniture(room: MapRoom, side: Side): Furniture {
 
 /** Status color of a bed: a plate on the floor under the bed, readable from far away. Free = «Норма». */
 /** What a bed looks like in 3D: the server state, refined by booking and confirmation. */
-export type BedLook = MapBed['state'] | 'booked' | 'pending'
+export type BedLook = MapBed['state'] | 'booked' | 'pending' | 'broken'
 
-export function bedLook(b: Pick<MapBed, 'state' | 'booked' | 'pending'>): BedLook {
+export function bedLook(b: Pick<MapBed, 'state' | 'booked' | 'pending' | 'status'>): BedLook {
+  if (b.status === 'broken') return 'broken'
   if (b.state === 'repair' || b.state === 'guest') return b.state
   if (b.pending) return 'pending'
   if (b.booked && b.state !== 'occupied') return 'booked'
@@ -197,14 +201,20 @@ export function bedLook(b: Pick<MapBed, 'state' | 'booked' | 'pending'>): BedLoo
 }
 
 /** Order of states in legends. */
-export const BED_LOOKS: BedLook[] = ['free', 'booked', 'occupied', 'pending', 'partner_away', 'guest', 'repair']
+export const BED_LOOKS: BedLook[] = ['free', 'booked', 'occupied', 'pending', 'partner_away', 'guest', 'repair', 'broken']
+
+/** Look of a bed inside its room: a room under repair makes every bed «repair», a broken bed stays broken. */
+export function lookInRoom(b: MapBed, room: Pick<Room3D, 'state'>): BedLook {
+  const look = bedLook(b)
+  return room.state === 'repair' && look !== 'broken' ? 'repair' : look
+}
 
 /** How many beds of the building are in each look (a bed in a room under repair counts as repair). */
 export function countLooks(model: Building3D): Record<BedLook, number> {
   const n = Object.fromEntries(BED_LOOKS.map((k) => [k, 0])) as Record<BedLook, number>
   for (const f of model.floors)
     for (const r of f.rooms)
-      for (const b of r.room.beds) n[r.state === 'repair' ? 'repair' : bedLook(b)]++
+      for (const b of r.room.beds) n[lookInRoom(b, r)]++
   return n
 }
 
@@ -217,7 +227,11 @@ export const BED_STATUS: Record<BedLook, string> = {
   partner_away: colors.yellow,
   guest: colors.orange,
   repair: colors.alarm,
+  broken: colors.alarm,
 }
+
+/** Looks that get a floating marker above the bed, so they are seen from far away. */
+export const MARKED_LOOKS: BedLook[] = ['free', 'repair', 'broken']
 
 export type BedLocation = { room: Room3D; slot: BedSlot; floorIndex: number; position: [number, number, number] }
 
@@ -228,7 +242,7 @@ export function bedsInLook(model: Building3D, look: BedLook, exploded: boolean):
   const out: LookBed[] = []
   model.floors.forEach((f, i) => {
     for (const room of f.rooms) {
-      const hit = room.room.beds.filter((b) => (room.state === 'repair' ? 'repair' : bedLook(b)) === look)
+      const hit = room.room.beds.filter((b) => lookInRoom(b, room) === look)
       if (!hit.length) continue
       const slots = roomFurniture(room.room, room.side).beds
       for (const b of hit) {

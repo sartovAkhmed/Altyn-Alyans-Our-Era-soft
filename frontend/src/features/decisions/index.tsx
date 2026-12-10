@@ -284,7 +284,7 @@ function ProposalsTab({ camp }: { camp: number | null }) {
                   <td>
                     <div className="dc-to">
                       <span className="dc-arrow" aria-hidden>→</span>
-                      <BedChip code={s.bed.code} />
+                      <BedChip code={s.bed.code} bedId={s.bed.id} date={s.date_from} />
                     </div>
                     {s.contested && <div style={{ marginTop: 4 }}><Badge tone="alarm">{t('housing:contested')}</Badge></div>}
                   </td>

@@ -27,5 +27,34 @@
       "total": "Всего"
     }
   },
-  "femaleShort": "женский этаж"
+  "prev": "Назад",
+  "next": "Вперёд",
+  "periodLabel": "Период",
+  "zoomLabel": "Масштаб",
+  "filterLabel": "Какие койки показать",
+  "period": {
+    "d7": "Неделя",
+    "d14": "2 недели",
+    "d30": "Месяц",
+    "d90": "3 месяца"
+  },
+  "filter": {
+    "all": "Все",
+    "free": "Есть свободные дни",
+    "full": "Заняты весь период"
+  },
+  "freeRow": "Свободно",
+  "freeHintRow": "Сколько коек свободно в этот день",
+  "freeHint_one": "{{count}} свободная койка",
+  "freeHint_few": "{{count}} свободные койки",
+  "freeHint_many": "{{count}} свободных коек",
+  "freeHint_other": "{{count}} свободных коек",
+  "freeDaysShort": "своб.",
+  "freeDaysColumn": "Свободных дней у койки за период",
+  "freeDaysHint_one": "Свободна {{count}} день за период",
+  "freeDaysHint_few": "Свободна {{count}} дня за период",
+  "freeDaysHint_many": "Свободна {{count}} дней за период",
+  "freeDaysHint_other": "Свободна {{count}} дней за период",
+  "cellHint": "Пустая клетка — открыть койку на эту дату",
+  "femaleShort": "Женский этаж"
 }

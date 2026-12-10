@@ -1,7 +1,47 @@
 // Small building blocks for people lists: initials + name + quiet line, bed chip, shift with sun/moon.
-import type { ReactNode } from 'react'
+import { Suspense, lazy, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { useAuth } from '@/app/auth'
+
+// Lazy: the 3D code (three.js) loads only when someone opens a bed in 3D, and no import cycle with dorm-3d.
+const Bed3DDialog = lazy(() => import('@/features/dorm-3d/BedSpot3D'))
+const BedSpot3D = lazy(() => import('@/features/dorm-3d/BedSpot3D').then((m) => ({ default: m.BedSpot3D })))
+
+/** The bed right in the page, in 3D (settling, bed card). Nothing for roles without floor maps. */
+export function Bed3DInline({ bedId, code, date, height = 260 }: { bedId?: number | null; code?: string | null; date?: string; height?: number }) {
+  const { me } = useAuth()
+  if (!(me?.role === 'superadmin' || me?.role === 'commandant') || (bedId == null && !code)) return null
+  return (
+    <Suspense fallback={<div style={{ height }} />}>
+      <BedSpot3D bedId={bedId} code={code} date={date} height={height} />
+    </Suspense>
+  )
+}
+
+/**
+ * «3D» button next to a bed: opens the bed in the 3D maquette of its floor. Only for housing roles
+ * (they can read floor maps). Pass the id when known, else the code.
+ */
+export function Bed3DButton({ bedId, code, date }: { bedId?: number | null; code?: string | null; date?: string }) {
+  const { t } = useTranslation('common')
+  const { me } = useAuth()
+  const [open, setOpen] = useState(false)
+  if (!(me?.role === 'superadmin' || me?.role === 'commandant') || (bedId == null && !code)) return null
+  return (
+    <>
+      <button type="button" className="bed-3d-btn" title={t('bed3d', { code: code ?? '' })} aria-label={t('bed3d', { code: code ?? '' })}
+        onClick={(e) => { e.stopPropagation(); setOpen(true) }}>
+        3D
+      </button>
+      {open && (
+        <Suspense fallback={null}>
+          <Bed3DDialog bedId={bedId} code={code} date={date} onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
+    </>
+  )
+}
 
 export function initials(name: string): string {
   const parts = name.replace(/[«»"]/g, '').trim().split(/\s+/).filter(Boolean)
@@ -22,14 +62,21 @@ export function Who({ name, sex, sub, guest, after }: { name: string; sex?: 'M' 
 }
 
 /** Bed code as a dark chip; links to the floor plan focused on that person. */
-export function BedChip({ code, personKey, none }: { code: string | null | undefined; personKey?: string; none?: ReactNode }) {
+export function BedChip({ code, personKey, none, bedId, date }: { code: string | null | undefined; personKey?: string; none?: ReactNode; bedId?: number; date?: string }) {
   const { t } = useTranslation('common')
   if (!code) return <span className="bed-chip none">{none ?? t('noBed')}</span>
-  if (!personKey) return <span className="bed-chip">{code}</span>
-  return (
+  const chip = !personKey ? (
+    <span className="bed-chip">{code}</span>
+  ) : (
     <Link className="bed-chip" to={`/floor-map?person=${personKey}`} title={t('showOnPlan')} onClick={(e) => e.stopPropagation()}>
       {code}
     </Link>
+  )
+  return (
+    <span className="bed-chip-wrap">
+      {chip}
+      <Bed3DButton bedId={bedId} code={code} date={date} />
+    </span>
   )
 }
 

@@ -120,7 +120,11 @@ export default function Dorm3DPage() {
   const buildingCode = maps[0]?.data?.floor.building.code ?? ''
   const focusModel = model?.floors.find((f) => f.id === focusFloor) ?? null
 
-  const floorLabel = useCallback((n: number, female: boolean) => (female ? t('floorFemale', { n }) : t('floor', { n })), [t])
+  const floorLabel = useCallback(
+    (n: number, female: boolean, free: number) =>
+      `${female ? t('floorFemale', { n }) : t('floor', { n })}${free ? ` · ${t('floorFree', { count: free })}` : ''}`,
+    [t],
+  )
   const building = model && sel.building != null ? { camp: sel.camp, building: sel.building } : null
 
   return (
@@ -222,6 +226,7 @@ export default function Dorm3DPage() {
                 onHoverRoom={setHover}
                 onFocusFloor={focusOn}
                 highlight={highlight}
+                markers
               />
             </Suspense>
           )}
@@ -243,7 +248,14 @@ export default function Dorm3DPage() {
         </div>
 
         <aside className="d3-panel">
-          {selectedRoom && editMode && <RoomEditBar r={selectedRoom} onDeleted={() => selectRoom(null)} />}
+          {selectedRoom && editMode && (
+            <RoomEditBar
+              r={selectedRoom}
+              floor={model?.floors.find((f) => f.id === selectedRoom.floorId)}
+              selectedBed={selectedBed}
+              onDeleted={() => selectRoom(null)}
+            />
+          )}
           {selectedRoom && building ? (
             <RoomPanel
               r={selectedRoom}

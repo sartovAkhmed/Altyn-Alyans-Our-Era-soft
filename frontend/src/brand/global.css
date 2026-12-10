@@ -919,3 +919,9 @@ a.bed-chip:hover { background: var(--c-dark); }
 .set-bar .addr-select.sel .sel-value { flex: none; overflow: visible; }
 .set-stats .map-rule { flex: none; }
 .set-stats { flex-wrap: nowrap; align-items: center; }
+
+/* Bed chip with a «3D» button: the bed opens in the 3D maquette of its floor. */
+.bed-chip-wrap { display: inline-flex; align-items: center; gap: 4px; }
+.bed-3d-btn { height: 28px; min-width: 34px; padding: 0 8px; border: 0; border-radius: 8px; background: var(--c-yellow); color: var(--c-black); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+.bed-3d-btn:hover { background: var(--c-yellow-hover); }
+.bed-3d-btn:focus-visible { outline: 2px solid var(--c-orange); outline-offset: 2px; }

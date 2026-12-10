@@ -11,9 +11,10 @@ import onestUrl from '@/brand/fonts/Onest-VariableFont_wght.ttf?url'
 import type { MapBed } from '@/features/housing-shared'
 import {
   BED_STATUS,
+  MARKED_LOOKS,
   bedsInLook,
+  lookInRoom,
   CORRIDOR,
-  bedLook,
   ROOM_D,
   ROOM_H,
   ROOM_W,
@@ -32,6 +33,8 @@ import {
 } from './model'
 
 const TagScale = createContext(1)
+/** Floating markers over free and out-of-service beds (commandant views). */
+const MarkCtx = createContext(false)
 
 /** Which way the camera looks at the building: walls on that side are lowered so rooms stay open to view. */
 type Facing = { dx: 1 | -1; dz: 1 | -1; down: boolean }
@@ -56,7 +59,8 @@ type Props = {
   selectedBed?: number | null
   /** Worker view: the user's own bed gets a beacon. */
   myBedId?: number | null
-  floorLabel: (n: number, female: boolean) => string
+  /** Floor caption; `free` is the number of free beds on it. */
+  floorLabel: (n: number, female: boolean, free: number) => string
   /** Short tag shown above beds of the selected room, the selected bed and the user's bed. */
   bedTag?: (bed: MapBed) => string
   /** Bed tag size multiplier: the worker's phone view needs larger tags than the commandant's desktop. */
@@ -68,6 +72,8 @@ type Props = {
   highlight?: BedLook | null
   /** Click on a floor caption or on a faded floor isolates that floor. */
   onFocusFloor?: (floorId: number) => void
+  /** Markers above free / repair / broken beds, seen from far away. */
+  markers?: boolean
 }
 
 // ---------- shared GPU resources (one geometry / material per kind for the whole scene) ----------
@@ -220,6 +226,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
     <div ref={box} style={{ width: '100%', height: '100%' }}>
     <Canvas frameloop={visible ? 'always' : 'never'} shadows dpr={[1, 1.5]} camera={{ position: [8, 6, 9], fov: 30, near: 0.25, far: 200 }} onPointerMissed={() => props.onSelectRoom(null)}>
       <TagScale.Provider value={props.tagScale ?? 1}>
+      <MarkCtx.Provider value={!!props.markers}>
       <FacingCtx.Provider value={facing}>
       <color attach="background" args={[colors.white]} />
       <hemisphereLight args={[colors.white, colors.gray200, 1.25]} />
@@ -275,6 +282,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
       <LookFlyer controls={controls} model={model} look={props.highlight ?? null} exploded={exploded} busy={focus != null} onLeave={() => apply(true)} />
       <FacingWatcher controls={controls} facing={facing} onChange={setFacing} />
       </FacingCtx.Provider>
+      </MarkCtx.Provider>
       </TagScale.Provider>
     </Canvas>
     </div>
@@ -474,7 +482,7 @@ function FloorGroup({ floor, targetY, ghost, focusRoom, pins, ...p }: FloorProps
         },
       }
     : {}
-  const caption = p.floorLabel(floor.number, floor.isFemale)
+  const caption = p.floorLabel(floor.number, floor.isFemale, floor.freeBeds)
   const pick = p.onFocusFloor ? () => p.onFocusFloor!(floor.id) : undefined
 
   if (ghost) {
@@ -857,7 +865,8 @@ function blanketColor(bed: MapBed, mode: ViewMode): string | null {
   return BLANKETS[bed.id % BLANKETS.length]
 }
 
-const BLANKETS = [colors.norm, colors.yellow, colors.gray, colors.darkGray] // no orange: that is the guests' colour
+// No «Норма» green (free beds), orange (guests) or yellow (owner away on shift): a blanket never mimics a state.
+const BLANKETS = [colors.gray, colors.darkGray, colors.yellowSoft, colors.lightGray]
 /** How high a hovered bed rises. */
 const LIFT = 0.035
 
@@ -875,7 +884,9 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
     if (Math.abs(g.position.y - to) > 1e-4) g.position.y += (to - g.position.y) * Math.min(1, dt * 12)
   })
   const bare = repair || s.bed.state === 'repair'
-  const look = bare ? 'repair' : bedLook(s.bed)
+  const look = lookInRoom(s.bed, { state: repair ? 'repair' : 'free' })
+  const broken = look === 'broken'
+  const markers = useContext(MarkCtx)
   // Legend filter: beds of other states turn grey so the chosen ones stand out.
   const dim = highlight != null && highlight !== look
   const blanket = dim && blanketColor(s.bed, mode) ? colors.gray300 : blanketColor(s.bed, mode)
@@ -919,6 +930,7 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
           {pin && <Pin color={look === 'pending' ? colors.orange : status} />}
         </>
       )}
+      {markers && !tag && !hover && !dim && !selected && !mine && !(lit && pin) && MARKED_LOOKS.includes(look) && <StatusMarker look={look} />}
       {(tag || hover) && <BedTag text={tag ?? s.bed.code} dot={status} mine={mine} selected={selected || hover} />}
       {hover && (
         <Line
@@ -943,7 +955,15 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
       <Block p={[0, 0.115, hz - (head * leg) / 2]} s={[w, 0.008, leg * 0.6]} m={M.metal()} />
       <Block p={[0, 0.105, fz + (head * leg) / 2]} s={[w, 0.01, leg * 0.8]} m={M.metal()} />
 
-      {bare ? (
+      {bare && broken ? (
+        // Broken bed: a few slats are missing and one lies across the frame.
+        <>
+          {[0, 1, 4, 5].map((i) => <Block key={i} p={[0, railY + 0.004, -l / 2 + ((i + 0.5) * l) / 6]} s={[w - leg * 2, 0.006, l / 14]} m={M.metal()} />)}
+          <group position={[0, railY + 0.012, 0]} rotation-y={0.7}>
+            <Block p={[0, 0, 0]} s={[w * 1.1, 0.008, l / 14]} m={mat(colors.alarm, { rough: 0.6 })} />
+          </group>
+        </>
+      ) : bare ? (
         // Bed under repair: bare slats, no mattress.
         Array.from({ length: 6 }, (_, i) => <Block key={i} p={[0, railY + 0.004, -l / 2 + ((i + 0.5) * l) / 6]} s={[w - leg * 2, 0.006, l / 14]} m={M.metal()} />)
       ) : (
@@ -1005,6 +1025,45 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
       )}
       </group>
     </group>
+  )
+}
+
+/**
+ * Round marker floating above a bed: «Норма» with a plus for a free bed, «Авария» with a cross (broken) or
+ * a bar (repair). Same size on screen at any zoom and drawn over walls, so these beds are found from afar.
+ */
+function StatusMarker({ look }: { look: BedLook }) {
+  const g = useRef<THREE.Group>(null)
+  const at = useMemo(() => new THREE.Vector3(), [])
+  useFrame(({ camera }) => {
+    const o = g.current
+    if (!o) return
+    o.getWorldPosition(at)
+    // Constant size on screen; never bigger than a bed when the camera is right next to it.
+    o.scale.setScalar(Math.min(0.12, camera.position.distanceTo(at) * 0.016))
+  })
+  const free = look === 'free'
+  const color = BED_STATUS[look]
+  const bar = (rot: number, key: string) => (
+    <mesh key={key} rotation-z={rot} position={[0, 0, 0.002]} renderOrder={17}>
+      <planeGeometry args={[1, 0.26]} />
+      <meshBasicMaterial color={colors.white} depthTest={false} transparent />
+    </mesh>
+  )
+  return (
+    <Billboard position={[0, 0.3, 0]}>
+      <group ref={g}>
+        <mesh renderOrder={15}>
+          <circleGeometry args={[0.95, 28]} />
+          <meshBasicMaterial color={colors.white} depthTest={false} transparent />
+        </mesh>
+        <mesh renderOrder={16} position={[0, 0, 0.001]}>
+          <circleGeometry args={[0.78, 28]} />
+          <meshBasicMaterial color={color} depthTest={false} transparent />
+        </mesh>
+        {free ? [bar(0, 'h'), bar(Math.PI / 2, 'v')] : look === 'broken' ? [bar(Math.PI / 4, 'a'), bar(-Math.PI / 4, 'b')] : [bar(0, 'h')]}
+      </group>
+    </Billboard>
   )
 }
 

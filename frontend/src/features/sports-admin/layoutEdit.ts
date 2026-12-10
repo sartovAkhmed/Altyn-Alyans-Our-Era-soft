@@ -3,11 +3,20 @@
 import { teamCounts } from '../sports-worker/helpers'
 import type { Layout, MachineKind } from '../sports-worker/types'
 
-/** The 3D arena has one locker room per team (4 rooms) and up to 14 lockers in a room. */
-export const MAX_TEAMS = 4
+/** The 3D arena has one locker room per team (rows of rooms around the field) and up to 14 lockers in a room.
+ *  Same limits as the backend (services.MAX_TEAMS / MAX_TEAM_SIZE, SP21). */
+export const MAX_TEAMS = 16
 export const MAX_TEAM_SIZE = 14
 export const MAX_GRID = 20
 export const MAX_LOCKERS = 60
+
+/** SP21: teams x players of a section on a field — the same check as the server, shown before saving. */
+export function teamsCheck(teams: number | null, size: number | null, fieldCapacity: number): { ok: boolean; total: number; reason: 'range' | 'field' | null } {
+  const n = teams ?? 0, s = size ?? 0, total = n * s
+  if (n < 1 || n > MAX_TEAMS || s < 1 || s > MAX_TEAM_SIZE) return { ok: false, total, reason: 'range' }
+  if (total > fieldCapacity) return { ok: false, total, reason: 'field' }
+  return { ok: true, total, reason: null }
+}
 
 const nextCode = (used: Set<string>, prefix: string, from: number) => {
   let n = from
