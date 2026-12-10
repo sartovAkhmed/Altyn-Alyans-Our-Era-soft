@@ -25,7 +25,13 @@
     "ok": "Done",
     "queuedText": "The booking is awaiting confirmation. It will be sent when the connection returns. If no seats are left, we will tell you.",
     "back": "Back",
-    "book": "Book"
+    "book": "Book",
+    "yourPlace": {
+      "cards": "Your locker: {{code}}",
+      "seats": "Your seat: {{code}}",
+      "teams": "Your place: {{code}}",
+      "gym": "Your machine: {{code}}"
+    }
   },
   "picker": {
     "noLayout": "Layout unavailable",
@@ -159,7 +165,7 @@
   "lockers": {
     "title": "Lockers",
     "label": "Hall lockers in 3D",
-    "hint": "Tap a white locker to book. Red ones are taken.",
+    "hint": "Tap a white locker to pick it, then «Book». Without a pick you get the first free one. Red ones are taken.",
     "hintView": "Red lockers are taken, white ones are free."
   }
 }

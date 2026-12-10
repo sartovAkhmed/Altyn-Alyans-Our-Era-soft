@@ -2,10 +2,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
 import { confirmDialog } from '@/brand/Confirm'
-import { sportOf } from '../sports-worker/helpers'
 import { useDeleteResource, useResource, useSaveResource, type ActivityType, type Section, type SportObject } from './api'
 import { MAX_TEAM_SIZE, MAX_TEAMS, teamsCheck } from './layoutEdit'
-import { EXAMPLE_TEAMS, exampleTeamSize, TeamsPreview3D } from './TeamsPreview3D'
+import { EXAMPLE_TEAMS, exampleTeamSize, SchemePreview3D } from './SchemePreview3D'
 
 type Draft = {
   id?: number; name: string; sport_object: number | null; activity_type: number | null; instructor: number | null; instructor_name: string
@@ -91,11 +90,19 @@ export default function Sections() {
                       : t('sections.teamsTotal', { total: check.total, capacity: field.capacity })}
                 </div>
                 <div className="sheet-section-title">{t('sections.preview3d')}</div>
-                {check.ok && <TeamsPreview3D sport={sportOf(field.layout)} teams={draft.teams_count!} size={draft.team_size!} />}
+                {check.ok && <SchemePreview3D template="teams" layout={field.layout} capacity={check.total} teams={draft.teams_count!} size={draft.team_size!} />}
                 <div className="muted" style={{ fontSize: 13 }}>{t('sections.teamsHint')}</div>
               </div>
             ) : (
-              <Field label={t('sections.capacityOverride')}><input className="input" type="number" min={1} value={draft.capacity_override ?? ''} onChange={(e) => setDraft({ ...draft, capacity_override: numOrNull(e.target.value) })} /></Field>
+              <>
+                <Field label={t('sections.capacityOverride')}><input className="input" type="number" min={1} value={draft.capacity_override ?? ''} onChange={(e) => setDraft({ ...draft, capacity_override: numOrNull(e.target.value) })} /></Field>
+                {field && (
+                  <div className="sheet-section">
+                    <div className="sheet-section-title">{t('sections.preview3dHall')}</div>
+                    <SchemePreview3D template={field.layout_template} layout={field.layout} capacity={draft.capacity_override || field.capacity} />
+                  </div>
+                )}
+              </>
             )}
             <Field label={t('sections.cancelOverride')}><input className="input" type="number" min={0} value={draft.cancel_window_minutes ?? ''} onChange={(e) => setDraft({ ...draft, cancel_window_minutes: numOrNull(e.target.value) })} /></Field>
             <ErrorBox error={save.error} />

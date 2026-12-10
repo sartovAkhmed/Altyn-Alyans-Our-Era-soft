@@ -213,11 +213,16 @@ def team_codes(obj: SportObject) -> list[str]:
     return [str(t.get("code", "")) for t in (obj.layout or {}).get("teams") or []]
 
 
+TEAM_SPORTS = ("football", "volleyball", "basketball")  # 3D scene of a field with teams (layout["sport"])
+
+
 def validate_layout(template: str, layout) -> None:
     if layout in (None, ""):
         return
     if not isinstance(layout, dict):
         raise ServiceError(_("Layout must be an object"), code="invalid_layout")
+    if template == LayoutTemplate.TEAMS and layout.get("sport") not in (None, *TEAM_SPORTS):
+        raise ServiceError(_("Unknown sport for the field"), code="invalid_layout")
     probe = SportObject(layout_template=template, layout=layout)
     slots = layout_slots(probe) or []
     if len(slots) != len(set(slots)):
@@ -270,7 +275,14 @@ def _session_probe(session: Session) -> SportObject:
     return SportObject(layout_template=obj.layout_template, layout=session_layout(session), capacity=session.capacity)
 
 
+def locker_codes(capacity: int) -> list[str]:
+    """Cards: numbered lockers "1".."capacity" - the person may pick one, it is stored as the seat code."""
+    return [str(i) for i in range(1, int(capacity or 0) + 1)]
+
+
 def session_slots(session: Session) -> list[str] | None:
+    if session.section.sport_object.layout_template == LayoutTemplate.CARDS:
+        return locker_codes(session.capacity) or None
     return layout_slots(_session_probe(session))
 
 
@@ -685,7 +697,7 @@ def update_session(session_id, actor, *, capacity=None, starts_at=None, ends_at=
     if capacity is not None and capacity != session.capacity:
         if capacity < 1:
             raise ServiceError(_("Capacity must be positive"), code="invalid")
-        slots = session_slots(session)
+        slots = None if session.section.sport_object.layout_template == LayoutTemplate.CARDS else session_slots(session)
         if slots and capacity > len(slots):
             raise ServiceError(_("Capacity cannot exceed the number of seats in the layout"), code="invalid",
                                params={"seats": len(slots)})
@@ -816,6 +828,11 @@ def set_session_layout(session_id, actor, *, layout=None, capacity=None, dry_run
         if capacity is None or int(capacity) < 1:
             raise ServiceError(_("Capacity must be positive"), code="invalid")
         new_layout, new_capacity, seats = None, int(capacity), int(capacity)
+        lockers = set(locker_codes(new_capacity))
+        removed = sorted({s for s in booked if s and s not in lockers}, key=lambda s: (len(s), s))
+        if removed:
+            raise RuleViolation("SP20", _("Somebody is booked on a place you remove: %(seats)s") % {"seats": ", ".join(removed)},
+                                params={**params, "seats": removed})
     else:
         if not isinstance(layout, dict):
             raise ServiceError(_("Layout must be an object"), code="invalid_layout")

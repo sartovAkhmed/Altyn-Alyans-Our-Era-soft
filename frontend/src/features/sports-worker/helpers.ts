@@ -1,6 +1,6 @@
 // Pure helpers for the worker schedule (unit-tested in helpers.test.ts).
 import { dayKey } from './format'
-import { MACHINE_KINDS, type Layout, type LayoutTemplate, type MachineKind, type SessionItem } from './types'
+import { MACHINE_KINDS, TEAM_SPORTS, type TeamSport, type Layout, type LayoutTemplate, type MachineKind, type SessionItem } from './types'
 
 export type DayGroup<T> = { day: string; items: T[] }
 
@@ -135,8 +135,9 @@ export function teamLabel(code: string, names: Record<string, string> | undefine
 export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const
 
 /** Teams 3D scene: chosen in the object, football when not chosen. */
-export function sportOf(layout?: Layout | null): 'football' | 'volleyball' {
-  return layout?.sport === 'volleyball' ? 'volleyball' : 'football'
+export function sportOf(layout?: Layout | null): TeamSport {
+  const s = layout?.sport
+  return s && (TEAM_SPORTS as readonly string[]).includes(s) ? s : 'football'
 }
 
 /** Machines for the 3D gym, in the server's seat order; an unnamed machine is called by its kind. */

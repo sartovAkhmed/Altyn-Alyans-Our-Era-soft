@@ -74,6 +74,8 @@ describe('sport scene choice', () => {
   it('sport comes only from the object setting', async () => {
     const { sportOf } = await import('./helpers')
     expect(sportOf({ sport: 'volleyball' })).toBe('volleyball')
+    expect(sportOf({ sport: 'basketball' })).toBe('basketball')
+    expect(sportOf({ sport: 'hockey' as never })).toBe('football')
     expect(sportOf({})).toBe('football')
     expect(sportOf(null)).toBe('football')
   })

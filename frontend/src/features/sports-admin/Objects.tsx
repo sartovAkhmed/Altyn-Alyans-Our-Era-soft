@@ -4,11 +4,11 @@ import { useAuth } from '@/app/auth'
 import { Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
 import { confirmDialog } from '@/brand/Confirm'
 import { LayoutEditor } from './LayoutEditor'
-import { sportOf } from '../sports-worker/helpers'
+import { layoutCapacity, sportOf } from '../sports-worker/helpers'
 import { LayoutEditor3D } from './LayoutEditor3D'
-import { EXAMPLE_TEAMS, exampleTeamSize, TeamsPreview3D } from './TeamsPreview3D'
+import { EXAMPLE_TEAMS, exampleTeamSize, starterLayout, TeamsPreview3D } from './SchemePreview3D'
 import { useDeleteResource, useResource, useSaveResource, type Camp, type SportObject } from './api'
-import type { Layout, LayoutTemplate } from '../sports-worker/types'
+import type { Layout, LayoutTemplate, TeamSport } from '../sports-worker/types'
 
 const TEMPLATES: LayoutTemplate[] = ['cards', 'seats', 'teams', 'gym']
 type Draft = { id?: number; name: string; camp: number | null; layout_template: LayoutTemplate; layout: Layout | null; capacity: number }
@@ -35,7 +35,7 @@ export default function Objects() {
       <div className="so-grid">
         {objects.data?.map((o) => (
           <article key={o.id} className="so-card">
-            <TemplateThumb template={o.layout_template} volleyball={o.layout_template === 'teams' && sportOf(o.layout) === 'volleyball'} />
+            <TemplateThumb template={o.layout_template} sport={sportOf(o.layout)} />
             <div className="so-body">
               <div className="so-name">{o.name}</div>
               <div className="so-sub">{campName(o.camp)} · {t(`templates.${o.layout_template}`)}</div>
@@ -73,7 +73,7 @@ export default function Objects() {
               </Select>
             </Field>
             <Field label={t('objects.template')}>
-              <Select className="select" value={draft.layout_template} onChange={(e) => setDraft({ ...draft, layout_template: e.target.value as LayoutTemplate, layout: null, capacity: 0 })}>
+              <Select className="select" value={draft.layout_template} onChange={(e) => { const tpl = e.target.value as LayoutTemplate; const layout = starterLayout(tpl); setDraft({ ...draft, layout_template: tpl, layout, capacity: layout && tpl !== 'teams' ? layoutCapacity(tpl, layout) : draft.capacity || 10 }) }}>
                 {TEMPLATES.map((x) => <option key={x} value={x}>{t(`templates.${x}`)}</option>)}
               </Select>
             </Field>
@@ -87,7 +87,7 @@ export default function Objects() {
               </div>
             ) : (
               <div className="sheet-section">
-                <div className="sheet-section-title">{t('objects.editor3d')}</div>
+                <div className="sheet-section-title">{t('objects.preview3dGym')}</div>
                 <LayoutEditor3D template={draft.layout_template} layout={draft.layout} capacity={draft.capacity} onChange={(layout, capacity) => setDraft({ ...draft, layout: draft.layout_template === 'cards' ? null : layout, capacity })} />
                 <div className="muted" style={{ fontSize: 13 }}>{t('objects.editor3dHint')}</div>
               </div>
@@ -101,7 +101,8 @@ export default function Objects() {
 }
 
 /** Tiny schematic of the booking layout, so a hall and a field are told apart at a glance. */
-function TemplateThumb({ template, volleyball }: { template: LayoutTemplate; volleyball?: boolean }) {
+function TemplateThumb({ template, sport }: { template: LayoutTemplate; sport: TeamSport }) {
+  const volleyball = sport === 'volleyball', basketball = sport === 'basketball'
   return (
     <svg className={`so-thumb ${template}`} viewBox="0 0 120 72" aria-hidden>
       {template === 'teams' && (
@@ -109,6 +110,7 @@ function TemplateThumb({ template, volleyball }: { template: LayoutTemplate; vol
           <rect x="4" y="4" width="112" height="64" rx="6" className="field" />
           <line x1="60" y1="4" x2="60" y2="68" className={volleyball ? 'line bar' : 'line'} />
           {!volleyball && <circle cx="60" cy="36" r="10" className="line" fill="none" />}
+          {basketball && [4, 116].map((x) => <path key={x} d={`M${x} 24 h${x < 60 ? 18 : -18} v24 h${x < 60 ? -18 : 18}`} className="line" fill="none" />)}
           {[0, 1, 2].map((i) => <circle key={`a${i}`} cx={26 + (i % 2) * 12} cy={18 + i * 18} r="4" className="dot a" />)}
           {[0, 1, 2].map((i) => <circle key={`b${i}`} cx={94 - (i % 2) * 12} cy={18 + i * 18} r="4" className="dot b" />)}
         </>

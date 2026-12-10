@@ -14,14 +14,21 @@ import { Lockers3D } from './Lockers3D'
 import './sport3d.css'
 import type { SessionItem } from './types'
 
-/** Confirm sheet. Tap 1 (card button) opens it; tap 2 ("Записаться") confirms. */
+const noop = () => undefined
+
+/** "12" -> "12" (locker), "r2c3" -> "2-3" (seat), team / machine codes as they are. */
+const placeLabel = (tpl: string, code: string) => (tpl === 'seats' ? code.replace(/^r(\d+)c(\d+)$/, '$1-$2') : code)
+
+/** Confirm sheet. Tap 1 (card button) opens it; tap 2 ("Записаться") confirms. Cards: a tapped locker is picked first. */
 export function BookSheet({ session, onClose }: { session: SessionItem; onClose: () => void }) {
   const { t, i18n } = useTranslation('worker')
   const [flow, dispatch] = useReducer(flowReducer, session.id, (id): FlowState => flowReducer({ step: 'idle' }, { type: 'open', sessionId: id }))
   const book = useBook()
   const interest = useInterest()
   const tpl = session.section.layout_template
-  const detail = useSessionDetail(needsPicker(tpl) ? session.id : null)
+  // Every template has a scheme (cards: lockers); it stays on screen after booking with the person's place.
+  const detail = useSessionDetail(session.id)
+  const [bookedSeat, setBookedSeat] = useState<string | null>(null)
 
   const seat = flow.step === 'confirm' || flow.step === 'submitting' || flow.step === 'error' ? flow.seat : null
   // SP19: the first player of an empty team names it before confirming.
@@ -33,7 +40,10 @@ export function BookSheet({ session, onClose }: { session: SessionItem; onClose:
     book.mutate(
       { session, seat_code: seat, team_name: needName ? cleanTeamName(teamName) : undefined },
       {
-        onSuccess: (r) => dispatch({ type: 'success', queued: r.queued }),
+        onSuccess: (r) => {
+          setBookedSeat(r.booking?.seat_code || seat || null)
+          dispatch({ type: 'success', queued: r.queued })
+        },
         onError: (e) => dispatch({ type: 'fail', ruleCode: e instanceof ApiError ? e.ruleCode : undefined, message: e instanceof ApiError ? e.message : errorText(e) }),
       },
     )
@@ -42,11 +52,32 @@ export function BookSheet({ session, onClose }: { session: SessionItem; onClose:
   const title = `${session.section.name}`
   const when = `${formatDay(dayKey(session.starts_at), i18n.language)}, ${formatTime(session.starts_at, i18n.language)}–${formatTime(session.ends_at, i18n.language)}`
 
+  const pick = (code: string) => dispatch({ type: 'pick', seat: code })
+  const d = detail.data
+  /** The 3D scheme of the session. Without onPick it is only shown (after booking: your place is orange). */
+  const scheme = (mine: string | null, value: string | null, onPick?: (code: string) => void) => {
+    const extra = mine && d?.taken_seats && !d.taken_seats.includes(mine) ? [mine] : [] // queued offline: not on the server yet
+    const taken = [...(d?.taken_seats ?? []), ...extra]
+    const choose = onPick ?? noop
+    if (tpl === 'cards') {
+      const booked = Math.max(d?.booked ?? session.booked, taken.length)
+      return <Lockers3D capacity={d?.capacity ?? session.capacity} booked={booked} taken={taken} mine={mine} value={value} time={`${formatTime(session.starts_at, i18n.language)} - ${formatTime(session.ends_at, i18n.language)}`} onPick={onPick} />
+    }
+    if (!d) return null
+    if (tpl === 'teams') return <Arena3D sport={sportOf(d.layout)} names={d.team_names} seats={d.seats ?? []} taken={taken} mine={mine} value={value} onChange={choose} />
+    if (tpl === 'seats') return <Seats3D seats={d.seats ?? []} cols={d.layout?.cols} taken={taken} mine={mine} value={value} onChange={choose} />
+    return <Gym3D machines={gymMachines(d.layout, d.seats, (k) => t(`common:machineKinds.${k}`))} taken={taken} mine={mine} value={value} onChange={choose} />
+  }
+
   if (flow.step === 'done') {
     return (
       <Modal open onClose={onClose} title={flow.queued ? t('sheet.queuedTitle') : t('sheet.doneTitle')} footer={<Button size="lg" onClick={onClose}>{t('sheet.ok')}</Button>}>
-        <p>{title}, {when}</p>
-        {flow.queued && <div className="alert">{t('sheet.queuedText')}</div>}
+        <div className="col" style={{ gap: 12 }}>
+          <p style={{ margin: 0 }}>{title}, {when}</p>
+          {bookedSeat && <div className="caps" style={{ fontSize: 14 }}>{t(`sheet.yourPlace.${tpl}`, { code: tpl === 'gym' ? (gymMachines(d?.layout, d?.seats, (k) => t(`common:machineKinds.${k}`)).find((m) => m.code === bookedSeat)?.name ?? bookedSeat) : placeLabel(tpl, bookedSeat) })}</div>}
+          {flow.queued && <div className="alert">{t('sheet.queuedText')}</div>}
+          {scheme(bookedSeat, null)}
+        </div>
       </Modal>
     )
   }
@@ -69,29 +100,13 @@ export function BookSheet({ session, onClose }: { session: SessionItem; onClose:
         <div>{when}</div>
         <div className="muted">{session.object.name}</div>
         {session.warning && <div className="alert" style={{ borderLeftColor: 'var(--c-orange)', color: 'var(--c-orange)' }}>{session.warning.rule_code}: {session.warning.text || t('warnSp7')}</div>}
-        {tpl === 'cards' && (
-          <Lockers3D
-            capacity={session.capacity}
-            booked={session.booked}
-            mine={!!session.my_booking}
-            time={`${formatTime(session.starts_at, i18n.language)} - ${formatTime(session.ends_at, i18n.language)}`}
-            onPick={session.can_book && flow.step !== 'submitting' ? submit : undefined}
-          />
-        )}
+        {tpl === 'cards' && scheme(session.my_booking?.seat_code || null, seat, session.can_book && flow.step !== 'submitting' ? pick : undefined)}
         {needsPicker(tpl) && (
           <>
             <div className="caps" style={{ fontSize: 14 }}>{t(`picker.title.${tpl}`)}</div>
             {detail.isLoading && <div className="muted">{t('loading')}</div>}
             {detail.error && <ErrorBox error={detail.error} />}
-            {detail.data && tpl === 'teams' && (
-              <Arena3D sport={sportOf(detail.data.layout)} names={detail.data.team_names} seats={detail.data.seats ?? []} taken={detail.data.taken_seats ?? []} mine={session.my_booking?.seat_code ?? null} value={seat} onChange={(code) => dispatch({ type: 'pick', seat: code })} />
-            )}
-            {detail.data && tpl === 'seats' && (
-              <Seats3D seats={detail.data.seats ?? []} cols={detail.data.layout?.cols} taken={detail.data.taken_seats ?? []} mine={session.my_booking?.seat_code ?? null} value={seat} onChange={(code) => dispatch({ type: 'pick', seat: code })} />
-            )}
-            {detail.data && tpl === 'gym' && (
-              <Gym3D machines={gymMachines(detail.data.layout, detail.data.seats, (k) => t(`common:machineKinds.${k}`))} taken={detail.data.taken_seats ?? []} mine={session.my_booking?.seat_code ?? null} value={seat} onChange={(code) => dispatch({ type: 'pick', seat: code })} />
-            )}
+            {scheme(session.my_booking?.seat_code ?? null, seat, pick)}
             {needName && (
               <label className="team-name-field">
                 <span>{t('teamName.label', { code: teamOfSeat(seat) })}</span>

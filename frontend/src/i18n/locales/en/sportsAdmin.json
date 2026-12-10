@@ -31,7 +31,8 @@
     "sport": "Sport",
     "sports": {
       "football": "Football",
-      "volleyball": "Volleyball"
+      "volleyball": "Volleyball",
+      "basketball": "Basketball"
     },
     "kind": "Machine type",
     "machineNameOptional": "Label, optional",
@@ -53,7 +54,7 @@
     "preview3dSeats": "How the worker sees the hall",
     "preview3dSeatsHint": "Rows rise towards the back; the stage is in front of row 1.",
     "editor3d": "3D editor",
-    "editor3dHint": "Tap a team, seat or machine in 3D — the buttons over the scene change the layout.",
+    "editor3dHint": "The scheme is the editor: tap a place, a machine or the buttons over the scene — the worker sees the same.",
     "teamsExampleHint": "An example with {{count}} teams. The real layout comes from the section: its teams × players."
   },
   "templates": {
@@ -100,7 +101,8 @@
     "teamsOverField": "{{total}} players do not fit the field: {{capacity}} places",
     "teamsTotal": "Booking limit per session: {{total}} (the field holds up to {{capacity}})",
     "preview3d": "This is how a worker will see the field",
-    "teamsHint": "For a single session the instructor changes the teams on the session page."
+    "teamsHint": "For a single session the instructor changes the teams on the session page.",
+    "preview3dHall": "This is how a worker will see the hall"
   },
   "sessions": {
     "title": "Sessions",
