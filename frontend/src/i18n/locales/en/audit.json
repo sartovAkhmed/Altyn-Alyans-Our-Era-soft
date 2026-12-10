@@ -98,7 +98,12 @@
     "section__delete": "Section deleted",
     "scheduletemplate__create": "Schedule template created",
     "scheduletemplate__update": "Schedule template updated",
-    "scheduletemplate__delete": "Schedule template deleted"
+    "scheduletemplate__delete": "Schedule template deleted",
+    "bed__set_status": "Bed status changed",
+    "session__layout": "Session layout changed",
+    "session__team_name": "Team named",
+    "session__team_name_clear": "Team name removed",
+    "session__team_rename": "Team renamed"
   },
   "objects": {
     "stay": "Stay",
@@ -129,5 +134,14 @@
   "objectTypeAll": "All objects",
   "actionAll": "All actions",
   "subtitle": "Every change in the system: who, what and why. Click “Before → after” to see the fields.",
-  "objectIdHint": "e.g. 36"
+  "objectIdHint": "e.g. 36",
+  "verbs": {
+    "create": "created",
+    "update": "updated",
+    "delete": "deleted",
+    "set_status": "status changed",
+    "cancel": "cancelled",
+    "position": "moved"
+  },
+  "openOnMap": "Open on the floor map"
 }

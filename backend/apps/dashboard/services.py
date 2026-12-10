@@ -8,7 +8,7 @@ from django.db.models.functions import TruncWeek
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.audit.services import audit_dict, audit_queryset
+from apps.audit.services import audit_dicts, audit_queryset
 from apps.camps.models import Bed, Room
 from apps.core.exceptions import ServiceError
 from apps.core.permissions import camp_scope
@@ -180,7 +180,7 @@ def build_dashboard(user, params) -> dict:
         "arrivals_7d": arrivals_departures(on, ids),
         "pending": pending_decisions(ids),
         "sport_today": sport_today(on, ids),
-        "recent_audit": [audit_dict(a) for a in audit_queryset(user, {})[:10]],
+        "recent_audit": audit_dicts(audit_queryset(user, {})[:10]),
         "occupancy_30d": occupancy_forecast(on, ids),
         "sport_weekly": sport_weekly(on, ids),
         "import_funnel": import_funnel(on),

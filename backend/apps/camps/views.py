@@ -84,7 +84,7 @@ class RoomViewSet(StructureViewSet):
     model = Room
     serializer_class = RoomSerializer
     camp_path = "floor__building__camp"
-    filter_params = {"floor": "floor_id", "building": "floor__building_id", "camp": "floor__building__camp_id", "status": "status"}
+    filter_params = {"floor": "floor_id", "building": "floor__building_id", "camp": "floor__building__camp_id", "status": "status", "code": "code"}
 
     def get_queryset(self):
         return super().get_queryset().annotate(beds_total=Count("beds"))

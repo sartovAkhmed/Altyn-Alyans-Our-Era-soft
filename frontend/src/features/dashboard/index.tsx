@@ -5,7 +5,7 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieCh
 import { Card, ErrorBox, Loading, PageHeader, Select } from '@/brand/components'
 import { colors } from '@/brand/tokens'
 import { useAuth } from '@/app/auth'
-import { actionLabel, objectLabel } from '@/features/audit/codes'
+import { actionLabel, objectName } from '@/features/audit/codes'
 import { useCamps } from '@/features/structure/api'
 import { useDashboard } from './api'
 import { funnelRows, groupByCamp, noShowShare, shortDate } from './helpers'
@@ -24,6 +24,9 @@ export default function DashboardPage() {
   const { me } = useAuth()
   const how = useHowItWorks()
   const housing = me?.role === 'superadmin' || me?.role === 'commandant'
+  const sport = me?.role === 'superadmin' || me?.role === 'sport_admin'
+  // A card is a link only if the role may open the page behind it (HR has no housing pages).
+  const go = (path: string, allowed: boolean) => (allowed ? () => navigate(path) : undefined)
   const multiCamp = (camps.data?.length ?? 0) > 1
   const ns = d ? noShowShare(d.sport_weekly) : null
   const sportEmpty = !ns || ns.attended + ns.noShow === 0
@@ -79,9 +82,9 @@ export default function DashboardPage() {
                   <span className="night-stat-v">{totalBeds - totalTaken}</span>
                   <span className="night-stat-k">{t('freeNow')}</span>
                 </div>
-                <button type="button" className={`night-stat night-stat-link ${d.pending.total ? 'hot' : ''}`} onClick={() => navigate('/decisions')}>
+                <button type="button" className={`night-stat night-stat-link ${d.pending.total ? 'hot' : ''}`} onClick={go('/decisions', housing)} disabled={!housing}>
                   <span className="night-stat-v">{d.pending.total}</span>
-                  <span className="night-stat-k">{t('toDecide')} →</span>
+                  <span className="night-stat-k">{t('toDecide')}{housing && ' →'}</span>
                 </button>
               </div>
             </div>
@@ -93,7 +96,7 @@ export default function DashboardPage() {
                     <span className="night-camp-pct">{c.percent}%</span>
                   </div>
                   {c.buildings.map((b) => (
-                    <button type="button" key={b.building} className="night-row" onClick={() => setPreview({ campId: b.camp_id, code: b.building, occupied: b.occupied, beds: b.beds, free: b.free })} title={t('building3d.open', { code: b.building })}>
+                    <button type="button" key={b.building} className="night-row" disabled={!housing} onClick={() => setPreview({ campId: b.camp_id, code: b.building, occupied: b.occupied, beds: b.beds, free: b.free })} title={housing ? t('building3d.open', { code: b.building }) : undefined}>
                       <span className="night-row-name">{b.building}</span>
                       <span className="night-cells" aria-hidden>
                         {Array.from({ length: b.beds }, (_, k) => <i key={k} className={k < b.occupied ? 'on' : ''} />)}
@@ -108,14 +111,14 @@ export default function DashboardPage() {
             <div className="night-legend">
               <span aria-hidden><i className="on" />{t('legendTaken')}</span>
               <span aria-hidden><i />{t('legendFree')}</span>
-              <span className="night-legend-tip">{t('building3d.tip')}</span>
+              {housing && <span className="night-legend-tip">{t('building3d.tip')}</span>}
             </div>
           </section>
 
           {housing && !how.hidden && <HowItWorks onHide={how.hide} />}
 
           <div className="dash-grid">
-            <Card title={t('needsDecision')} onClick={() => navigate('/decisions')}>
+            <Card title={t('needsDecision')} onClick={go('/decisions', housing)}>
               {d.pending.total === 0 && <div className="text-norm">{t('nothingPending')}</div>}
               <div className="kv">
                 {Object.entries(d.pending.by_kind).map(([k, n]) => (
@@ -127,21 +130,28 @@ export default function DashboardPage() {
               </div>
             </Card>
 
-            <Card title={t('arrivals7d')} onClick={() => navigate('/timeline')}>
+            <Card title={t('arrivals7d')} onClick={go('/timeline', housing)}>
               <div className="kv">
+                <div className="kv-row kv-head">
+                  <span />
+                  <span className="flow">
+                    <span>{t('arrivals')}</span>
+                    <span>{t('departures')}</span>
+                  </span>
+                </div>
                 {d.arrivals_7d.map((r) => (
                   <div key={r.date} className="kv-row">
                     <span className="muted">{shortDate(r.date)}</span>
                     <span className="flow">
-                      <span className={r.arrivals ? '' : 'zero'}>{r.arrivals ? `+${r.arrivals}` : '0'}</span>
-                      <span className={r.departures ? '' : 'zero'}>{r.departures ? `−${r.departures}` : '0'}</span>
+                      <span className={r.arrivals ? '' : 'zero'}>{r.arrivals ? `+${r.arrivals}` : '–'}</span>
+                      <span className={r.departures ? '' : 'zero'}>{r.departures ? `−${r.departures}` : '–'}</span>
                     </span>
                   </div>
                 ))}
               </div>
             </Card>
 
-            <Card title={t('sportToday')} onClick={() => navigate('/sports')}>
+            <Card title={t('sportToday')} onClick={go('/sports', sport)}>
               {d.sport_today.length === 0 && <div className="muted">{t('noSport')}</div>}
               <div className="kv">
                 {d.sport_today.slice(0, 7).map((s) => (
@@ -154,13 +164,13 @@ export default function DashboardPage() {
               </div>
             </Card>
 
-            <Card className="span-all" title={t('recentAudit')} onClick={() => navigate('/audit')}>
+            <Card className="span-all" title={t('recentAudit')} onClick={go('/audit', housing)}>
               {d.recent_audit.slice(0, 6).map((a, i) => (
                 <div key={i} className="row" style={{ fontSize: 14, padding: '7px 0', borderBottom: '1px solid var(--c-gray-200)', alignItems: 'baseline', gap: 12 }}>
                   <span className="muted" style={{ width: 92, flex: 'none' }}>{new Date(a.at).toLocaleString(i18n.language, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                   <span className="grow" style={{ minWidth: 0 }}>
                     <span style={{ fontWeight: 500 }}>{actionLabel(a.action)}</span>
-                    <span className="muted"> · {objectLabel(a.object_type, a.object_id)}</span>
+                    <span className="muted"> · {objectName(a)}</span>
                   </span>
                   <span className="muted" style={{ whiteSpace: 'nowrap' }}>{a.actor_name ?? t('system')}</span>
                 </div>
@@ -170,7 +180,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="dash-charts">
-            <Card title={t('chartOccupancy30')} onClick={() => navigate('/timeline')}>
+            <Card title={t('chartOccupancy30')} onClick={go('/timeline', housing)}>
               <ResponsiveContainer width="100%" height={240}>
                 <AreaChart data={d.occupancy_30d.map((r) => ({ ...r, day: shortDate(r.date) }))}>
                   <CartesianGrid stroke={colors.gray200} vertical={false} />
@@ -184,7 +194,7 @@ export default function DashboardPage() {
               </ResponsiveContainer>
             </Card>
 
-            <Card title={t('chartArrivals')} onClick={() => navigate('/timeline')}>
+            <Card title={t('chartArrivals')} onClick={go('/timeline', housing)}>
               <ResponsiveContainer width="100%" height={240}>
                 <BarChart data={d.arrivals_7d.map((r) => ({ ...r, day: shortDate(r.date) }))}>
                   <CartesianGrid stroke={colors.gray200} vertical={false} />
@@ -198,7 +208,7 @@ export default function DashboardPage() {
               </ResponsiveContainer>
             </Card>
 
-            <Card title={t('chartSport')} onClick={() => navigate('/sports')}>
+            <Card title={t('chartSport')} onClick={go('/sports', sport)}>
               {sportEmpty ? empty(t('emptySport'), t('emptySportHint')) : <ResponsiveContainer width="100%" height={240}>
                 <BarChart data={d.sport_weekly.map((w) => ({ ...w, week: shortDate(w.week) }))}>
                   <CartesianGrid stroke={colors.gray200} vertical={false} />
@@ -213,7 +223,7 @@ export default function DashboardPage() {
             </Card>
 
             {!sportEmpty && (
-            <Card title={t('chartNoShow')} onClick={() => navigate('/sports')}>
+            <Card title={t('chartNoShow')} onClick={go('/sports', sport)}>
               {ns && !sportEmpty && (
                 <div style={{ position: 'relative' }}>
                   <ResponsiveContainer width="100%" height={240}>
@@ -232,7 +242,7 @@ export default function DashboardPage() {
             </Card>
             )}
 
-            <Card title={t('chartFunnel')} onClick={() => navigate('/imports')}>
+            <Card title={t('chartFunnel')} onClick={go('/imports', true)}>
               {funnelEmpty ? empty(t('emptyFunnel'), t('emptyFunnelHint')) : <ResponsiveContainer width="100%" height={240}>
                 <BarChart layout="vertical" data={funnelRows(d.import_funnel, { uploaded: t('uploaded'), allocated: t('allocated'), pending: t('pendingLabel') })}>
                   <CartesianGrid stroke={colors.gray200} vertical={false} />

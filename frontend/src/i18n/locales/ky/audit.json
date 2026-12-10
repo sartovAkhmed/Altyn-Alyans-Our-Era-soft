@@ -98,7 +98,12 @@
     "section__delete": "Секция өчүрүлдү",
     "scheduletemplate__create": "Жүгүртмө үлгүсү түзүлдү",
     "scheduletemplate__update": "Жүгүртмө үлгүсү өзгөртүлдү",
-    "scheduletemplate__delete": "Жүгүртмө үлгүсү өчүрүлдү"
+    "scheduletemplate__delete": "Жүгүртмө үлгүсү өчүрүлдү",
+    "bed__set_status": "Керебеттин абалы өзгөрдү",
+    "session__layout": "Сабактын схемасы өзгөрдү",
+    "session__team_name": "Командага ат берилди",
+    "session__team_name_clear": "Команданын аты алынды",
+    "session__team_rename": "Команданын аты өзгөрдү"
   },
   "objects": {
     "stay": "Жашоо",
@@ -129,5 +134,14 @@
   "objectTypeAll": "Бардык объекттер",
   "actionAll": "Бардык аракеттер",
   "subtitle": "Системадагы ар бир өзгөрүү: ким, эмне жана эмне үчүн. Талааларды көрүү үчүн «Болгон → болду» басыңыз.",
-  "objectIdHint": "мисалы, 36"
+  "objectIdHint": "мисалы, 36",
+  "verbs": {
+    "create": "түзүү",
+    "update": "өзгөртүү",
+    "delete": "өчүрүү",
+    "set_status": "абалын өзгөртүү",
+    "cancel": "жокко чыгаруу",
+    "position": "жылдыруу"
+  },
+  "openOnMap": "Кабат схемасында ачуу"
 }

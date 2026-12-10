@@ -30,3 +30,5 @@
 .dc-score b { font-weight: 500; font-size: 14px; min-width: 24px; }
 .dc-score span { flex: 1; height: 4px; border-radius: 2px; background: var(--c-gray-100); overflow: hidden; }
 .dc-score i { display: block; height: 100%; background: var(--c-norm); border-radius: 2px; }
+.dc-elsewhere { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--c-gray-200); font-size: 14px; }
+.dc-elsewhere .btn { gap: 8px; }

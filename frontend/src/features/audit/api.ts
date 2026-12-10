@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api } from '@/api/client'
+import type { ObjectRef } from './codes'
 
 export type AuditEntry = {
   id: number
@@ -13,6 +14,10 @@ export type AuditEntry = {
   after: unknown
   reason: string
   at: string
+  /** How people call the object ("П1-209-2", "Асанов Медер"); null when unknown. */
+  object_label?: string | null
+  /** Where to open it on the floor map. */
+  object_ref?: ObjectRef | null
 }
 
 export type AuditFilters = { object_type?: string; object_id?: string; actor?: string; action?: string; from?: string; to?: string; q?: string; page: number }

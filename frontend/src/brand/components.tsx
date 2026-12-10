@@ -62,7 +62,7 @@ export function ErrorBox({ error }: { error: unknown }) {
  * Forms and confirmations open in a sheet: a panel sliding in from the right on desktop
  * and from the bottom on phones. The page stays visible behind it; actions are pinned at the bottom.
  */
-export function Modal({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+export function Modal({ open, onClose, title, children, footer, wide, full }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean; /** Almost the whole screen: maps, pickers. */ full?: boolean }) {
   const { t } = useTranslation()
   const panel = useRef<HTMLDivElement>(null)
   // Callers pass a new onClose on every render; keep it in a ref so typing in a field
@@ -88,7 +88,7 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
   if (!open) return null
   return (
     <div className="sheet-backdrop" onMouseDown={onClose}>
-      <div ref={panel} tabIndex={-1} className={`sheet ${wide ? 'wide' : ''}`} onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
+      <div ref={panel} tabIndex={-1} className={`sheet ${wide ? 'wide' : ''} ${full ? 'full' : ''}`} onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
         <div className="sheet-grab" aria-hidden />
         <div className="sheet-head">
           <h2 className="sheet-title">{title}</h2>

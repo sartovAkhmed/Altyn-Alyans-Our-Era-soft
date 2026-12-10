@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { Button, Card, DateInput, EmptyState, ErrorBox, FeedDay, Field, groupByDay, Loading, PageHeader, Select, useDayLabel } from '@/brand/components'
 import { initials } from '@/features/housing-shared'
-import { PAGE_SIZE, useAudit } from './api'
-import { AUDIT_ACTIONS, AUDIT_OBJECTS, actionLabel, objectLabel } from './codes'
+import { PAGE_SIZE, useAudit, type AuditEntry } from './api'
+import { AUDIT_ACTIONS, AUDIT_OBJECTS, actionLabel, objectLabel, objectLink, objectName } from './codes'
 import { diffSnapshots, formatDiffValue } from './diff'
 
 export default function AuditPage() {
@@ -50,7 +51,7 @@ export default function AuditPage() {
                   <div className="feed-body">
                     <div className="feed-line">
                       <b>{actionLabel(e.action)}</b>
-                      <span className="feed-obj">{objectLabel(e.object_type, e.object_id)}</span>
+                      <ObjectChip entry={e} />
                     </div>
                     <div className="feed-sub">
                       {e.actor_name ?? t('system')}
@@ -94,5 +95,18 @@ function DiffView({ before, after }: { before: unknown; after: unknown }) {
         ))}
       </tbody>
     </table>
+  )
+}
+
+/** The object by its human name; objects that have a place in the camp open on the floor map. */
+function ObjectChip({ entry }: { entry: AuditEntry }) {
+  const { t } = useTranslation('audit')
+  const name = objectName(entry)
+  const to = objectLink(entry.object_ref)
+  if (!to) return <span className="feed-obj">{name}</span>
+  return (
+    <Link className="feed-obj feed-obj-link" to={to} title={t('openOnMap')}>
+      {name} →
+    </Link>
   )
 }

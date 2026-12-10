@@ -98,7 +98,12 @@
     "section__delete": "Удалена секция",
     "scheduletemplate__create": "Создан шаблон расписания",
     "scheduletemplate__update": "Изменён шаблон расписания",
-    "scheduletemplate__delete": "Удалён шаблон расписания"
+    "scheduletemplate__delete": "Удалён шаблон расписания",
+    "bed__set_status": "Изменён статус койки",
+    "session__layout": "Изменена схема занятия",
+    "session__team_name": "Команде дано название",
+    "session__team_name_clear": "Название команды снято",
+    "session__team_rename": "Команда переименована"
   },
   "objects": {
     "stay": "Проживание",
@@ -129,5 +134,14 @@
   "objectTypeAll": "Все объекты",
   "actionAll": "Все действия",
   "subtitle": "Каждое изменение в системе: кто, что и почему. Нажмите «Было → стало», чтобы увидеть поля до и после.",
-  "objectIdHint": "например, 36"
+  "objectIdHint": "например, 36",
+  "verbs": {
+    "create": "создание",
+    "update": "изменение",
+    "delete": "удаление",
+    "set_status": "изменение статуса",
+    "cancel": "отмена",
+    "position": "перемещение"
+  },
+  "openOnMap": "Открыть на схеме этажа"
 }

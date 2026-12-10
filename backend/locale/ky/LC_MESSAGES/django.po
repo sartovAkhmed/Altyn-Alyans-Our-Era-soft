@@ -926,3 +926,7 @@ msgid ""
 msgstr ""
 "Бул аянтчадагы секцияда %(total)s оюнчу бар: аянтчада орун андан аз боло "
 "албайт"
+
+#: sports/services.py
+msgid "Unknown sport for the field"
+msgstr "Талаа үчүн белгисиз спорт түрү"

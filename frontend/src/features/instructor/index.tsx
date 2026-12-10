@@ -10,7 +10,7 @@ import type { AdminSession, Roster, RosterBooking, Section } from '../sports-adm
 import { SessionLayoutPanel } from '../sports-admin/SessionLayoutPanel'
 import { teamLabel, teamOfSeat } from '../sports-worker/helpers'
 import { addDays, dayKey, formatDateTime, formatTime, todayKey } from '../sports-worker/format'
-import { attendanceState, changedItems, type Attendance } from './helpers'
+import { attendanceState, changedItems, sessionDay, type Attendance } from './helpers'
 
 function SessionsList() {
   const { t, i18n } = useTranslation('instructor')
@@ -38,8 +38,8 @@ function SessionsList() {
       <div className="grid-cards">
         {sessions.data?.map((s) => (
           <Link key={s.id} to={`session/${s.id}`} style={{ textDecoration: 'none' }}>
-            <Card className="card-link">
-              <div className="caps">{dayKey(s.starts_at) === from ? t('today') : formatDateTime(s.starts_at, i18n.language).split(',')[0]}</div>
+            <Card className={`card-link ${dayKey(s.starts_at) === from ? 'is-today' : ''}`}>
+              <div className="caps">{dayKey(s.starts_at) === from ? `${t('today')} · ${sessionDay(s.starts_at, i18n.language)}` : sessionDay(s.starts_at, i18n.language)}</div>
               <div style={{ fontSize: 22, fontWeight: 300 }}>{formatTime(s.starts_at, i18n.language)}–{formatTime(s.ends_at, i18n.language)}</div>
               <Badge tone={s.booked > 0 ? 'yellow' : undefined}>{t('booked', { booked: s.booked, capacity: s.capacity })}</Badge>
             </Card>

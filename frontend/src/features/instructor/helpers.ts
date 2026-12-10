@@ -23,3 +23,8 @@ export function changedItems(current: Record<number, string | null>, edits: Reco
     .filter(([id, v]) => current[Number(id)] !== v)
     .map(([id, v]) => ({ booking: Number(id), attendance: v }))
 }
+
+/** "чт, 17 дек." in camp time: the weekday matters more to an instructor than the month. */
+export function sessionDay(iso: string, lang = 'ru'): string {
+  return new Intl.DateTimeFormat(lang, { timeZone: 'Asia/Bishkek', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(iso))
+}

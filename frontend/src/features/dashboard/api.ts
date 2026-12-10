@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/api/client'
+import type { ObjectRef } from '@/features/audit/codes'
 
 export type AuditEntry = {
   id?: number
@@ -11,6 +12,8 @@ export type AuditEntry = {
   after?: unknown
   reason?: string
   at: string
+  object_label?: string | null
+  object_ref?: ObjectRef | null
 }
 
 export type DashboardData = {

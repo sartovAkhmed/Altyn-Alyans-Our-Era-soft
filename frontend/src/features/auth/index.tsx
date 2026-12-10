@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Button, ErrorBox, Field, Loading, Logo } from '@/brand/components'
 import { LangSwitcher } from '@/app/LangSwitcher'
 import { homeFor, useAuth, type LoginResponse } from '@/app/auth'
@@ -14,6 +14,7 @@ export default function AuthPage() {
   const { t } = useTranslation('auth')
   const { me, login } = useAuth()
   const navigate = useNavigate()
+  const from = (useLocation().state as { from?: string } | null)?.from
   const config = useAuthConfig()
   const demoUsers = useDemoUsers(!!config.data?.demo_login)
   const demo = useDemoLogin()
@@ -23,11 +24,13 @@ export default function AuthPage() {
   const [code, setCode] = useState('')
   const [gFail, setGFail] = useState(false)
 
-  if (me) return <Navigate to={homeFor(me.role)} replace />
+  // Back to the page that sent the person here; a page the role may not open forwards to its home.
+  const target = (role: LoginResponse['user']['role']) => (from && !from.startsWith('/login') ? from : homeFor(role))
+  if (me) return <Navigate to={target(me.role)} replace />
 
   const done = (resp: LoginResponse) => {
     login(resp)
-    navigate(homeFor(resp.user.role), { replace: true })
+    navigate(target(resp.user.role), { replace: true })
   }
 
   return (
