@@ -35,10 +35,12 @@
 
 ## Структура (camps)
 
-- CRUD `camps`, `buildings?camp=`, `floors?building=`, `rooms?floor=&building=&camp=`, `beds?room=`.
+- CRUD `camps`, `buildings?camp=`, `floors?building=`, `rooms?floor=&building=&camp=`, `beds?room=&code=` (`code` — точный код койки, чтобы показать её в 3D там, где известен только код).
 - `Room = {id, floor, code, capacity, status: "active|repair", plan_x, plan_y, plan_side, beds_count}`.
 - `PATCH rooms/{id}/position {plan_x, plan_y, plan_side}`.
 - `POST rooms/{id}/set-status {status, reason}` — перевод в ремонт отправляет текущих жильцов в «Требует решения».
+- `Bed = {id, room, code, number, partner_a, partner_b, status: "active|repair|broken"}`.
+- `POST beds/{id}/set-status {status, reason}` — койка на ремонт / сломана / снова работает (H5); жильцы неработающей койки уходят в «Требует решения».
 - Удаление здания/этажа/комнаты/койки, где кто-то живёт или есть будущее заселение → 409 `{code: "in_use"}`.
 - CRUD `building-departments` — соответствие корпус → подразделения (S1).
 - `GET floors/{id}/map?date=YYYY-MM-DD` (housing). `booked` — койка сегодня свободна, но есть будущее заселение; `pending` — текущее проживание ещё не подтверждено комендантом:
@@ -47,13 +49,13 @@
    "date": "2026-12-12",
    "rooms": [{"id", "code", "capacity", "status", "plan_x", "plan_y", "plan_side", "shift": "DAY|NIGHT|null",
               "beds": [{"id", "code", "number", "state": "free|occupied|partner_away|guest|repair",
-                        "booked": false, "pending": false,
+                        "status": "active|repair|broken", "booked": false, "pending": false,
                         "is_assigned": true,
                         "partners": [Person, Person],
                         "stay": {"id", "status": "proposed|confirmed", "date_from", "date_to", "person": Person} | null,
                         "next_stay": {...} | null}]}]}
   ```
-  `state`: `free` — свободна; `occupied` — занята; `partner_away` — закреплена, но на дату никого (сменщик дома); `guest` — живёт гость; `repair` — комната на ремонте.
+  `state`: `free` — свободна; `occupied` — занята; `partner_away` — закреплена, но на дату никого (сменщик дома); `guest` — живёт гость; `repair` — комната или сама койка не работает (`status` койки уточняет: `repair` — ремонт, `broken` — сломана).
 
 ## Сотрудники (staff)
 
@@ -115,12 +117,14 @@
   `[{id, section: {id, name, activity_type, layout_template, instructor_name}, object: {id, name}, starts_at, ends_at, capacity, booked, free,
      my_booking: {id, status, seat_code}|null, can_book: bool, block: {rule_code, text}|null, warning: {rule_code: "SP7", text}|null, interested: bool}]`.
 - `GET sessions?section=&from=&to=` (админ), `GET sessions/{id}` → + `layout`, занятые места `taken_seats`.
-- `POST bookings {session, seat_code?}` → `Booking {id, session, status, seat_code, warning}`; мест нет → 409 `SP3`.
+- `POST bookings {session, seat_code?, team_name?}` → `Booking {id, session, status, seat_code, warning}`; мест нет → 409 `SP3`. Запись в пустую команду без `team_name` → `SP19`.
+- `PUT sessions/{id}/layout {layout?, capacity?, dry_run?, reason?}` (инструктор секции, админ спорта, SP20) → `{session: SessionDetail, check: {capacity, booked, seats}, saved: bool}`. `layout` — схема как у объекта (для «Карточек» не нужна, передаётся `capacity`). `dry_run: true` — только проверка правил, без сохранения. Нарушение → 409 `SP20` с `params.seats` (места с записями).
+- `POST sessions/{id}/team-name {team, name}` (инструктор секции, админ спорта, SP19) → `SessionDetail`. Пустую команду назвать нельзя → `SP19`.
 - `POST bookings/recurring {section, weekdays: [1,3], until?}` → `{created: [Booking], failed: [{session_id, starts_at, rule_code, text}]}` (SP17).
 - `DELETE bookings/{id}` (вахтовик, SP8) или `POST bookings/{id}/cancel {reason}` (админ после окна, SP9).
 - `GET bookings/my` → мои записи.
 - `POST interests {session}` (SP10). 
-- `POST bookings/sync {items: [{client_id, session, seat_code?, created_at}]}` → `{results: [{client_id, status: "booked|rejected", booking?, rule_code?, text?}]}` (SP18).
+- `POST bookings/sync {items: [{client_id, session, seat_code?, team_name?, created_at}]}` → `{results: [{client_id, status: "booked|rejected", booking?, rule_code?, text?}]}` (SP18).
 - `GET sessions/{id}/roster` (инструктор) → `{session, bookings: [{id, user, full_name, room_code, attendance}], interested: [...]}`; `POST sessions/{id}/attendance {items: [{booking, attendance: "attended|no_show"}], reason?}` (SP13).
 - `GET my/bed` (вахтовик/гость) → `{stay: Stay|null, next_stay: Stay|null, partner: Person|null, roommates: [Person]}`.
 - `GET my/floor` (вахтовик/гость) → карта этажа своей текущей (или ближайшей) койки в формате `floors/{id}/map`, но обезличенная: у коек только `state`, `code`, `booked`, `pending` и `mine`, без людей и проживаний; плюс `my_bed_id`, `my_room_id`. Нет койки → `{floor: null, rooms: [], my_bed_id: null, my_room_id: null}`.
@@ -179,11 +183,11 @@
 - Комендант применяет только строки своего лагеря; партия становится `applied`, когда обработаны все лагеря.
 
 ### Спорт
-- Поля: `cancel_window_minutes`; шаблон расписания `{section, weekday (0 = пн), start, end}`; секция `{sport_object, activity_type, name, instructor, instructor_name, capacity_override, cancel_window_minutes}`.
-- Схема объекта (`layout`): места `{seats: [{code}]}`; команды `{teams: [{code, size}]}`, коды мест `A-3`; тренажёры `{machines: [{code, name}]}`; карточки — лимит `capacity`.
-- `GET sessions/{id}` дополнительно: `layout_template`, `seats`, `taken_seats`. Пустой `seat_code` — место назначается автоматически; для команд можно передать только код команды.
+- Поля: `cancel_window_minutes`; шаблон расписания `{section, weekday (0 = пн), start, end}`; секция `{sport_object, activity_type, name, instructor, instructor_name, capacity_override, cancel_window_minutes, teams_count, team_size}`; `teams_count` и `team_size` обязательны для объекта «Поле с командами» (SP21), лимит секции = `teams_count × team_size` ≤ `capacity` объекта.
+- Схема объекта (`layout`): места `{seats: [{code}]}`; поле с командами — у объекта только `{sport: football|volleyball}` и `capacity` (вместимость площадки), команды `{teams: [{code, size}]}` строятся из секции (`T1`…`Tn`, коды мест `T1-3`, SP21) и могут быть изменены в занятии (SP20); тренажёры `{machines: [{code, name}]}`; карточки — лимит `capacity`.
+- `GET sessions/{id}` дополнительно: `layout_template`, `seats`, `taken_seats`, `team_names: {код команды: название}`, `layout_overridden` (у занятия своя схема, SP20); `layout` и `seats` — уже с учётом схемы занятия. В `GET sessions/{id}/roster` — `team_names`; в `GET bookings/my` — `team_name` записи. Пустой `seat_code` — место назначается автоматически; для команд можно передать только код команды.
 - `POST bookings` для админа спорта принимает `user` и `reason`. Запись после начала занятия — 409 `SP9` c `params.code = "closed"`; отменённое занятие — `rule_code: "cancelled"`.
-- `POST bookings/recurring {section, weekdays: [0..6], template?, until?}`; `until` по умолчанию — конец текущего или следующего проживания.
+- `POST bookings/recurring {section, weekdays: [0..6], template?, until?, team_name?}`; `until` по умолчанию — конец текущего или следующего проживания.
 - `GET bookings/my?active=1&from=` — элементы с `session_info` (в т. ч. `cancel_window_minutes`). Статусы записи: `booked|pending|cancelled|rejected`, посещение — отдельное поле `attendance: attended|no_show|""`.
 - `PATCH sessions/{id}` → `{session, affected: [{user, seat_code, ...}]}`.
 - Дополнительно: `POST sessions/{id}/cancel {reason}`, `GET interests`, `DELETE interests/{session_id}`, `GET notifications/unread-count`, `?kind=&limit=` для уведомлений.

@@ -4,6 +4,7 @@ import { Badge, Button, ErrorBox, Field, Modal, Select } from '@/brand/component
 import { useCamps, useDepartments } from '@/features/structure/api'
 import { useDeactivate, useLinkEmail, useSaveEmployee, type Employee, type EmployeeInput } from './api'
 import { overriddenFields } from './helpers'
+import { Bed3DButton } from '@/features/housing-shared'
 
 export function EmployeeModal({ employee, onClose }: { employee: Employee | null; onClose: () => void }) {
   const { t } = useTranslation('staff')
@@ -35,7 +36,7 @@ export function EmployeeModal({ employee, onClose }: { employee: Employee | null
       )}
       {employee && (
         <div className="sheet-summary">
-          <div><span>{t('bed')}:</span> {employee.bed_code ?? '—'}</div>
+          <div><span>{t('bed')}:</span> {employee.bed_code ?? '—'} <Bed3DButton code={employee.bed_code} /></div>
           <div><span>{t('partner')}:</span> {employee.partner ? `${employee.partner.full_name} (${employee.partner.tab_number})` : '—'}</div>
         </div>
       )}

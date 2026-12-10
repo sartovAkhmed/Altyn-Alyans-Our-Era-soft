@@ -54,6 +54,10 @@ OFFLINE_MAX_AGE = timedelta(days=7)
 
 DEFAULT_WEEKS = 4
 
+# SP21: limits of a section with teams (the 3D field has at most 14 lockers in a team room).
+MAX_TEAMS = 16
+MAX_TEAM_SIZE = 14
+
 
 # ---------------------------------------------------------------- time helpers
 
@@ -226,11 +230,62 @@ def layout_capacity(obj: SportObject) -> int:
     return len(slots) if slots else obj.capacity
 
 
+def teams_layout(teams_count: int, team_size: int) -> list[dict]:
+    """SP21: teams T1..Tn of equal size, as the section defines them."""
+    return [{"code": f"T{i}", "size": int(team_size)} for i in range(1, int(teams_count) + 1)]
+
+
+def section_has_teams(section: Section) -> bool:
+    return (section.sport_object.layout_template == LayoutTemplate.TEAMS and bool(section.teams_count)
+            and bool(section.team_size))
+
+
+def section_layout(section: Section) -> dict:
+    """SP21: the object's layout with the section's teams (field with teams); other templates - the object's layout."""
+    obj = section.sport_object
+    layout = dict(obj.layout or {})
+    if section_has_teams(section):
+        layout["teams"] = teams_layout(section.teams_count, section.team_size)
+    return layout
+
+
 def section_capacity(section: Section) -> int:
+    if section_has_teams(section):
+        return int(section.teams_count) * int(section.team_size)  # SP21
     base = layout_capacity(section.sport_object)
     if section.capacity_override:
         return min(section.capacity_override, base) if layout_slots(section.sport_object) else section.capacity_override
     return base
+
+
+def session_layout(session: Session) -> dict:
+    """SP20: the session's own layout, or the section's one (SP21)."""
+    if session.layout is not None:
+        return session.layout
+    return section_layout(session.section)
+
+
+def _session_probe(session: Session) -> SportObject:
+    obj = session.section.sport_object
+    return SportObject(layout_template=obj.layout_template, layout=session_layout(session), capacity=session.capacity)
+
+
+def session_slots(session: Session) -> list[str] | None:
+    return layout_slots(_session_probe(session))
+
+
+def session_team_codes(session: Session) -> list[str]:
+    return team_codes(_session_probe(session))
+
+
+def team_of(session: Session, seat_code: str) -> str | None:
+    """Team code of a team seat code ("A-3" -> "A"); None outside the teams template."""
+    if not seat_code:
+        return None
+    for code in session_team_codes(session):
+        if seat_code.startswith(f"{code}-"):
+            return code
+    return None
 
 
 def active_count(session) -> int:
@@ -242,13 +297,12 @@ def taken_seats(session) -> list[str]:
 
 
 def _resolve_seat(session: Session, seat_code: str) -> str:
-    obj = session.section.sport_object
-    slots = layout_slots(obj)
+    slots = session_slots(session)
     if not slots:
         return ""
     taken = set(taken_seats(session))
     seat_code = (seat_code or "").strip()
-    teams = team_codes(obj)
+    teams = session_team_codes(session)
     if seat_code and seat_code in teams:
         candidates = [s for s in slots if s.startswith(f"{seat_code}-")]
     elif seat_code:
@@ -479,10 +533,42 @@ def _sync_future_capacity(section_qs, actor, reason: str):
     now = timezone.now()
     for section in section_qs.select_related("sport_object"):
         cap = section_capacity(section)
-        n = Session.objects.filter(section=section, starts_at__gt=now).exclude(capacity=cap).update(capacity=cap)
+        # Sessions with their own layout (SP20) keep their capacity.
+        n = (Session.objects.filter(section=section, starts_at__gt=now, layout__isnull=True).exclude(capacity=cap)
+             .update(capacity=cap))
         if n:
             log_action(actor, "sessions.capacity_sync", section, after={"capacity": cap, "sessions": n}, reason=reason,
                        camp=section.sport_object.camp_id)
+
+
+def _check_section_teams(instance: Section, data: dict, creating: bool) -> None:
+    """SP21: a section on a field with teams sets teams x players; it fits the field and keeps booked places."""
+    obj = data.get("sport_object") or (instance.sport_object if instance.sport_object_id else None)
+    if obj is None or obj.layout_template != LayoutTemplate.TEAMS:
+        data["teams_count"] = data["team_size"] = None
+        return
+    n = data.get("teams_count", instance.teams_count)
+    size = data.get("team_size", instance.team_size)
+    if not n or not size:
+        raise RuleViolation("SP21", _("Set the number of teams and players in a team"), params={"field": "teams"})
+    n, size = int(n), int(size)
+    if not 1 <= n <= MAX_TEAMS or not 1 <= size <= MAX_TEAM_SIZE:
+        raise RuleViolation("SP21", _("Teams: from 1 to %(teams)s, players in a team: from 1 to %(size)s")
+                            % {"teams": MAX_TEAMS, "size": MAX_TEAM_SIZE}, params={"max_teams": MAX_TEAMS, "max_size": MAX_TEAM_SIZE})
+    if n * size > obj.capacity:
+        raise RuleViolation("SP21", _("%(teams)s teams of %(size)s players (%(total)s) do not fit the field: %(capacity)s places")
+                            % {"teams": n, "size": size, "total": n * size, "capacity": obj.capacity},
+                            params={"total": n * size, "capacity": obj.capacity})
+    if creating:
+        return
+    slots = {f"T{i}-{p}" for i in range(1, n + 1) for p in range(1, size + 1)}
+    lost = sorted(set(Booking.objects.filter(
+        status__in=ACTIVE_STATUSES, session__section=instance, session__starts_at__gt=timezone.now(),
+        session__layout__isnull=True,
+    ).exclude(seat_code="").values_list("seat_code", flat=True)) - slots)
+    if lost:
+        raise RuleViolation("SP21", _("Somebody is booked on a place you remove: %(seats)s") % {"seats": ", ".join(lost)},
+                            params={"seats": lost})
 
 
 @transaction.atomic
@@ -497,10 +583,15 @@ def save_entity(actor, model, data: dict, instance=None):
     if model is SportObject:
         template = data.get("layout_template", instance.layout_template)
         layout = data.get("layout", instance.layout)
+        if template == LayoutTemplate.TEAMS and isinstance(layout, dict):
+            # SP21: the object is only the field; teams come from its sections.
+            layout = data["layout"] = {k: v for k, v in layout.items() if k != "teams"}
         validate_layout(template, layout)
         layout_changed = not creating and (template != instance.layout_template or layout != instance.layout)
         if layout_changed and has_future_bookings(section__sport_object=instance):
             raise RuleViolation("SP16", _("The layout can be changed only while nobody is booked for future sessions"))
+    if model is Section:
+        _check_section_teams(instance, data, creating)
     if model is ScheduleTemplate:
         weekday = data.get("weekday", instance.weekday)
         if weekday is None or not 0 <= int(weekday) <= 6:
@@ -517,6 +608,14 @@ def save_entity(actor, model, data: dict, instance=None):
         slots = layout_slots(instance)
         if slots:
             instance.capacity = len(slots)
+        if not instance.capacity or instance.capacity < 1:
+            raise ServiceError(_("Capacity must be positive"), code="invalid")
+        if instance.pk and instance.layout_template == LayoutTemplate.TEAMS:
+            need = max((s.teams_count * s.team_size for s in Section.objects.filter(
+                sport_object=instance, teams_count__isnull=False, team_size__isnull=False)), default=0)
+            if need > instance.capacity:
+                raise RuleViolation("SP21", _("A section of this field has %(total)s players: the field cannot have fewer places")
+                                    % {"total": need}, params={"total": need, "capacity": instance.capacity})
     instance.save()
     log_action(actor, f"{model._meta.model_name}.{'create' if creating else 'update'}", instance, before=before,
                after=snapshot(instance), camp=_camp_of(instance))
@@ -586,7 +685,7 @@ def update_session(session_id, actor, *, capacity=None, starts_at=None, ends_at=
     if capacity is not None and capacity != session.capacity:
         if capacity < 1:
             raise ServiceError(_("Capacity must be positive"), code="invalid")
-        slots = layout_slots(session.section.sport_object)
+        slots = session_slots(session)
         if slots and capacity > len(slots):
             raise ServiceError(_("Capacity cannot exceed the number of seats in the layout"), code="invalid",
                                params={"seats": len(slots)})
@@ -641,6 +740,114 @@ def cancel_session(session_id, actor, reason: str):
     return session
 
 
+# ---------------------------------------------------------------- per-session layout (SP20) and team names (SP19)
+
+TEAM_NAME_MAX = 30
+
+
+def can_staff_session(actor, session: Session) -> bool:
+    """Instructor of the section or sport admin of the camp."""
+    return can_admin_camp(actor, session.section.sport_object.camp_id) or session.section.instructor_id == actor.pk
+
+
+def _ensure_staff(actor, session: Session):
+    if not can_staff_session(actor, session):
+        raise ServiceError(_("Session not found"), code="not_found", status_code=status.HTTP_404_NOT_FOUND)
+
+
+def clean_team_name(name) -> str:
+    """SP19: required, whitespace collapsed, at most TEAM_NAME_MAX characters."""
+    name = " ".join(str(name or "").split())
+    if not name:
+        raise RuleViolation("SP19", _("Name the team: you are the first player in it"), params={"code": "team_name_required"})
+    if len(name) > TEAM_NAME_MAX:
+        raise RuleViolation("SP19", _("The team name is too long: at most %(max)s characters") % {"max": TEAM_NAME_MAX},
+                            params={"code": "team_name_too_long", "max": TEAM_NAME_MAX})
+    return name
+
+
+def team_is_empty(session: Session, team: str) -> bool:
+    return not any(s.startswith(f"{team}-") for s in taken_seats(session))
+
+
+def _set_team_names(session: Session, names: dict, actor, action: str, reason: str = ""):
+    before = dict(session.team_names or {})
+    if names == before:
+        return
+    session.team_names = names
+    session.save(update_fields=["team_names"])
+    log_action(actor, action, session, before={"team_names": before}, after={"team_names": names}, reason=reason,
+               camp=session.section.sport_object.camp_id)
+
+
+@transaction.atomic
+def rename_team(session_id, actor, team: str, name: str) -> Session:
+    """SP19: the instructor or a sport admin renames a team that has players."""
+    session = _lock_session(session_id)
+    _ensure_staff(actor, session)
+    team = str(team or "")
+    if team not in session_team_codes(session):
+        raise ServiceError(_("No such team in the layout"), code="invalid_team", params={"team": team})
+    if team_is_empty(session, team):
+        raise RuleViolation("SP19", _("An empty team has no name: the first player names it"), params={"team": team})
+    name = clean_team_name(name)
+    _set_team_names(session, {**(session.team_names or {}), team: name}, actor, "session.team_rename")
+    return session
+
+
+@transaction.atomic
+def set_session_layout(session_id, actor, *, layout=None, capacity=None, dry_run: bool = False, reason: str = ""):
+    """SP20: change the layout of one session. Returns (session, check). With dry_run nothing is saved.
+
+    Capacity = number of places in the new layout (cards: the given number). A place with a booking cannot be removed
+    and there cannot be fewer places than bookings.
+    """
+    session = _lock_session(session_id)
+    _ensure_staff(actor, session)
+    if session.is_cancelled:
+        raise RuleViolation("cancelled", _("This session is cancelled"))
+    if session.ends_at <= timezone.now():
+        raise RuleViolation("SP20", _("The session is over: its layout cannot be changed"), params={"code": "closed"})
+    obj = session.section.sport_object
+    template = obj.layout_template
+    booked = list(session.bookings.filter(status__in=ACTIVE_STATUSES).values_list("seat_code", flat=True))
+    params = {"booked": len(booked)}
+    if template == LayoutTemplate.CARDS:
+        if capacity is None or int(capacity) < 1:
+            raise ServiceError(_("Capacity must be positive"), code="invalid")
+        new_layout, new_capacity, seats = None, int(capacity), int(capacity)
+    else:
+        if not isinstance(layout, dict):
+            raise ServiceError(_("Layout must be an object"), code="invalid_layout")
+        validate_layout(template, layout)
+        slots = layout_slots(SportObject(layout_template=template, layout=layout)) or []
+        if not slots:
+            raise ServiceError(_("The layout must have at least one place"), code="invalid_layout")
+        removed = sorted({s for s in booked if s and s not in slots})
+        if removed:
+            raise RuleViolation("SP20", _("Somebody is booked on a place you remove: %(seats)s") % {"seats": ", ".join(removed)},
+                                params={**params, "seats": removed})
+        new_layout = None if layout == section_layout(session.section) else layout
+        new_capacity = seats = len(slots)
+    if new_capacity < len(booked):
+        raise RuleViolation("SP20", _("There cannot be fewer places (%(capacity)s) than bookings (%(booked)s)")
+                            % {"capacity": new_capacity, "booked": len(booked)}, params={**params, "capacity": new_capacity})
+    check = {"capacity": new_capacity, "booked": len(booked), "seats": seats}
+    if dry_run:
+        return session, check
+    fields = ["layout", "capacity", "team_names", "version"]
+    before = snapshot(session, fields)
+    session.layout = new_layout
+    session.capacity = new_capacity
+    codes = set(session_team_codes(session))
+    session.team_names = {k: v for k, v in (session.team_names or {}).items() if k in codes}
+    session.version += 1
+    session.save(update_fields=fields)
+    log_action(actor, "session.layout", session, before=before, after=snapshot(session, fields), reason=reason,
+               camp=obj.camp_id)
+    return session, check
+
+
 # ---------------------------------------------------------------- booking (SP1..SP7, SP9, SP14)
 
 
@@ -649,8 +856,11 @@ def _lock_user(user) -> User:
 
 
 def book(user, session_id, seat_code: str = "", *, actor=None, reason: str = "", offline: bool = False,
-         client_id: str = "", created_at: datetime | None = None) -> Booking:
-    """Book `user` on a session. Capacity is checked under a row lock on the session (SP3)."""
+         client_id: str = "", created_at: datetime | None = None, team_name: str = "") -> Booking:
+    """Book `user` on a session. Capacity is checked under a row lock on the session (SP3).
+
+    SP19: joining an empty team requires `team_name`; it is stored in the same transaction.
+    """
     actor = actor or user
     on_behalf = actor.pk != user.pk
     if on_behalf and not is_sport_admin(actor):
@@ -677,6 +887,8 @@ def book(user, session_id, seat_code: str = "", *, actor=None, reason: str = "",
         if violation:
             raise violation
         seat = _resolve_seat(session, seat_code)
+        team = team_of(session, seat)
+        new_team_name = clean_team_name(team_name) if team and team_is_empty(session, team) else None
         try:
             with transaction.atomic():
                 booking = Booking.objects.create(
@@ -689,6 +901,8 @@ def book(user, session_id, seat_code: str = "", *, actor=None, reason: str = "",
         Interest.objects.filter(session=session, user=user).delete()
         log_action(actor, "booking.create", booking, after=snapshot(booking), reason=reason,
                    camp=session.section.sport_object.camp_id)
+        if new_team_name:
+            _set_team_names(session, {**(session.team_names or {}), team: new_team_name}, actor, "session.team_name")
     booking.warning_data = warning
     return booking
 
@@ -727,6 +941,10 @@ def _do_cancel(booking: Booking, session: Session, actor, reason: str, action: s
     booking.save(update_fields=["status", "cancelled_at", "cancel_reason"])
     log_action(actor, action, booking, before=before, after=snapshot(booking, ["status", "cancel_reason"]), reason=reason,
                camp=session.section.sport_object.camp_id)
+    team = team_of(session, booking.seat_code)
+    names = session.team_names or {}
+    if team and team in names and team_is_empty(session, team):  # SP19: an empty team loses its name
+        _set_team_names(session, {k: v for k, v in names.items() if k != team}, actor, "session.team_name_clear", reason="SP19")
     if was_full and session.starts_at > now and not session.is_cancelled:
         _notify_seat_freed(session)
     return booking
@@ -797,7 +1015,7 @@ def stay_end_for(user, from_day: date) -> date | None:
     return candidates[0][1] if candidates else None
 
 
-def book_recurring(user, section_id, weekdays, until: date | None = None, template_id=None) -> dict:
+def book_recurring(user, section_id, weekdays, until: date | None = None, template_id=None, team_name: str = "") -> dict:
     """SP17: each session is checked separately; failures are returned as a list."""
     try:
         section = Section.objects.select_related("sport_object").get(pk=section_id)
@@ -822,7 +1040,7 @@ def book_recurring(user, section_id, weekdays, until: date | None = None, templa
         if local_date(s.starts_at).weekday() not in weekdays:
             continue
         try:
-            created.append(book(user, s.pk))
+            created.append(book(user, s.pk, team_name=team_name))
         except RuleViolation as e:
             failed.append({"session_id": s.pk, "starts_at": s.starts_at, "rule_code": e.rule_code, "text": e.message})
         except ServiceError as e:
@@ -848,7 +1066,7 @@ def sync_offline(user, items) -> list[dict]:
         session_id = item.get("session")
         try:
             booking = book(user, session_id, item.get("seat_code") or "", offline=True, client_id=client_id,
-                           created_at=item.get("created_at"))
+                           created_at=item.get("created_at"), team_name=item.get("team_name") or "")
             results.append(_sync_result(booking))
         except (RuleViolation, ServiceError) as e:
             code = getattr(e, "rule_code", None) or getattr(e, "code", "invalid")
@@ -1056,6 +1274,7 @@ def roster(session: Session) -> dict:
     interests = list(session.interests.select_related("user__employee", "user__guest_booking"))
     rooms = room_codes_for([b.user for b in bookings] + [i.user for i in interests], local_date(session.starts_at))
     return {
+        "team_names": session.team_names or {},
         "bookings": [
             {"id": b.pk, "user": b.user_id, "full_name": person_name(b.user), "room_code": rooms.get(b.user_id, ""),
              "seat_code": b.seat_code, "status": b.status, "attendance": b.attendance}

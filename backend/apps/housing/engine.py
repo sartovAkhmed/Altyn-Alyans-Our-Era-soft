@@ -52,7 +52,7 @@ class BedIn:
     room_id: int
     room_code: str
     room_capacity: int
-    room_active: bool
+    room_active: bool  # room and the bed itself are in service (H5)
     floor_id: int
     floor_is_female: bool
     building_id: int
@@ -60,6 +60,7 @@ class BedIn:
     camp_id: int
     partner_ids: tuple[int, ...] = ()  # employee ids of the assigned shift pair
     partner_shifts: tuple[str, ...] = ()
+    bed_active: bool = True  # H5 for a single bed (repair / broken)
 
     @property
     def is_assigned(self) -> bool:
@@ -283,7 +284,7 @@ def _max_concurrent(stays, date_from, date_to) -> int:
 def _own_free_bed(person: PersonIn, date_from, date_to, ctx: Context, ignore: frozenset) -> BedIn | None:
     for bed_id in sorted(person.own_bed_ids, key=lambda i: ctx.beds[i].code if i in ctx.beds else ""):
         bed = ctx.beds.get(bed_id)
-        if bed is None or not bed.room_active:
+        if bed is None or not bed.room_active or not bed.bed_active:
             continue
         busy = any(
             s.id not in ignore and s.person_key != person.key and overlaps(s.date_from, s.date_to, date_from, date_to)
@@ -309,9 +310,11 @@ def check_bed(person: PersonIn, bed: BedIn, date_from: date, date_to: date, ctx:
         v.append(Msg("H4", "H4_female", {"bed": bed.code}))
     elif person.sex != FEMALE and bed.floor_is_female:
         v.append(Msg("H4", "H4_male", {"bed": bed.code}))
-    # H5: room under repair
+    # H5: room or the bed itself under repair / broken
     if not bed.room_active:
         v.append(Msg("H5", "H5", {"room": bed.room_code}))
+    elif not bed.bed_active:
+        v.append(Msg("H5", "H5_bed", {"bed": bed.code}))
     # H7: no overlapping stays on the bed
     for s in ctx.stays_by_bed.get(bed.id, ()):
         if s.id in ignore or s.person_key == person.key:

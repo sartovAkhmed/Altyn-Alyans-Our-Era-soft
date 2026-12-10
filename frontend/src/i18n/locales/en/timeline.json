@@ -27,5 +27,30 @@
       "total": "Total"
     }
   },
-  "femaleShort": "female floor"
+  "prev": "Back",
+  "next": "Forward",
+  "periodLabel": "Period",
+  "zoomLabel": "Zoom",
+  "filterLabel": "Which beds to show",
+  "period": {
+    "d7": "Week",
+    "d14": "2 weeks",
+    "d30": "Month",
+    "d90": "3 months"
+  },
+  "filter": {
+    "all": "All",
+    "free": "Has free days",
+    "full": "Busy all period"
+  },
+  "freeRow": "Free",
+  "freeHintRow": "How many beds are free on this day",
+  "freeHint_one": "{{count}} free bed",
+  "freeHint_other": "{{count}} free beds",
+  "freeDaysShort": "free",
+  "freeDaysColumn": "Free days of the bed in the period",
+  "freeDaysHint_one": "Free {{count}} day in the period",
+  "freeDaysHint_other": "Free {{count}} days in the period",
+  "cellHint": "Empty cell — open the bed on that date",
+  "femaleShort": "Female floor"
 }

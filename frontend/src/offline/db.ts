@@ -7,6 +7,8 @@ export type QueueItem = {
   client_id: string
   session: number
   seat_code?: string | null
+  /** SP19: name for an empty team, given by its first player. */
+  team_name?: string | null
   created_at: string
   status: QueueStatus
   rule_code?: string | null

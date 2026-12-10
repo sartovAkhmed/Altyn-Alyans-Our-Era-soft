@@ -134,3 +134,47 @@
 .d3-found-bed { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px 0 5px; border: 1px solid var(--c-gray-200); border-radius: var(--r-pill); background: var(--c-white); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
 .d3-found-bed:hover:not(:disabled) { border-color: var(--c-black); }
 .d3-found-bed:disabled { cursor: default; }
+
+/* «Весь лагерь»: list of buildings next to the camp scene, legend at the bottom of the stage. */
+.d3-camp-list { display: flex; flex-direction: column; gap: 8px; padding: 20px; }
+.d3-camp-list p { margin: 0 0 8px; font-size: 14px; }
+.d3-camp-row { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: var(--c-gray-100); border-radius: var(--r-md); padding: 12px 14px; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: background .15s, box-shadow .15s; }
+.d3-camp-row:hover, .d3-camp-row.hot { background: var(--c-yellow-soft); box-shadow: inset 0 0 0 1.5px var(--c-orange); }
+.d3-camp-row .grow { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.d3-camp-code { font-size: 22px; font-weight: 300; min-width: 44px; }
+.d3-camp-bar { display: block; height: 6px; border-radius: 3px; background: var(--c-gray-200); overflow: hidden; }
+.d3-camp-bar > span { display: block; height: 100%; background: var(--c-yellow); border-radius: 3px; }
+.d3-camp-legend { position: absolute; left: 24px; right: 80px; bottom: 20px; display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; background: color-mix(in srgb, var(--c-white) 88%, transparent); padding: 10px 14px; border-radius: var(--r-md); pointer-events: none; }
+.d3-camp-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Editing the building in 3D */
+.d3-edit-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: var(--r-md); background: var(--c-yellow-soft); box-shadow: inset 0 0 0 1.5px var(--c-yellow); }
+.d3-edit-tag { color: var(--c-orange); margin-right: 4px; }
+.d3-edit-bar .alert { flex-basis: 100%; margin: 0; }
+.d3-room-edit { display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--c-gray-200); background: var(--c-yellow-soft); }
+.d3-room-edit-beds { display: flex; align-items: center; gap: 12px; }
+.d3-room-edit-count { font-size: 28px; min-width: 32px; text-align: center; }
+
+/* Structure editing in 3D: rule check before confirm, bed status */
+.d3-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.d3-check { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 1.35; }
+.d3-check-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex: none; background: var(--c-norm); }
+.d3-check.warn .d3-check-dot { background: var(--c-orange); }
+.d3-check.block .d3-check-dot { background: var(--c-alarm); }
+.d3-check.block { color: var(--c-alarm); }
+.d3-check-rule { flex: none; font-size: 11px; font-weight: 500; padding: 1px 6px; border-radius: var(--r-sm); background: var(--c-dark); color: var(--c-white); }
+.d3-edit-field { display: inline-flex; align-items: center; gap: 6px; }
+.d3-edit-num { width: 72px; height: 36px; }
+.d3-edit-inline { display: flex; gap: 8px; align-items: center; }
+.d3-edit-inline .input { flex: 1; min-width: 0; }
+.d3-bed-edit { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--r-md); background: var(--c-white); box-shadow: inset 0 0 0 1px var(--c-gray-200); }
+.d3-bed-status { align-self: flex-start; }
+.d3-bed-status .tab[aria-checked='true'].d3-bed-status-active { background: var(--c-norm); color: var(--c-white); }
+.d3-bed-status .tab[aria-checked='true'].d3-bed-status-repair,
+.d3-bed-status .tab[aria-checked='true'].d3-bed-status-broken { background: var(--c-alarm); color: var(--c-white); }
+
+/* One bed in 3D (settling, bed card, dialogs) */
+.d3-spot { display: flex; flex-direction: column; gap: 8px; }
+.d3-spot .d3-stage { min-height: 0; border-radius: var(--r-md); }
+.d3-spot-empty { display: grid; place-items: center; height: 100%; padding: 16px; text-align: center; }
+.d3-spot-caption { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Field, Select } from '@/brand/components'
-import { gridLayout, layoutCapacity, nextMachineCode, sportOf, teamsLayout } from '../sports-worker/helpers'
+import { gridLayout, layoutCapacity, nextMachineCode, sportOf } from '../sports-worker/helpers'
 import { MACHINE_KINDS, type MachineKind } from '../sports-worker/types'
 import type { Layout, LayoutTemplate } from '../sports-worker/types'
 
@@ -8,7 +8,7 @@ type Props = { template: LayoutTemplate; layout: Layout | null; capacity: number
 
 const num = (v: string) => Math.max(0, Math.min(200, Number(v) || 0))
 
-/** Simple layout editor per template: seats grid (rows x cols), teams (count x size), gym machines list, cards (capacity). */
+/** Simple layout editor per template: seats grid (rows x cols), field with teams (sport + capacity, SP21), gym machines list, cards (capacity). */
 export function LayoutEditor({ template, layout, capacity, onChange }: Props) {
   const { t } = useTranslation('sportsAdmin')
   const l = layout ?? {}
@@ -39,24 +39,21 @@ export function LayoutEditor({ template, layout, capacity, onChange }: Props) {
     )
   }
   if (template === 'teams') {
-    const teams = l.teams?.length ?? 0
-    const size = l.teams?.[0]?.size ?? 0
+    // SP21: the object is only the field (kind and how many people fit); teams and players are set by the section.
     const sport = sportOf(l)
-    const setTeams = (n: number, s: number) => set({ ...teamsLayout(n, s), sport })
     return (
       <div className="col">
         <Field label={t('layout.sport')}>
           <div className="seg-sm" role="group" aria-label={t('layout.sport')}>
             {(['football', 'volleyball'] as const).map((k) => (
-              <button key={k} type="button" aria-pressed={sport === k} className={sport === k ? 'on' : ''} onClick={() => set({ ...l, sport: k })}>{t(`layout.sports.${k}`)}</button>
+              <button key={k} type="button" aria-pressed={sport === k} className={sport === k ? 'on' : ''} onClick={() => onChange({ sport: k }, capacity)}>{t(`layout.sports.${k}`)}</button>
             ))}
           </div>
         </Field>
-        <div className="row">
-          <Field label={t('layout.teams')}><input className="input" type="number" min={1} value={teams || ''} onChange={(e) => setTeams(num(e.target.value), size)} /></Field>
-          <Field label={t('layout.size')}><input className="input" type="number" min={1} value={size || ''} onChange={(e) => setTeams(teams, num(e.target.value))} /></Field>
-        </div>
-        <div className="muted">{t('layout.total', { count: capacity })}</div>
+        <Field label={t('layout.fieldCapacity')}>
+          <input className="input" type="number" min={1} value={capacity || ''} onChange={(e) => onChange({ sport }, num(e.target.value))} />
+        </Field>
+        <div className="muted" style={{ fontSize: 13 }}>{t('layout.teamsBySection')}</div>
       </div>
     )
   }

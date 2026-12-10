@@ -49,7 +49,7 @@ def occupancy_by_building(on: date, ids) -> list[dict]:
     from apps.camps.models import Building
 
     beds = (
-        _limit(Bed.objects.exclude(room__status="repair"), ids, "room__floor__building__camp")
+        _limit(Bed.objects.exclude(room__status="repair").filter(status="active"), ids, "room__floor__building__camp")
         .values("room__floor__building_id")
         .annotate(n=Count("id"))
     )
@@ -58,6 +58,7 @@ def occupancy_by_building(on: date, ids) -> list[dict]:
         _active_stays(on, ids)
         .filter(date_from__lte=on, date_to__gt=on)
         .exclude(bed__room__status="repair")
+        .filter(bed__status="active")
         .values("bed__room__floor__building_id")
         .annotate(n=Count("bed", distinct=True))
     )
@@ -114,12 +115,13 @@ def sport_today(on: date, ids) -> list[dict]:
 
 def occupancy_forecast(on: date, ids, days: int = 30) -> list[dict]:
     end = on + timedelta(days=days)
-    total = _limit(Bed.objects.exclude(room__status="repair"), ids, "room__floor__building__camp").count()
+    total = _limit(Bed.objects.exclude(room__status="repair").filter(status="active"), ids, "room__floor__building__camp").count()
     delta = defaultdict(int)
     rows = (
         _active_stays(on, ids)
         .filter(date_from__lt=end, date_to__gt=on)
         .exclude(bed__room__status="repair")
+        .filter(bed__status="active")
         .values_list("date_from", "date_to")
     )
     for d_from, d_to in rows:

@@ -50,6 +50,12 @@ class RoomStatus(models.TextChoices):
     REPAIR = "repair", "Repair"
 
 
+class BedStatus(models.TextChoices):
+    ACTIVE = "active", "Active"
+    REPAIR = "repair", "Repair"
+    BROKEN = "broken", "Broken"
+
+
 class PlanSide(models.TextChoices):
     TOP = "top", "Top"
     BOTTOM = "bottom", "Bottom"
@@ -80,6 +86,8 @@ class Bed(models.Model):
     room = models.ForeignKey(Room, on_delete=models.PROTECT, related_name="beds")
     code = models.CharField(max_length=40, unique=True)  # П1-201-1
     number = models.PositiveIntegerField()
+    # H5: a bed under repair or broken is not used, like a room under repair.
+    status = models.CharField(max_length=10, choices=BedStatus.choices, default=BedStatus.ACTIVE)
     # Pair of shift partners assigned to the bed (H3). Empty = unassigned bed.
     partner_a = models.ForeignKey(
         "staff.Employee", null=True, blank=True, on_delete=models.SET_NULL, related_name="beds_as_a"

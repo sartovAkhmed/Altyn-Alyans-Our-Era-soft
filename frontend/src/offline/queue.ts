@@ -7,11 +7,12 @@ export function newClientId(): string {
   return `c-${Date.now()}-${Math.random().toString(16).slice(2)}`
 }
 
-export async function enqueueBooking(input: { session: number; seat_code?: string | null; meta?: QueueItem['meta'] }, now = new Date()): Promise<QueueItem> {
+export async function enqueueBooking(input: { session: number; seat_code?: string | null; team_name?: string | null; meta?: QueueItem['meta'] }, now = new Date()): Promise<QueueItem> {
   const item: QueueItem = {
     client_id: newClientId(),
     session: input.session,
     seat_code: input.seat_code ?? null,
+    team_name: input.team_name ?? null,
     created_at: now.toISOString(),
     status: 'pending',
     meta: input.meta,
@@ -43,7 +44,7 @@ export type SyncResult = {
   text?: string | null
 }
 export type SyncResponse = { results: SyncResult[] }
-export type SyncSender = (items: { client_id: string; session: number; seat_code?: string | null; created_at: string }[]) => Promise<SyncResponse>
+export type SyncSender = (items: { client_id: string; session: number; seat_code?: string | null; team_name?: string | null; created_at: string }[]) => Promise<SyncResponse>
 export type SyncSummary = { sent: number; booked: number; rejected: QueueItem[] }
 
 let running: Promise<SyncSummary> | null = null
@@ -60,7 +61,7 @@ async function doSync(send: SyncSender): Promise<SyncSummary> {
   const db = await getDb()
   const pending = (await db.getAll('queue')).filter((q) => q.status === 'pending').sort((a, b) => a.created_at.localeCompare(b.created_at))
   if (!pending.length) return { sent: 0, booked: 0, rejected: [] }
-  const res = await send(pending.map((q) => ({ client_id: q.client_id, session: q.session, seat_code: q.seat_code ?? undefined, created_at: q.created_at })))
+  const res = await send(pending.map((q) => ({ client_id: q.client_id, session: q.session, seat_code: q.seat_code ?? undefined, team_name: q.team_name ?? undefined, created_at: q.created_at })))
   let booked = 0
   const rejected: QueueItem[] = []
   for (const r of res.results) {

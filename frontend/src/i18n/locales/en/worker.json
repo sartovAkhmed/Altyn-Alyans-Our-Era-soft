@@ -47,7 +47,9 @@
       "picked": "Your choice",
       "mine": "Your booking",
       "taken": "Taken"
-    }
+    },
+    "unnamedTeam": "{{code}} · unnamed",
+    "players": "{{count}} of {{size}}"
   },
   "bed": {
     "title": "My bed",
@@ -148,5 +150,16 @@
     "bed": "Bed {{code}}",
     "back": "Back to my bed",
     "hint": "Tap any bed to zoom in on it. Swipe to turn the floor, pinch to zoom. The buttons at the bottom of the model do the same."
+  },
+  "teamName": {
+    "label": "Team {{code}} is empty — give it a name",
+    "placeholder": "For example, “Drillers”",
+    "hint": "You are the first in the team, so you name it (up to {{max}} characters)."
+  },
+  "lockers": {
+    "title": "Lockers",
+    "label": "Hall lockers in 3D",
+    "hint": "Tap a white locker to book. Red ones are taken.",
+    "hintView": "Red lockers are taken, white ones are free."
   }
 }

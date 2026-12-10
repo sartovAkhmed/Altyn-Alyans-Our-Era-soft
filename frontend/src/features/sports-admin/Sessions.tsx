@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Badge, Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
 import { addDays, formatDateTime, isoToLocalInput, localInputToIso, todayKey } from '../sports-worker/format'
 import { useAdminCancelBooking, usePatchSession, useResource, useRoster, type AdminSession, type Section } from './api'
+import { SessionLayoutPanel } from './SessionLayoutPanel'
 
 type Edit = { session: AdminSession; capacity: number; starts: string; ends: string }
 
@@ -16,6 +17,7 @@ export default function Sessions() {
   const [edit, setEdit] = useState<Edit | null>(null)
   const [affected, setAffected] = useState<{ id: number; user: number; seat_code: string }[] | null>(null)
   const [rosterId, setRosterId] = useState<number | null>(null)
+  const [layoutId, setLayoutId] = useState<number | null>(null)
 
   if (sections.isLoading) return <Loading />
   const closeEdit = () => { setEdit(null); patch.reset() }
@@ -50,6 +52,7 @@ export default function Sessions() {
               <td><Badge tone={s.booked >= s.capacity ? 'alarm' : s.booked > 0 ? 'yellow' : undefined}>{s.booked} / {s.capacity}</Badge></td>
               <td className="row" style={{ justifyContent: 'flex-end' }}>
                 <Button variant="secondary" size="sm" onClick={() => setRosterId(s.id)}>{t('sessions.roster')}</Button>
+                <Button variant="secondary" size="sm" onClick={() => setLayoutId(s.id)}>{t('sessions.layout')}</Button>
                 <Button variant="secondary" size="sm" onClick={() => setEdit({ session: s, capacity: s.capacity, starts: isoToLocalInput(s.starts_at), ends: isoToLocalInput(s.ends_at) })}>{t('edit')}</Button>
               </td>
             </tr>
@@ -83,6 +86,9 @@ export default function Sessions() {
       </Modal>
 
       {rosterId !== null && <RosterModal sessionId={rosterId} onClose={() => setRosterId(null)} />}
+      <Modal wide open={layoutId !== null} onClose={() => setLayoutId(null)} title={t('sessions.layoutTitle')} footer={<Button onClick={() => setLayoutId(null)}>{t('close')}</Button>}>
+        {layoutId !== null && <SessionLayoutPanel sessionId={layoutId} />}
+      </Modal>
     </>
   )
 }

@@ -205,8 +205,8 @@ def test_teams_layout_assigns_team_slot(world, api_client_for):
     s = world.session(world.at(1, 17))
     assert s.capacity == 4
     a, b = world.worker(shift="NIGHT"), world.worker(shift="NIGHT")
-    assert post_booking(api_client_for, a, s, seat_code="B").json()["seat_code"] == "B-1"
-    assert post_booking(api_client_for, b, s).json()["seat_code"].startswith("A-")  # balances teams
+    assert post_booking(api_client_for, a, s, seat_code="B", team_name="Bears").json()["seat_code"] == "B-1"
+    assert post_booking(api_client_for, b, s, team_name="Aces").json()["seat_code"].startswith("A-")  # balances teams
 
 
 def test_sessions_generation_idempotent(world):

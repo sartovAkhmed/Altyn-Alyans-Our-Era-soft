@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { Badge } from '@/brand/components'
 import { colors } from '@/brand/tokens'
 import { formatDate, type MapBed } from '@/features/housing-shared'
-import { BED_LOOKS, BED_STATUS, bedLook, bedsInLook, countLooks, type BedLook, type Building3D, type Room3D, type RoomState, type ViewMode } from './model'
+import { BED_LOOKS, BED_STATUS, bedsInLook, countLooks, lookInRoom, type BedLook, type Building3D, type Room3D, type RoomState, type ViewMode } from './model'
 
 const STATE_TONE: Record<RoomState, 'norm' | 'alarm' | 'yellow' | 'orange' | undefined> = {
   free: 'norm',
@@ -63,7 +63,7 @@ export function RoomPanel({
 
       <div className="d3-beds">
         {beds.map((b) => (
-          <BedRow key={b.id} bed={b} selected={selectedBed === b.id} onClick={() => onSelectBed(b.id)} />
+          <BedRow key={b.id} bed={b} look={lookInRoom(b, r)} selected={selectedBed === b.id} onClick={() => onSelectBed(b.id)} />
         ))}
       </div>
 
@@ -82,18 +82,18 @@ export function RoomPanel({
   )
 }
 
-function BedRow({ bed, selected, onClick }: { bed: MapBed; selected: boolean; onClick: () => void }) {
+function BedRow({ bed, look, selected, onClick }: { bed: MapBed; look: BedLook; selected: boolean; onClick: () => void }) {
   const { t } = useTranslation('dorm3d')
   const person = bed.stay?.person ?? (bed.state === 'partner_away' ? bed.partners[0] : null)
   const meta = person ? [person.department ?? person.organization, person.shift ? t(`shift.${person.shift}`) : null].filter(Boolean).join(' · ') : null
   return (
     <button type="button" className={`d3-bed ${selected ? 'selected' : ''}`} onClick={onClick} title={t('zoomBed')}>
-      <span className="d3-bed-chip" style={{ background: BED_STATUS[bedLook(bed)] }} />
+      <BedIcon look={look} size={26} />
       <div className="grow" style={{ minWidth: 0 }}>
         <div className="row" style={{ gap: 8 }}>
           <span className="d3-bed-code">{bed.code}</span>
           <span className="caps" style={{ fontSize: 11 }}>
-            {t(`bedState.${bedLook(bed)}`)}
+            {t(`bedState.${look}`)}
           </span>
         </div>
         {person ? (
@@ -108,7 +108,7 @@ function BedRow({ bed, selected, onClick }: { bed: MapBed; selected: boolean; on
             )}
           </>
         ) : (
-          <div className="muted d3-small">{bed.state === 'repair' ? t('bedState.repair') : t('noOne')}</div>
+          <div className="muted d3-small">{bed.state === 'repair' ? t(`legend.about.${look}`) : t('noOne')}</div>
         )}
         {bed.next_stay && (
           <div className="d3-small" style={{ color: colors.orange }}>
@@ -183,8 +183,12 @@ export function BedIcon({ look, size = 22 }: { look: BedLook; size?: number }) {
   return (
     <svg className="d3-bed-icon" width={size} height={size} viewBox="0 0 22 22" aria-hidden>
       <rect x="1.5" y="1.5" width="19" height="19" rx="5" fill={fill} stroke={dashed ? colors.orange : 'none'} strokeWidth={dashed ? 1.5 : 0} strokeDasharray={dashed ? '3 2' : undefined} />
-      <rect x="6" y="4.5" width="10" height="13" rx="2.5" fill={colors.white} opacity={look === 'repair' ? 0.35 : 0.9} />
-      {look === 'occupied' || look === 'guest' ? (
+      <rect x="6" y="4.5" width="10" height="13" rx="2.5" fill={colors.white} opacity={look === 'repair' || look === 'broken' ? 0.35 : 0.9} />
+      {look === 'broken' ? (
+        <path d="M7 7l8 8M15 7l-8 8" stroke={colors.white} strokeWidth={2.2} strokeLinecap="round" />
+      ) : look === 'repair' ? (
+        <rect x="6.5" y="9.8" width="9" height="2.4" rx="1.2" fill={colors.white} />
+      ) : look === 'occupied' || look === 'guest' ? (
         // Someone in the bed: a head on the pillow and a blanket.
         <>
           <circle cx="11" cy="7.6" r="2.5" fill={fill} />

@@ -842,3 +842,87 @@ msgstr "Келген күнү"
 
 msgid "Departure date"
 msgstr "Кеткен күнү"
+
+#: apps/sports/services.py
+msgid "Name the team: you are the first player in it"
+msgstr "Командага ат бериңиз: сиз анда биринчисиз"
+
+#: apps/sports/services.py
+#, python-format
+msgid "The team name is too long: at most %(max)s characters"
+msgstr "Команданын аты өтө узун: %(max)s белгиден ашпасын"
+
+#: apps/sports/services.py
+msgid "No such team in the layout"
+msgstr "Схемада мындай команда жок"
+
+#: apps/sports/services.py
+msgid "An empty team has no name: the first player names it"
+msgstr "Бош командада ат жок: атты биринчи оюнчу берет"
+
+#: apps/sports/services.py
+msgid "The session is over: its layout cannot be changed"
+msgstr "Машыгуу өтүп кетти: схеманы өзгөртүүгө болбойт"
+
+#: apps/sports/services.py
+msgid "The layout must have at least one place"
+msgstr "Схемада жок дегенде бир орун болушу керек"
+
+#: apps/sports/services.py
+#, python-format
+msgid "Somebody is booked on a place you remove: %(seats)s"
+msgstr "Алынып жаткан орунга бирөө жазылган: %(seats)s"
+
+#: apps/sports/services.py
+#, python-format
+msgid "There cannot be fewer places (%(capacity)s) than bookings (%(booked)s)"
+msgstr "Орундар (%(capacity)s) жазылуулардан (%(booked)s) аз болбойт"
+
+msgid "Unknown bed status"
+msgstr "Керебеттин статусу белгисиз"
+
+msgid "Койка %(bed)s на ремонте или сломана"
+msgstr "%(bed)s керебети оңдоодо же сынган"
+
+msgid "Койка %(bed)s выведена из работы (ремонт или поломка)"
+msgstr "%(bed)s керебети иштен чыгарылды (оңдоо же сынган)"
+
+msgid "Men live or will live on this floor: it cannot become female (%(n)s)"
+msgstr ""
+"Кабатта эркектер жашайт же жашай турган: ал аялдар кабаты боло албайт "
+"(%(n)s)"
+
+msgid "Women live or will live on this floor: it must stay female (%(n)s)"
+msgstr ""
+"Кабатта аялдар жашайт же жашай турган: ал аялдар кабаты бойдон калышы керек "
+"(%(n)s)"
+
+#: apps/sports/services.py
+#, python-format
+msgid "Set the number of teams and players in a team"
+msgstr "Командалардын жана командадагы оюнчулардын санын көрсөтүңүз"
+
+#: apps/sports/services.py
+#, python-format
+msgid "Teams: from 1 to %(teams)s, players in a team: from 1 to %(size)s"
+msgstr ""
+"Командалар — 1ден %(teams)sке чейин, командадагы оюнчулар — 1ден %(size)sке "
+"чейин"
+
+#: apps/sports/services.py
+#, python-format
+msgid ""
+"%(teams)s teams of %(size)s players (%(total)s) do not fit the field: "
+"%(capacity)s places"
+msgstr ""
+"%(size)s оюнчудан %(teams)s команда (%(total)s) аянтчага батпайт: орун "
+"%(capacity)s"
+
+#: apps/sports/services.py
+#, python-format
+msgid ""
+"A section of this field has %(total)s players: the field cannot have fewer "
+"places"
+msgstr ""
+"Бул аянтчадагы секцияда %(total)s оюнчу бар: аянтчада орун андан аз боло "
+"албайт"

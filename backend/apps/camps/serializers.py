@@ -44,11 +44,16 @@ class RoomStatusSerializer(serializers.Serializer):
     reason = serializers.CharField(required=False, allow_blank=True, default="")
 
 
+class BedStatusSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=["active", "repair", "broken"])
+    reason = serializers.CharField(required=False, allow_blank=True, default="")
+
+
 class BedSerializer(serializers.ModelSerializer):
     class Meta:
         model = Bed
-        fields = ["id", "room", "code", "number", "partner_a", "partner_b"]
-        read_only_fields = ["code", "number"]
+        fields = ["id", "room", "code", "number", "partner_a", "partner_b", "status"]
+        read_only_fields = ["code", "number", "status"]
         extra_kwargs = {"room": {"required": True}}
 
 

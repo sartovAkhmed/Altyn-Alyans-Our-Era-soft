@@ -16,7 +16,8 @@ export type Room = {
   plan_side: 'top' | 'bottom' | '' | null
   beds_count: number
 }
-export type Bed = { id: number; room: number; code: string; number?: number; partner_a?: number | null; partner_b?: number | null }
+export type BedStatus = 'active' | 'repair' | 'broken'
+export type Bed = { id: number; room: number; code: string; number?: number; partner_a?: number | null; partner_b?: number | null; status?: BedStatus }
 export type Department = { id: number; name: string }
 /** S1 mapping row: empty field = any. */
 export type BuildingDepartment = { id: number; building: number; department: number | null; category: string; shift: string; sex: string; is_guest: boolean }
@@ -60,6 +61,17 @@ export function useSetRoomStatus() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['rooms'] })
       void qc.invalidateQueries({ queryKey: ['floor-map'] })
+    },
+  })
+}
+
+/** One bed in or out of service (H5): repair / broken / active. */
+export function useSetBedStatus() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, status, reason }: { id: number; status: BedStatus; reason: string }) => api.post<Bed>(`beds/${id}/set-status`, { status, reason }),
+    onSuccess: () => {
+      for (const k of ['beds', 'rooms', 'floor-map', 'decisions']) void qc.invalidateQueries({ queryKey: [k] })
     },
   })
 }

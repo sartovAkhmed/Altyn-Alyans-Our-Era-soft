@@ -5,13 +5,14 @@ import type { Layout, LayoutTemplate } from '../sports-worker/types'
 export type Camp = { id: number; name: string }
 export type SportObject = { id: number; name: string; camp: number; layout_template: LayoutTemplate; layout: Layout | null; capacity: number }
 export type ActivityType = { id: number; name: string; requires_booking: boolean; has_instructor: boolean; cancel_window_minutes: number }
-export type Section = { id: number; name: string; sport_object: number; activity_type: number; instructor: number | null; instructor_name: string; capacity_override: number | null; cancel_window_minutes: number | null; is_active: boolean; camp?: number; object_name?: string; activity_type_name?: string; capacity?: number }
+export type Section = { id: number; name: string; sport_object: number; activity_type: number; instructor: number | null; instructor_name: string; capacity_override: number | null; cancel_window_minutes: number | null; teams_count?: number | null; team_size?: number | null; is_active: boolean; camp?: number; object_name?: string; activity_type_name?: string; capacity?: number }
 /** weekday: 0 = Monday .. 6 = Sunday; start/end are HH:MM:SS. */
 export type ScheduleTemplate = { id: number; section: number; weekday: number; start: string; end: string }
 export type AdminSession = { id: number; section: { id: number; name: string } | number; starts_at: string; ends_at: string; capacity: number; booked: number; free?: number; is_cancelled?: boolean }
 export type RosterBooking = { id: number; user: number; full_name: string; room_code: string; seat_code: string; status: string; attendance: '' | 'attended' | 'no_show' }
 export type RosterInterested = { user: number; full_name: string; room_code?: string }
-export type Roster = { session: AdminSession; bookings: RosterBooking[]; interested: RosterInterested[] }
+/** team_names: SP19, team code -> name. */
+export type Roster = { session: AdminSession; bookings: RosterBooking[]; interested: RosterInterested[]; team_names?: Record<string, string> }
 
 type Q = Record<string, string | number | undefined>
 

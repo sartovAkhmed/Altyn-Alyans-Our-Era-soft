@@ -57,6 +57,8 @@ export type MapBed = {
   code: string
   number: number
   state: BedState
+  /** The bed itself: in service, under repair or broken (H5). `state` is `repair` for the last two. */
+  status?: 'active' | 'repair' | 'broken'
   is_assigned: boolean
   partners: Person[]
   stay: MapStay | null

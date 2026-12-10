@@ -5,5 +5,6 @@
   "sp13Before": "Marking opens 15 minutes before the start.", "sp13After": "The marking window is closed (up to 2 hours after the end).",
   "sp13Locked": "Contact the sports admin.", "sp13Admin": "You can mark as admin, please give a reason.",
   "reasonPh": "Reason (required outside the window)", "save": "Save attendance ({{count}})", "saved": "Saved",
-  "interested": "Waiting list", "noInterested": "Nobody is waiting"
+  "interested": "Waiting list", "noInterested": "Nobody is waiting",
+  "place": "Place", "layout": "Session layout", "layoutHint": "Tap a team or a place in 3D and change it right in the scene: teams, players, places. Only this session changes."
 }

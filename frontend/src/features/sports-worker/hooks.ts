@@ -12,25 +12,26 @@ export const useMyBookings = () => useCachedQuery<Booking[]>('bookings/my')
 
 export const useSessionDetail = (id: number | null) => useCachedQuery<SessionDetail>(`sessions/${id}`, undefined, { enabled: id !== null })
 
-export type BookInput = { session: SessionItem; seat_code?: string | null }
+export type BookInput = { session: SessionItem; seat_code?: string | null; team_name?: string | null }
 export type BookResult = { queued: boolean; booking?: Booking }
 
 /** Online: POST bookings. Offline (or network failure): save to IndexedDB queue as "pending" (SP18). */
 export function useBook() {
   const qc = useQueryClient()
   return useMutation<BookResult, Error, BookInput>({
-    mutationFn: async ({ session, seat_code }) => {
+    mutationFn: async ({ session, seat_code, team_name }) => {
       const queue = async (): Promise<BookResult> => {
         await enqueueBooking({
           session: session.id,
           seat_code,
+          team_name,
           meta: { starts_at: session.starts_at, ends_at: session.ends_at, section_name: session.section.name, object_name: session.object.name },
         })
         return { queued: true }
       }
       if (!navigator.onLine) return queue()
       try {
-        const booking = await api.post<Booking>('bookings', { session: session.id, seat_code: seat_code ?? undefined })
+        const booking = await api.post<Booking>('bookings', { session: session.id, seat_code: seat_code ?? undefined, team_name: team_name || undefined })
         return { queued: false, booking }
       } catch (e) {
         if (isNetworkError(e)) return queue()

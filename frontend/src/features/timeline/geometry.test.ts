@@ -1,4 +1,4 @@
-import { barGeometry, shortageRuns, visibleRows } from './geometry'
+import { barGeometry, busyGrid, freeDays, freePerDay, monthSpans, shortageRuns, visibleRows } from './geometry'
 
 describe('barGeometry', () => {
   it('positions a stay inside the range', () => {
@@ -38,4 +38,33 @@ test('shortageRuns merges consecutive days (guest group 14–20.12 needs 50, fre
     { kind: 'guest', from: '2026-12-14', to: '2026-12-20', needed: 50, free: 49, missing: 1 },
     { kind: 'female', from: '2026-12-28', to: '2026-12-29', needed: 4, free: 3, missing: 1 },
   ])
+})
+
+describe('monthSpans', () => {
+  it('splits days into month bands', () => {
+    expect(monthSpans(['2026-12-30', '2026-12-31', '2027-01-01'])).toEqual([
+      { month: '2026-12', start: 0, length: 2 },
+      { month: '2027-01', start: 2, length: 1 },
+    ])
+  })
+})
+
+describe('busyGrid / freePerDay / freeDays', () => {
+  const items = [
+    { bed_id: 1, date_from: '2026-12-01', date_to: '2026-12-12' }, // clipped at start
+    { bed_id: 2, date_from: '2026-12-11', date_to: '2026-12-30' }, // clipped at end
+    { bed_id: 9, date_from: '2026-12-10', date_to: '2026-12-11' }, // unknown bed is ignored
+  ]
+  const grid = busyGrid([1, 2, 3], items, '2026-12-10', 4)
+  it('marks half-open stay days as busy', () => {
+    expect([...grid.get(1)!]).toEqual([1, 1, 0, 0])
+    expect([...grid.get(2)!]).toEqual([0, 1, 1, 1])
+    expect([...grid.get(3)!]).toEqual([0, 0, 0, 0])
+  })
+  it('counts free beds per day and free days per bed', () => {
+    expect(freePerDay(grid, 4)).toEqual([2, 1, 2, 2])
+    expect(freeDays(grid.get(1), 4)).toBe(2)
+    expect(freeDays(grid.get(2), 4)).toBe(1)
+    expect(freeDays(undefined, 4)).toBe(4)
+  })
 })

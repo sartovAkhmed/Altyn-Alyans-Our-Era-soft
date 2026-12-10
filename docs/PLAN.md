@@ -101,7 +101,7 @@ PendingDecision(id, kind, person, reason, import_batch?, resolved_by?)   # «Т�
 
 SportObject(id, camp, name, layout_template, layout JSON, capacity)
 ActivityType(id, name, requires_booking, has_instructor, cancel_window_minutes)
-Section(id, sport_object, activity_type, instructor→User?, capacity_override?)
+Section(id, sport_object, activity_type, instructor→User?, capacity_override?, teams_count?, team_size?)  # команды — SP21
 ScheduleTemplate(id, section, weekday, start, end)
 Session(id, section, starts_at, ends_at, capacity, version)
 Booking(id, session, user, seat_code?, status, created_offline, attended)

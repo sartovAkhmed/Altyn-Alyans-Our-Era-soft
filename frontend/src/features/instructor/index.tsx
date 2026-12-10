@@ -7,6 +7,8 @@ import { api } from '@/api/client'
 import { useAuth } from '@/app/auth'
 import { Badge, Button, Card, EmptyState, ErrorBox, Loading, PageHeader } from '@/brand/components'
 import type { AdminSession, Roster, RosterBooking, Section } from '../sports-admin/api'
+import { SessionLayoutPanel } from '../sports-admin/SessionLayoutPanel'
+import { teamLabel, teamOfSeat } from '../sports-worker/helpers'
 import { addDays, dayKey, formatDateTime, formatTime, todayKey } from '../sports-worker/format'
 import { attendanceState, changedItems, type Attendance } from './helpers'
 
@@ -67,7 +69,11 @@ function RosterPage() {
   })
   if (roster.isLoading) return <Loading />
   if (roster.error || !roster.data) return <ErrorBox error={roster.error} />
-  const { session, bookings, interested } = roster.data
+  const { session, bookings, interested, team_names } = roster.data
+  const place = (seat: string) => {
+    const team = teamOfSeat(seat)
+    return team ? `${teamLabel(team, team_names, (c) => t('worker:picker.unnamedTeam', { code: c }))} · ${seat}` : seat || '—'
+  }
   const isAdmin = me?.role === 'superadmin' || me?.role === 'sport_admin'
   const win = attendanceState(session.starts_at, session.ends_at)
   const outside = win !== 'open'
@@ -89,11 +95,11 @@ function RosterPage() {
       )}
       <ErrorBox error={save.error} />
       <table className="table">
-        <thead><tr><th>{t('name')}</th><th>{t('room')}</th><th>{t('attendance')}</th></tr></thead>
+        <thead><tr><th>{t('name')}</th><th>{t('room')}</th><th>{t('place')}</th><th>{t('attendance')}</th></tr></thead>
         <tbody>
           {bookings.map((b) => (
             <tr key={b.id}>
-              <td>{b.full_name}</td><td>{b.room_code || '—'}</td>
+              <td>{b.full_name}</td><td>{b.room_code || '—'}</td><td>{place(b.seat_code)}</td>
               <td className="row">
                 <Button size="sm" variant={valueOf(b) === 'attended' ? 'primary' : 'secondary'} disabled={locked} onClick={() => toggle(b, 'attended')}>{t('attended')}</Button>
                 <Button size="sm" variant={valueOf(b) === 'no_show' ? 'danger' : 'secondary'} disabled={locked} onClick={() => toggle(b, 'no_show')}>{t('noShow')}</Button>
@@ -108,6 +114,9 @@ function RosterPage() {
         <Button loading={save.isPending} disabled={locked || items.length === 0 || (needReason && !reason.trim())} onClick={() => save.mutate(items)}>{t('save', { count: items.length })}</Button>
         {save.isSuccess && <span className="text-norm" style={{ marginLeft: 12 }}>{t('saved')}</span>}
       </div>
+      <h3 style={{ marginTop: 24 }}>{t('layout')}</h3>
+      <div className="muted" style={{ marginBottom: 8 }}>{t('layoutHint')}</div>
+      <SessionLayoutPanel sessionId={sid} />
       <h3 style={{ marginTop: 24 }}>{t('interested')} ({interested.length})</h3>
       {interested.length === 0 ? <div className="muted">{t('noInterested')}</div> : <ul>{interested.map((i, k) => <li key={k}>{i.full_name}{i.room_code ? ` · ${i.room_code}` : ''}</li>)}</ul>}
     </>

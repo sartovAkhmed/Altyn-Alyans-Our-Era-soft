@@ -143,8 +143,7 @@ class SessionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
 
     def _staff_session(self, request):
         session = self.get_object()
-        if not (services.can_admin_camp(request.user, session.section.sport_object.camp_id)
-                or session.section.instructor_id == request.user.pk):
+        if not services.can_staff_session(request.user, session):
             raise NotFound()
         return session
 
@@ -160,6 +159,27 @@ class SessionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
         s.is_valid(raise_exception=True)
         updated = services.mark_attendance(session.pk, request.user, s.validated_data["items"], s.validated_data["reason"])
         return Response({"updated": sz.BookingSerializer(updated, many=True).data, **services.roster(session)})
+
+    @action(detail=True, methods=["put"], url_path="layout", permission_classes=[AdminOrInstructor])
+    def layout(self, request, pk=None):
+        """SP20: per-session layout; dry_run returns the rule check only."""
+        session = self._staff_session(request)
+        s = sz.SessionLayoutSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        d = s.validated_data
+        _session, check = services.set_session_layout(session.pk, request.user, layout=d["layout"], capacity=d["capacity"],
+                                                      dry_run=d["dry_run"], reason=d["reason"])
+        fresh = self.get_queryset().get(pk=session.pk)
+        return Response({"session": sz.SessionDetailSerializer(fresh).data, "check": check, "saved": not d["dry_run"]})
+
+    @action(detail=True, methods=["post"], url_path="team-name", permission_classes=[AdminOrInstructor])
+    def team_name(self, request, pk=None):
+        """SP19: rename a team that has players."""
+        session = self._staff_session(request)
+        s = sz.TeamNameSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        services.rename_team(session.pk, request.user, s.validated_data["team"], s.validated_data["name"])
+        return Response(sz.SessionDetailSerializer(self.get_queryset().get(pk=session.pk)).data)
 
     @action(detail=True, methods=["post"], permission_classes=[roles(*SPORT_ADMINS)])
     def cancel(self, request, pk=None):
@@ -202,7 +222,8 @@ class BookingViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
             if not services.is_sport_admin(request.user):
                 raise PermissionDenied()
             person = get_object_or_404(User, pk=data["user"])
-        booking = services.book(person, data["session"], data["seat_code"], actor=request.user, reason=data["reason"])
+        booking = services.book(person, data["session"], data["seat_code"], actor=request.user, reason=data["reason"],
+                                team_name=data["team_name"])
         return Response(sz.BookingSerializer(booking).data, status=status.HTTP_201_CREATED)
 
     def destroy(self, request, pk=None):
@@ -234,7 +255,8 @@ class BookingViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
         s = sz.RecurringSerializer(data=request.data)
         s.is_valid(raise_exception=True)
         d = s.validated_data
-        result = services.book_recurring(request.user, d["section"], d["weekdays"], d.get("until"), d.get("template"))
+        result = services.book_recurring(request.user, d["section"], d["weekdays"], d.get("until"), d.get("template"),
+                                         team_name=d["team_name"])
         return Response({"created": sz.BookingSerializer(result["created"], many=True).data, "failed": result["failed"]},
                         status=status.HTTP_200_OK)
 
