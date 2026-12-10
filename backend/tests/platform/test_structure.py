@@ -101,3 +101,23 @@ def test_structure_filters(commandant_client, structure):
     assert [x["code"] for x in r.data] == ["T-1-101"] and r.data[0]["beds_count"] == 2
     assert len(commandant_client.get(f"/api/v1/beds?room={structure[2].pk}").data) == 2
     assert len(commandant_client.get(f"/api/v1/floors?building={structure[0].pk}").data) == 1
+
+
+def test_room_with_free_beds_is_deleted_with_them(commandant_client, structure):
+    building, floor, room, beds = structure
+    assert commandant_client.delete(f"/api/v1/rooms/{room.pk}").status_code == 204
+    assert not Bed.objects.filter(pk__in=[b.pk for b in beds]).exists()
+
+
+def test_building_with_empty_floors_is_deleted_as_a_tree(commandant_client, structure):
+    building, floor, room, beds = structure
+    assert commandant_client.delete(f"/api/v1/buildings/{building.pk}").status_code == 204
+    assert not Floor.objects.filter(pk=floor.pk).exists()
+
+
+def test_tree_with_history_stays_is_protected(commandant_client, structure, future_stay):
+    future_stay.status = "cancelled"
+    future_stay.save()
+    building, floor, room, beds = structure
+    assert commandant_client.delete(f"/api/v1/floors/{floor.pk}").status_code == 409
+    assert Bed.objects.filter(room=room).count() == len(beds)

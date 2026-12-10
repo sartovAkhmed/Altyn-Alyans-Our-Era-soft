@@ -122,5 +122,47 @@
         "how": "Double-click a spot"
       }
     }
+  },
+  "camp": {
+    "scope": "Scale",
+    "all": "Whole camp",
+    "one": "Building",
+    "stage": "3D plan of the whole camp",
+    "empty": "The camp has no buildings with floors yet",
+    "title": "Buildings of the camp",
+    "hint": "Click a building in 3D or in the list to open it. Clicking a room opens it right away.",
+    "line": "{{floors}} fl. · {{busy}} of {{beds}} taken · {{free}} free"
+  },
+  "edit": {
+    "start": "Edit",
+    "done": "Done",
+    "mode": "Editing the building",
+    "addFloor": "Floor {{n}}",
+    "addRoom": "Room on floor {{n}}",
+    "delFloor": "Delete floor {{n}}",
+    "pickFloor": "Pick a floor to add a room",
+    "delFloorQ": "Delete floor {{n}}?",
+    "delFloorRooms": "{{rooms}} rooms and {{beds}} beds go with it. If someone lives there or is booked, the server refuses.",
+    "delFloorEmpty": "The floor is empty and is deleted right away.",
+    "delete": "Delete",
+    "room": "Edit room",
+    "bed": "Bed",
+    "noSpare": "No free bed — only a free one can be removed",
+    "delBedQ": "Remove bed {{code}}?",
+    "delBedText": "The bed is free and not booked. Room capacity drops by one.",
+    "repair": "Under repair",
+    "unrepair": "Back from repair",
+    "repairQ": "Put room {{code}} under repair?",
+    "unrepairQ": "Bring room {{code}} back from repair?",
+    "repairText": "The room will not be available for check-in.",
+    "repairBusy": "{{n}} people live here — they go to «Needs a decision» (rule H5) to be moved.",
+    "unrepairText": "Beds become available again.",
+    "reason": "Repair reason",
+    "reasonDefault": "Repair",
+    "delRoom": "Delete room",
+    "delRoomQ": "Delete room {{code}}?",
+    "delRoomText": "The room and its {{beds}} beds are deleted.",
+    "delRoomBusy": "{{n}} people live here — the server refuses until they are moved.",
+    "inUse": "Not possible: someone lives here or is booked."
   }
 }

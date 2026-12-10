@@ -95,6 +95,18 @@ def update_entity(actor, obj, data: dict):
     return obj
 
 
+def _delete_children(obj):
+    """Building → floors → rooms → beds are PROTECT links: delete the empty tree bottom-up. A bed that still has
+    stays (even past ones) keeps the database protection, so the whole delete rolls back."""
+    children = {Building: lambda o: o.floors.all(), Floor: lambda o: o.rooms.all(), Room: lambda o: o.beds.all()}
+    get = children.get(type(obj))
+    if get is None:
+        return
+    for child in list(get(obj)):
+        _delete_children(child)
+        child.delete()
+
+
 def delete_entity(actor, obj):
     if isinstance(obj, Camp) and actor.role != Role.SUPERADMIN:
         raise ServiceError(_("Only a superadmin can delete camps"), code="forbidden", status_code=403)
@@ -106,6 +118,7 @@ def delete_entity(actor, obj):
     try:
         with transaction.atomic():
             pk = obj.pk
+            _delete_children(obj)
             obj.delete()
             log_action(actor, f"{ACTION_NAMES[type(obj)]}.delete", object_type=obj._meta.label_lower, object_id=pk,
                        before=before, camp=camp_id)
