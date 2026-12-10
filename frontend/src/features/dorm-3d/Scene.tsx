@@ -851,13 +851,29 @@ function blanketColor(bed: MapBed, mode: ViewMode): string | null {
     const shift = bed.stay?.person.shift ?? bed.partners[0]?.shift
     return shift === 'DAY' ? colors.yellow : shift === 'NIGHT' ? colors.darkGray : colors.lightGray
   }
-  return bed.state === 'partner_away' ? colors.yellow : colors.darkGray
+  if (bed.state === 'partner_away') return colors.yellow
+  // Occupied: every sleeper gets their own blanket from the brand palette, so a room reads as lived-in;
+  // the state itself stays on the plate under the bed.
+  return BLANKETS[bed.id % BLANKETS.length]
 }
+
+const BLANKETS = [colors.norm, colors.yellow, colors.gray, colors.darkGray] // no orange: that is the guests' colour
+/** How high a hovered bed rises. */
+const LIFT = 0.035
 
 type BedProps = { s: BedSlot; mode: ViewMode; repair: boolean; selected: boolean; mine: boolean; highlight: BedLook | null; pin: boolean; tag: string | null; onClick?: (e: ThreeEvent<MouseEvent>) => void }
 
 function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: BedProps) {
   const { w, l, head } = s
+  const [hover, setHover] = useState(false)
+  const body = useRef<THREE.Group>(null)
+  // Hovered bed lifts a little above its plate; it settles back smoothly.
+  useFrame((_, dt) => {
+    const g = body.current
+    if (!g) return
+    const to = hover ? LIFT : 0
+    if (Math.abs(g.position.y - to) > 1e-4) g.position.y += (to - g.position.y) * Math.min(1, dt * 12)
+  })
   const bare = repair || s.bed.state === 'repair'
   const look = bare ? 'repair' : bedLook(s.bed)
   // Legend filter: beds of other states turn grey so the chosen ones stand out.
@@ -880,7 +896,19 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
   const proposed = look === 'pending' && !dim
   const lit = highlight != null && !dim
   return (
-    <group position={[s.x, 0.012, s.z]} onClick={onClick}>
+    <group
+      position={[s.x, 0.012, s.z]}
+      onClick={onClick}
+      onPointerOver={(e) => {
+        e.stopPropagation()
+        setHover(true)
+        document.body.style.cursor = 'pointer'
+      }}
+      onPointerOut={() => {
+        setHover(false)
+        document.body.style.cursor = ''
+      }}
+    >
       {/* Status plate under the bed: the state is readable from any distance. */}
       <mesh geometry={rounded(w + 0.06, 0.006, l + 0.06, 0.003)} material={mat(status, { rough: 0.7 })} position={[0, 0.003, 0]} receiveShadow />
       {(selected || mine) && <Beacon w={w} l={l} mine={mine} color={mine ? colors.orange : colors.yellow} />}
@@ -891,7 +919,15 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
           {pin && <Pin color={look === 'pending' ? colors.orange : status} />}
         </>
       )}
-      {tag && <BedTag text={tag} dot={status} mine={mine} selected={selected} />}
+      {(tag || hover) && <BedTag text={tag ?? s.bed.code} dot={status} mine={mine} selected={selected || hover} />}
+      {hover && (
+        <Line
+          points={[[-hw - 0.05, 0.01, -l / 2 - 0.05], [hw + 0.05, 0.01, -l / 2 - 0.05], [hw + 0.05, 0.01, l / 2 + 0.05], [-hw - 0.05, 0.01, l / 2 + 0.05], [-hw - 0.05, 0.01, -l / 2 - 0.05]]}
+          color={colors.orange}
+          lineWidth={3}
+        />
+      )}
+      <group ref={body}>
       {/* Metal frame: legs, rails, head and foot boards */}
       {[
         [-hw + leg / 2, hz - (head * leg) / 2],
@@ -967,6 +1003,7 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
           gapSize={0.02}
         />
       )}
+      </group>
     </group>
   )
 }
