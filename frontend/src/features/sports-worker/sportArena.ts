@@ -8,7 +8,8 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 export type ArenaSport = 'football' | 'volleyball'
 export type ArenaTeam = { code: string; label: string; size: number; taken: number[]; mine: number | null }
 export type ArenaState = { teams: ArenaTeam[]; selected: string | null }
-export type ArenaOptions = { sport: ArenaSport; onPick: (seat: string | null) => void; reduceMotion?: boolean }
+/** onTeam: a room (team) was tapped — the layout editor selects that team. */
+export type ArenaOptions = { sport: ArenaSport; onPick: (seat: string | null) => void; onTeam?: (code: string) => void; reduceMotion?: boolean }
 export type ArenaHandle = { update: (s: ArenaState) => void; dispose: () => void; rotate: (dir: 1 | -1) => void; zoom: (dir: 1 | -1) => void; reset: () => void }
 
 const ORA = 0xff760d
@@ -129,12 +130,12 @@ function netTexture() {
 
 type Locker = {
   g: THREE.Group; body: THREE.MeshStandardMaterial; inner: THREE.MeshStandardMaterial; jersey: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
-  col: THREE.Color; key: string; s: number; ts: number; v: number; tv: number; pk: number; pkv: number; lift: number
+  col: THREE.Color; key: string; s: number; ts: number; v: number; tv: number; pk: number; pkv: number; lift: number; hv: number; hvv: number
 }
 type Room = { g: THREE.Group; lockers: Locker[]; fr: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>; frO: number; frT: number; labC: HTMLCanvasElement; labT: THREE.CanvasTexture; lab: string; code: string }
 type Player = { g: THREE.Group; legs: THREE.Group[]; side: number; x: number; z: number; hx: number; hz: number; ph: number; jump: number; sp: number; cheer: number }
 
-export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, reduceMotion = false }: ArenaOptions): ArenaHandle {
+export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onTeam, reduceMotion = false }: ArenaOptions): ArenaHandle {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.shadowMap.enabled = true
@@ -343,7 +344,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, red
         jersey.position.set(0, 0.6, -LD / 2 + 0.06); jersey.scale.setScalar(0.001); lg.add(jersey)
         const hit = new THREE.Mesh(keep(new THREE.BoxGeometry(LW, LH + 0.3, LD + 0.3)), keep(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })))
         hit.position.y = LH / 2; hit.userData = { team: t, locker: i }; lg.add(hit); hits.push(hit)
-        lockers.push({ g: lg, body, inner, jersey, col: new THREE.Color(0xffffff), key: '', s: 0, ts: 0, v: 1, tv: 1, pk: 0, pkv: 0, lift: 0 })
+        lockers.push({ g: lg, body, inner, jersey, col: new THREE.Color(0xffffff), key: '', s: 0, ts: 0, v: 1, tv: 1, pk: 0, pkv: 0, lift: 0, hv: 0, hvv: 0 })
       }
       const pick = new THREE.Mesh(keep(new THREE.BoxGeometry(RW + 0.3, 1.3, RD + 0.3)), keep(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })))
       pick.position.y = 0.65; pick.userData = { team: t, locker: -1 }; g.add(pick); hits.push(pick)
@@ -417,6 +418,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, red
     if (!h) { setFocus(-1); return }
     const { team, locker } = h.object.userData as { team: number; locker: number }
     const tm = state.teams[team]
+    if (tm) onTeam?.(tm.code)
     // a far-away tap on a room zooms in first: lockers are small on a phone
     if (locker < 0 || (focus !== team && slots > 8)) { setFocus(team); return }
     setFocus(team)
@@ -424,7 +426,21 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, red
     if (!tm || pos > tm.size || tm.taken.includes(pos)) { rooms[team].lockers[locker].lift = 1; return }
     onPick(`${tm.code}-${pos}`)
   }
-  const onMove = (e: PointerEvent) => { if (e.pointerType === 'mouse') canvas.style.cursor = hitAt(e) ? 'pointer' : 'grab' }
+  // hover: the locker under the mouse glows yellow (free ones only), like the lockers of a hall
+  let hovered: Locker | null = null
+  const onMove = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') return
+    const h = hitAt(e)
+    canvas.style.cursor = h ? 'pointer' : 'grab'
+    const u = h?.object.userData as { team: number; locker: number } | undefined
+    const tm = u ? state.teams[u.team] : undefined
+    const L = u && u.locker >= 0 && tm && !tm.taken.includes(u.locker + 1) ? rooms[u.team].lockers[u.locker] : null
+    if (hovered && hovered !== L) hovered.hv = 0
+    hovered = L
+    if (L) L.hv = 1
+  }
+  const onLeave = () => { if (hovered) hovered.hv = 0; hovered = null }
+  canvas.addEventListener('pointerleave', onLeave)
   canvas.addEventListener('pointerdown', onDown)
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('pointermove', onMove)
@@ -482,7 +498,8 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, red
       for (const L of R.lockers) {
         L.body.color.lerp(L.col, k); tmp.copy(L.body.color).multiplyScalar(0.86); L.inner.color.copy(tmp)
         L.s += (L.ts - L.s) * k; L.jersey.scale.setScalar(Math.max(0.001, L.s))
-        L.pkv += (L.pk - L.pkv) * k; L.body.emissive.setRGB(L.pkv * (0.32 + 0.12 * Math.sin(t * 5)), L.pkv * 0.12, 0)
+        L.pkv += (L.pk - L.pkv) * k; L.hvv += (L.hv - L.hvv) * k
+        L.body.emissive.setRGB(L.pkv * (0.32 + 0.12 * Math.sin(t * 5)) + L.hvv * 0.3, L.pkv * 0.12 + L.hvv * 0.2, 0)
         L.lift = Math.max(0, L.lift - dt * 1.6); L.g.position.y = 0.1 + Math.sin(L.lift * Math.PI) * 0.22 + L.pkv * 0.12
         L.v += (L.tv - L.v) * Math.min(1, k * 1.3); L.g.visible = L.v > 0.01; L.g.scale.set(0.6 + 0.4 * L.v, Math.max(0.001, L.v), 1)
       }
@@ -504,7 +521,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, red
     ...view,
     dispose() {
       on = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect()
-      canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointermove', onMove)
+      canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerleave', onLeave)
       controls.dispose(); disposables.forEach((d) => d.dispose()); renderer.dispose()
     },
   }

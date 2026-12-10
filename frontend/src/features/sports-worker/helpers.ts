@@ -90,8 +90,46 @@ export function flowReducer(state: FlowState, a: FlowAction): FlowState {
   }
 }
 
-/** Confirm is allowed only when a place was chosen for place-based layouts. */
-export const canConfirm = (tpl: LayoutTemplate, seat: string | null) => !needsPicker(tpl) || !!seat
+/** Confirm is allowed only when a place was chosen for place-based layouts and, for an empty team, a name was given (SP19). */
+export const canConfirm = (tpl: LayoutTemplate, seat: string | null, teamName: string | null = null, needName = false) =>
+  (!needsPicker(tpl) || !!seat) && (!needName || validTeamName(teamName))
+
+// --- SP19: team names. A team without players has no name; its first player names it. ---
+export const TEAM_NAME_MAX = 30
+
+/** "T1-3" -> "T1"; null for anything that is not a team seat code. */
+export function teamOfSeat(seat: string | null | undefined): string | null {
+  if (!seat) return null
+  const i = seat.lastIndexOf('-')
+  return i > 0 && /^\d+$/.test(seat.slice(i + 1)) ? seat.slice(0, i) : null
+}
+
+/** Booked players per team code. */
+export function teamCounts(taken: string[]): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const s of taken) {
+    const t = teamOfSeat(s)
+    if (t) out[t] = (out[t] ?? 0) + 1
+  }
+  return out
+}
+
+/** The picked seat is in a team nobody has joined yet: the person must name it. */
+export function needsTeamName(tpl: LayoutTemplate, seat: string | null, taken: string[]): boolean {
+  const team = tpl === 'teams' ? teamOfSeat(seat) : null
+  return !!team && !teamCounts(taken)[team]
+}
+
+export const cleanTeamName = (s: string | null | undefined) => (s ?? '').split(/\s+/).filter(Boolean).join(' ')
+export const validTeamName = (s: string | null | undefined) => {
+  const n = cleanTeamName(s)
+  return n.length > 0 && n.length <= TEAM_NAME_MAX
+}
+
+/** Team label for 3D and lists: its name, or the placeholder for an empty / unnamed team. */
+export function teamLabel(code: string, names: Record<string, string> | undefined, unnamed: (code: string) => string): string {
+  return names?.[code] || unnamed(code)
+}
 
 /** Backend weekdays: 0 = Monday .. 6 = Sunday. */
 export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const

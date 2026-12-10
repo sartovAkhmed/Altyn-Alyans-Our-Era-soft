@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { gymMachines } from './helpers'
+import { gymMachines, teamCounts, teamLabel, teamOfSeat } from './helpers'
 import type { Layout, LayoutTemplate } from './types'
 
-type Props = { template: LayoutTemplate; layout?: Layout | null; seats?: string[]; taken?: string[]; value: string | null; onChange: (code: string) => void }
+type Props = { template: LayoutTemplate; layout?: Layout | null; seats?: string[]; taken?: string[]; names?: Record<string, string>; value: string | null; onChange: (code: string) => void }
 
 const cell = (selected: boolean, taken: boolean): CSSProperties => ({
   minWidth: 56,
@@ -18,7 +18,7 @@ const cell = (selected: boolean, taken: boolean): CSSProperties => ({
 })
 
 /** Simple big grids built from the server-provided seat codes: seat grid, team columns, or machine list. */
-export function SeatPicker({ template, layout, seats = [], taken = [], value, onChange }: Props) {
+export function SeatPicker({ template, layout, seats = [], taken = [], names, value, onChange }: Props) {
   const { t } = useTranslation('worker')
   if (seats.length === 0) return <div className="muted">{t('picker.noLayout')}</div>
   const btn = (code: string, label: string, extra?: CSSProperties) => (
@@ -30,14 +30,17 @@ export function SeatPicker({ template, layout, seats = [], taken = [], value, on
   if (template === 'teams') {
     const groups = new Map<string, string[]>()
     for (const code of seats) {
-      const [team] = code.split('-')
+      const team = teamOfSeat(code) ?? code
       groups.set(team, [...(groups.get(team) ?? []), code])
     }
+    const counts = teamCounts(taken)
     return (
       <div className="col" style={{ gap: 16 }}>
         {[...groups.entries()].map(([team, codes]) => (
           <div key={team}>
-            <div className="caps" style={{ fontSize: 14, marginBottom: 6 }}>{t('picker.team', { n: team })}</div>
+            <div className="caps" style={{ fontSize: 14, marginBottom: 6 }}>
+              {teamLabel(team, names, (c) => t('picker.unnamedTeam', { code: c }))} · {t('picker.players', { count: counts[team] ?? 0, size: codes.length })}
+            </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(56px, 1fr))', gap: 8 }}>
               {codes.map((c) => btn(c, c.slice(team.length + 1)))}
             </div>

@@ -834,3 +834,39 @@ msgstr ""
 
 msgid "Departure date"
 msgstr ""
+
+#: apps/sports/services.py
+msgid "Name the team: you are the first player in it"
+msgstr "Name the team: you are the first player in it"
+
+#: apps/sports/services.py
+#, python-format
+msgid "The team name is too long: at most %(max)s characters"
+msgstr "The team name is too long: at most %(max)s characters"
+
+#: apps/sports/services.py
+msgid "No such team in the layout"
+msgstr "No such team in the layout"
+
+#: apps/sports/services.py
+msgid "An empty team has no name: the first player names it"
+msgstr "An empty team has no name: the first player names it"
+
+#: apps/sports/services.py
+msgid "The session is over: its layout cannot be changed"
+msgstr "The session is over: its layout cannot be changed"
+
+#: apps/sports/services.py
+msgid "The layout must have at least one place"
+msgstr "The layout must have at least one place"
+
+#: apps/sports/services.py
+#, python-format
+msgid "Somebody is booked on a place you remove: %(seats)s"
+msgstr "Somebody is booked on a place you remove: %(seats)s"
+
+#: apps/sports/services.py
+#, python-format
+msgid "There cannot be fewer places (%(capacity)s) than bookings (%(booked)s)"
+msgstr ""
+"There cannot be fewer places (%(capacity)s) than bookings (%(booked)s)"

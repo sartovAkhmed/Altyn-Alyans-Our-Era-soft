@@ -15,7 +15,7 @@ type Row = { key: string; starts_at: string; title: string; place: string; seat:
 function toRows(bookings: Booking[], queue: QueueItem[]): Row[] {
   const rows: Row[] = bookings.map((b) => {
     const s = b.session_info
-    return { key: `b${b.id}`, starts_at: s?.starts_at ?? '', title: s?.section.name ?? `#${b.session}`, place: s?.object.name ?? '', seat: b.seat_code || null, status: b.attendance || b.status, booking: b }
+    return { key: `b${b.id}`, starts_at: s?.starts_at ?? '', title: s?.section.name ?? `#${b.session}`, place: s?.object.name ?? '', seat: b.seat_code ? (b.team_name ? `${b.team_name} · ${b.seat_code}` : b.seat_code) : null, status: b.attendance || b.status, booking: b }
   })
   for (const q of queue) {
     rows.push({ key: `q${q.client_id}`, starts_at: q.meta?.starts_at ?? q.created_at, title: q.meta?.section_name ?? `#${q.session}`, place: q.meta?.object_name ?? '', seat: q.seat_code ?? null, status: 'pending', queued: q })

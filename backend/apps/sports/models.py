@@ -81,6 +81,10 @@ class Session(models.Model):
     capacity = models.PositiveIntegerField()
     is_cancelled = models.BooleanField(default=False)
     version = models.PositiveIntegerField(default=1)
+    # SP20: this session's own layout on top of the object's one (same shape); null = the object's layout.
+    layout = models.JSONField(null=True, blank=True)
+    # SP19: team code -> name given by the first person who joined the empty team.
+    team_names = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ["starts_at"]

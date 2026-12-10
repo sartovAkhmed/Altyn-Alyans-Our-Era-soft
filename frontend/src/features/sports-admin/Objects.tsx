@@ -1,15 +1,11 @@
-import { Suspense, lazy, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/app/auth'
 import { Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
 import { confirmDialog } from '@/brand/Confirm'
 import { LayoutEditor } from './LayoutEditor'
-import { gymMachines, seatCodes, sportOf } from '../sports-worker/helpers'
-
-const Arena3D = lazy(() => import('../sports-worker/Arena3D').then((m) => ({ default: m.Arena3D })))
-const Seats3D = lazy(() => import('../sports-worker/Seats3D').then((m) => ({ default: m.Seats3D })))
-const Gym3D = lazy(() => import('../sports-worker/Gym3D').then((m) => ({ default: m.Gym3D })))
-const noop = () => {}
+import { sportOf } from '../sports-worker/helpers'
+import { LayoutEditor3D } from './LayoutEditor3D'
 import { useDeleteResource, useResource, useSaveResource, type Camp, type SportObject } from './api'
 import type { Layout, LayoutTemplate } from '../sports-worker/types'
 
@@ -82,33 +78,11 @@ export default function Objects() {
             </Field>
             {original && original !== draft.layout_template && <div className="alert">SP16: {t('objects.sp16')}</div>}
             <LayoutEditor template={draft.layout_template} layout={draft.layout} capacity={draft.capacity} onChange={(layout, capacity) => setDraft({ ...draft, layout, capacity })} />
-            {draft.layout_template === 'teams' && seatCodes('teams', draft.layout).length > 0 && (
-              <div className="sheet-section">
-                <div className="sheet-section-title">{t('objects.preview3d')}</div>
-                <Suspense fallback={<Loading />}>
-                  <Arena3D sport={sportOf(draft.layout)} seats={seatCodes('teams', draft.layout)} taken={[]} mine={null} value={null} onChange={noop} />
-                </Suspense>
-                <div className="muted" style={{ fontSize: 13 }}>{t('objects.preview3dHint')}</div>
-              </div>
-            )}
-            {draft.layout_template === 'seats' && seatCodes('seats', draft.layout).length > 0 && (
-              <div className="sheet-section">
-                <div className="sheet-section-title">{t('objects.preview3dSeats')}</div>
-                <Suspense fallback={<Loading />}>
-                  <Seats3D seats={seatCodes('seats', draft.layout)} cols={draft.layout?.cols} taken={[]} mine={null} value={null} onChange={noop} />
-                </Suspense>
-                <div className="muted" style={{ fontSize: 13 }}>{t('objects.preview3dSeatsHint')}</div>
-              </div>
-            )}
-            {draft.layout_template === 'gym' && seatCodes('gym', draft.layout).length > 0 && (
-              <div className="sheet-section">
-                <div className="sheet-section-title">{t('objects.preview3dGym')}</div>
-                <Suspense fallback={<Loading />}>
-                  <Gym3D machines={gymMachines(draft.layout, seatCodes('gym', draft.layout), (k) => t(`common:machineKinds.${k}`))} taken={[]} mine={null} value={null} onChange={noop} />
-                </Suspense>
-                <div className="muted" style={{ fontSize: 13 }}>{t('objects.preview3dGymHint')}</div>
-              </div>
-            )}
+            <div className="sheet-section">
+              <div className="sheet-section-title">{t('objects.editor3d')}</div>
+              <LayoutEditor3D template={draft.layout_template} layout={draft.layout} capacity={draft.capacity} onChange={(layout, capacity) => setDraft({ ...draft, layout: draft.layout_template === 'cards' ? null : layout, capacity })} />
+              <div className="muted" style={{ fontSize: 13 }}>{t('objects.editor3dHint')}</div>
+            </div>
             <ErrorBox error={save.error} />
           </div>
         )}

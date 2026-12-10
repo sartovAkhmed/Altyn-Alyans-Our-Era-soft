@@ -32,7 +32,8 @@ export type SessionItem = {
   interested: boolean
 }
 
-export type SessionDetail = SessionItem & { layout?: Layout | null; seats?: string[]; taken_seats?: string[] }
+/** team_names: SP19, team code -> name given by its first player; layout_overridden: SP20, the session has its own layout. */
+export type SessionDetail = SessionItem & { layout?: Layout | null; seats?: string[]; taken_seats?: string[]; team_names?: Record<string, string>; layout_overridden?: boolean }
 
 export type BookingStatus = 'booked' | 'pending' | 'cancelled' | 'rejected'
 
@@ -41,6 +42,8 @@ export type Booking = {
   session: number
   status: BookingStatus
   seat_code: string
+  /** SP19: name of the booking's team (teams template). */
+  team_name?: string
   attendance: '' | 'attended' | 'no_show'
   warning?: { rule_code: string; text: string } | null
   session_info?: {

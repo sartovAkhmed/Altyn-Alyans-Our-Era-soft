@@ -11,7 +11,8 @@ export type ScheduleTemplate = { id: number; section: number; weekday: number; s
 export type AdminSession = { id: number; section: { id: number; name: string } | number; starts_at: string; ends_at: string; capacity: number; booked: number; free?: number; is_cancelled?: boolean }
 export type RosterBooking = { id: number; user: number; full_name: string; room_code: string; seat_code: string; status: string; attendance: '' | 'attended' | 'no_show' }
 export type RosterInterested = { user: number; full_name: string; room_code?: string }
-export type Roster = { session: AdminSession; bookings: RosterBooking[]; interested: RosterInterested[] }
+/** team_names: SP19, team code -> name. */
+export type Roster = { session: AdminSession; bookings: RosterBooking[]; interested: RosterInterested[]; team_names?: Record<string, string> }
 
 type Q = Record<string, string | number | undefined>
 

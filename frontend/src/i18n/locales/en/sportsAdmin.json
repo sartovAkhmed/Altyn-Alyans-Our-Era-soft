@@ -49,7 +49,9 @@
     "preview3dGym": "How the worker sees the gym",
     "preview3dGymHint": "The 3D model follows the chosen type. Unnamed machines are labelled by type.",
     "preview3dSeats": "How the worker sees the hall",
-    "preview3dSeatsHint": "Rows rise towards the back; the stage is in front of row 1."
+    "preview3dSeatsHint": "Rows rise towards the back; the stage is in front of row 1.",
+    "editor3d": "3D editor",
+    "editor3dHint": "Tap a team, seat or machine in 3D — the buttons over the scene change the layout."
   },
   "templates": {
     "cards": "Cards",
@@ -107,7 +109,9 @@
     "cancelBooking": "Cancel booking",
     "sp9": "Cancelling after the window is logged with the reason.",
     "interested": "Waiting list",
-    "affectedItem": "Booking of user #{{id}}, seat {{seat}}"
+    "affectedItem": "Booking of user #{{id}}, seat {{seat}}",
+    "layout": "Layout",
+    "layoutTitle": "Session layout in 3D"
   },
   "setupOrderTitle": "Setup order:",
   "setupOrder": "Setup goes step by step, left to right. Daily sessions are created from the schedule automatically; you only edit them.",
@@ -119,5 +123,37 @@
     "schedule": "weekdays and time",
     "sessions": "created automatically",
     "attendance": "who came"
+  },
+  "ed": {
+    "removeText": "The change takes effect when the layout is saved.",
+    "remove": "Remove",
+    "lockers": "Lockers",
+    "sp20": "a booked place cannot be removed",
+    "maxTeams": "At most {{n}} teams",
+    "addTeam": "Team",
+    "teamsCount": "Teams: {{count}}",
+    "fewer": "Fewer players",
+    "more": "More players",
+    "players": "players · {{booked}} booked",
+    "rename": "Rename",
+    "removeTeamQ": "Remove team “{{name}}”?",
+    "removeTeam": "Remove team",
+    "pickTeam": "Tap a team's locker room to change it",
+    "seat": "Seat {{code}}",
+    "removeSeatQ": "Remove seat {{code}}?",
+    "pickSeat": "Tap a white chair to remove it",
+    "addMachine": "Add",
+    "removeMachineQ": "Remove “{{name}}”?",
+    "pickMachine": "Tap a machine to remove it",
+    "saveShrinkQ": "Fewer places: {{from}} → {{to}}. Save?",
+    "saveShrinkText": "Bookings are kept: only free places are removed.",
+    "ownLayout": "The session has its own layout",
+    "objectLayout": "Object layout",
+    "capacity": "{{booked}} of {{capacity}} booked",
+    "checking": "Checking the rules…",
+    "checkOk": "Rules are met: the limit becomes {{capacity}}, {{booked}} booked.",
+    "save": "Save layout",
+    "undo": "Discard changes",
+    "saved": "Layout saved"
   }
 }

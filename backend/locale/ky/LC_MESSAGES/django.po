@@ -842,3 +842,38 @@ msgstr "Келген күнү"
 
 msgid "Departure date"
 msgstr "Кеткен күнү"
+
+#: apps/sports/services.py
+msgid "Name the team: you are the first player in it"
+msgstr "Командага ат бериңиз: сиз анда биринчисиз"
+
+#: apps/sports/services.py
+#, python-format
+msgid "The team name is too long: at most %(max)s characters"
+msgstr "Команданын аты өтө узун: %(max)s белгиден ашпасын"
+
+#: apps/sports/services.py
+msgid "No such team in the layout"
+msgstr "Схемада мындай команда жок"
+
+#: apps/sports/services.py
+msgid "An empty team has no name: the first player names it"
+msgstr "Бош командада ат жок: атты биринчи оюнчу берет"
+
+#: apps/sports/services.py
+msgid "The session is over: its layout cannot be changed"
+msgstr "Машыгуу өтүп кетти: схеманы өзгөртүүгө болбойт"
+
+#: apps/sports/services.py
+msgid "The layout must have at least one place"
+msgstr "Схемада жок дегенде бир орун болушу керек"
+
+#: apps/sports/services.py
+#, python-format
+msgid "Somebody is booked on a place you remove: %(seats)s"
+msgstr "Алынып жаткан орунга бирөө жазылган: %(seats)s"
+
+#: apps/sports/services.py
+#, python-format
+msgid "There cannot be fewer places (%(capacity)s) than bookings (%(booked)s)"
+msgstr "Орундар (%(capacity)s) жазылуулардан (%(booked)s) аз болбойт"

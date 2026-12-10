@@ -99,19 +99,40 @@ class SessionSerializer(serializers.ModelSerializer):
 
 
 class SessionDetailSerializer(SessionSerializer):
-    layout = serializers.JSONField(source="section.sport_object.layout", read_only=True)
+    layout = serializers.SerializerMethodField()
     layout_template = serializers.CharField(source="section.sport_object.layout_template", read_only=True)
     taken_seats = serializers.SerializerMethodField()
     seats = serializers.SerializerMethodField()
+    team_names = serializers.JSONField(read_only=True)
+    layout_overridden = serializers.SerializerMethodField()
 
     class Meta(SessionSerializer.Meta):
-        fields = SessionSerializer.Meta.fields + ["layout", "layout_template", "seats", "taken_seats"]
+        fields = SessionSerializer.Meta.fields + ["layout", "layout_template", "seats", "taken_seats", "team_names",
+                                                  "layout_overridden"]
+
+    def get_layout(self, obj):
+        return services.session_layout(obj)
+
+    def get_layout_overridden(self, obj) -> bool:
+        return obj.layout is not None
 
     def get_taken_seats(self, obj):
         return services.taken_seats(obj)
 
     def get_seats(self, obj):
-        return services.layout_slots(obj.section.sport_object) or []
+        return services.session_slots(obj) or []
+
+
+class SessionLayoutSerializer(serializers.Serializer):
+    layout = serializers.JSONField(required=False, allow_null=True, default=None)
+    capacity = serializers.IntegerField(required=False, allow_null=True, default=None)
+    dry_run = serializers.BooleanField(required=False, default=False)
+    reason = serializers.CharField(required=False, allow_blank=True, default="")
+
+
+class TeamNameSerializer(serializers.Serializer):
+    team = serializers.CharField(max_length=30)
+    name = serializers.CharField(allow_blank=True, max_length=200)
 
 
 class SessionUpdateSerializer(serializers.Serializer):
@@ -135,9 +156,14 @@ class BookingSerializer(serializers.ModelSerializer):
 
 class MyBookingSerializer(BookingSerializer):
     session_info = serializers.SerializerMethodField()
+    team_name = serializers.SerializerMethodField()
 
     class Meta(BookingSerializer.Meta):
-        fields = BookingSerializer.Meta.fields + ["session_info"]
+        fields = BookingSerializer.Meta.fields + ["session_info", "team_name"]
+
+    def get_team_name(self, obj) -> str:
+        team = services.team_of(obj.session, obj.seat_code)
+        return (obj.session.team_names or {}).get(team, "") if team else ""
 
     def get_session_info(self, obj):
         s = obj.session
@@ -151,6 +177,7 @@ class BookingCreateSerializer(serializers.Serializer):
     seat_code = serializers.CharField(required=False, allow_blank=True, default="", max_length=30)
     user = serializers.IntegerField(required=False)  # sport admin books on behalf (SP9)
     reason = serializers.CharField(required=False, allow_blank=True, default="")
+    team_name = serializers.CharField(required=False, allow_blank=True, default="", max_length=200)  # SP19
 
 
 class RecurringSerializer(serializers.Serializer):
@@ -158,6 +185,7 @@ class RecurringSerializer(serializers.Serializer):
     weekdays = serializers.ListField(child=serializers.IntegerField(min_value=0, max_value=6), allow_empty=False)
     until = serializers.DateField(required=False, allow_null=True)
     template = serializers.IntegerField(required=False, allow_null=True)
+    team_name = serializers.CharField(required=False, allow_blank=True, default="", max_length=200)  # SP19
 
 
 class ReasonSerializer(serializers.Serializer):
@@ -168,6 +196,7 @@ class SyncItemSerializer(serializers.Serializer):
     client_id = serializers.CharField(max_length=64)
     session = serializers.IntegerField()
     seat_code = serializers.CharField(required=False, allow_blank=True, default="", max_length=30)
+    team_name = serializers.CharField(required=False, allow_blank=True, default="", max_length=200)  # SP19
     created_at = serializers.DateTimeField(required=False, allow_null=True)
 
 
