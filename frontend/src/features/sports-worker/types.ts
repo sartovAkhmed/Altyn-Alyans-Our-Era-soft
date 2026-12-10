@@ -1,5 +1,8 @@
 // Response shapes of the sports API (docs/API.md, section "Спорт"). Shared by worker, admin and instructor screens.
 export type LayoutTemplate = 'cards' | 'seats' | 'teams' | 'gym'
+/** 3D scene of a field with teams (layout.sport); the backend accepts only these (services.TEAM_SPORTS). */
+export const TEAM_SPORTS = ['football', 'volleyball', 'basketball'] as const
+export type TeamSport = (typeof TEAM_SPORTS)[number]
 export const MACHINE_KINDS = ['treadmill', 'bike', 'rower', 'bench', 'rack', 'station'] as const
 export type MachineKind = (typeof MACHINE_KINDS)[number]
 
@@ -13,7 +16,7 @@ export type Layout = {
   /** gym: kind picks the 3D model; name is optional (e.g. «Дорожка у окна»). */
   machines?: { code: string; name: string; kind?: MachineKind }[]
   /** teams only: which 3D scene to show (football when not chosen). */
-  sport?: 'football' | 'volleyball'
+  sport?: TeamSport
 }
 
 export type SessionItem = {

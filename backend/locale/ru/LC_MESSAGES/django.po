@@ -914,3 +914,7 @@ msgid ""
 msgstr ""
 "В секции на этой площадке %(total)s игроков: мест на площадке не может быть "
 "меньше"
+
+#: sports/services.py
+msgid "Unknown sport for the field"
+msgstr "Неизвестный вид спорта для поля"

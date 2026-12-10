@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Field, Select } from '@/brand/components'
 import { gridLayout, layoutCapacity, nextMachineCode, sportOf } from '../sports-worker/helpers'
-import { MACHINE_KINDS, type MachineKind } from '../sports-worker/types'
+import { MACHINE_KINDS, TEAM_SPORTS, type MachineKind } from '../sports-worker/types'
 import type { Layout, LayoutTemplate } from '../sports-worker/types'
 
 type Props = { template: LayoutTemplate; layout: Layout | null; capacity: number; onChange: (layout: Layout | null, capacity: number) => void }
@@ -45,7 +45,7 @@ export function LayoutEditor({ template, layout, capacity, onChange }: Props) {
       <div className="col">
         <Field label={t('layout.sport')}>
           <div className="seg-sm" role="group" aria-label={t('layout.sport')}>
-            {(['football', 'volleyball'] as const).map((k) => (
+            {TEAM_SPORTS.map((k) => (
               <button key={k} type="button" aria-pressed={sport === k} className={sport === k ? 'on' : ''} onClick={() => onChange({ sport: k }, capacity)}>{t(`layout.sports.${k}`)}</button>
             ))}
           </div>

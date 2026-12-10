@@ -14,3 +14,10 @@ def paginate(request, queryset_or_list, serializer_fn):
     paginator = StandardPagination()
     page = paginator.paginate_queryset(queryset_or_list, request)
     return paginator.get_paginated_response([serializer_fn(x) for x in page])
+
+
+def paginate_many(request, queryset_or_list, page_fn):
+    """Like `paginate`, but `page_fn` gets the whole page at once (lets it load related data in bulk)."""
+    paginator = StandardPagination()
+    page = paginator.paginate_queryset(queryset_or_list, request)
+    return paginator.get_paginated_response(page_fn(page))

@@ -61,7 +61,7 @@ export function useSaveBooking() {
 export function useAssign() {
   const inv = useInvalidate()
   return useMutation({
-    mutationFn: ({ id, bed_id, camp }: { id: number; bed_id: number; camp?: number }) => api.post(`guest-bookings/${id}/assign`, { bed_id, camp }),
+    mutationFn: ({ id, bed_id, camp, reason }: { id: number; bed_id: number; camp?: number; reason?: string }) => api.post(`guest-bookings/${id}/assign`, { bed_id, camp, reason: reason || undefined }),
     onSuccess: inv,
   })
 }

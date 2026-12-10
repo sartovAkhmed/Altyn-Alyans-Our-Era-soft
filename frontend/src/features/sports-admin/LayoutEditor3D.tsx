@@ -58,7 +58,7 @@ export function LayoutEditor3D({ template, layout, capacity, taken = [], booked 
     const overlay = <div className="layout-ed">{step(t('ed.lockers'), capacity, () => onChange(null, capacity - 1), () => onChange(null, capacity + 1), capacity <= Math.max(1, booked), capacity >= MAX_LOCKERS, sp20)}</div>
     return (
       <Suspense fallback={<Loading />}>
-        <Lockers3D capacity={capacity} booked={booked} mine={false} overlay={overlay} tall />
+        <Lockers3D capacity={capacity} booked={booked} taken={taken} overlay={overlay} tall />
       </Suspense>
     )
   }

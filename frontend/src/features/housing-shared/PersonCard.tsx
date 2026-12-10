@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/brand/components'
+import { Bed3DButton } from './People'
 import type { Person } from './types'
 import './housing.css'
 
@@ -41,6 +42,7 @@ export function PersonCard({ person, compact = false }: { person: Person; compac
         {!compact && person.position && <span>{person.position}</span>}
         {person.organization && <span>{person.organization}</span>}
         {person.bed_code && <span className="hs-code-badge">{person.bed_code}</span>}
+        {person.bed_code && <Bed3DButton code={person.bed_code} />}
       </div>
     </div>
   )

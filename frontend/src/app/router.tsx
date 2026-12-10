@@ -1,7 +1,7 @@
 // Central router. Each feature owns its folder and exports a default page component from
 // src/features/<feature>/index.tsx. Features with sub-pages use nested <Routes> inside (path "x/*").
 import { lazy, Suspense, type ReactNode } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Loading } from '@/brand/components'
 import { homeFor, useAuth, type Role } from './auth'
 import { AdminLayout } from './AdminLayout'
@@ -31,8 +31,10 @@ const HOUSING: Role[] = ['superadmin', 'commandant']
 
 function Guard({ roles, children }: { roles: Role[]; children: ReactNode }) {
   const { me, loading } = useAuth()
+  const location = useLocation()
   if (loading) return <Loading />
-  if (!me) return <Navigate to="/login" replace />
+  // Remember where the person was going: after signing in they land there, not on the home page.
+  if (!me) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
   if (!roles.includes(me.role)) return <Navigate to={homeFor(me.role)} replace />
   return <>{children}</>
 }

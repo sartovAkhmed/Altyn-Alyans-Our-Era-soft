@@ -112,3 +112,13 @@ def test_a6_bed_lookup_by_code_is_camp_scoped(commandant_client, structure, camp
     assert [b["id"] for b in commandant_client.get(f"/api/v1/beds?code={bed.code}").data] == [bed.pk]
     foreign = Bed.objects.filter(room__floor__building__camp=camps[1]).first()
     assert commandant_client.get(f"/api/v1/beds?code={foreign.code}").data == []
+
+
+def test_a6_room_lookup_by_code_is_camp_scoped(commandant_client, structure, camps):
+    room = structure[2]
+    got = commandant_client.get(f"/api/v1/rooms?code={room.code}").data
+    got = got["results"] if isinstance(got, dict) else got
+    assert [(r["id"], r["floor"]) for r in got] == [(room.pk, room.floor_id)]
+    foreign = Room.objects.filter(floor__building__camp=camps[1]).first()
+    other = commandant_client.get(f"/api/v1/rooms?code={foreign.code}").data
+    assert (other["results"] if isinstance(other, dict) else other) == []

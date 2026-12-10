@@ -9,6 +9,7 @@ export const AUDIT_ACTIONS = [
   'auth.unknown_login.resolve',
   'bed.create',
   'bed.delete',
+  'bed.set_status',
   'bed.update',
   'booking.attendance',
   'booking.attendance_late',
@@ -70,6 +71,10 @@ export const AUDIT_ACTIONS = [
   'service_request.create',
   'service_request.set_status',
   'session.cancel',
+  'session.layout',
+  'session.team_name',
+  'session.team_name_clear',
+  'session.team_rename',
   'session.update',
   'sessions.capacity_sync',
   'sessions.generate',
@@ -92,9 +97,39 @@ export const AUDIT_ACTIONS = [
 export const AUDIT_OBJECTS = ['housing.stay', 'camps.room', 'camps.bed', 'housing.guestbooking', 'housing.pendingdecision', 'staff.employee', 'sports.booking', 'sports.session', 'service_requests.servicerequest', 'imports.importbatch', 'housing.ruleconfig', 'camps.camp', 'camps.building', 'camps.floor', 'sports.sportobject', 'sports.section', 'sports.activitytype', 'sports.scheduletemplate'] as const
 
 
-/** "stay.assign" -> "Заселение на койку"; unknown codes stay as they are. */
+/**
+ * "stay.assign" -> "Заселение на койку". A code without its own text falls back to
+ * "<object>: <verb>" ("bed.set_status" -> "Койка: изменение статуса") instead of the raw code.
+ */
 export function actionLabel(code: string): string {
-  return i18n.t(`audit:actions.${code.replace(/\./g, '__')}`, { defaultValue: code })
+  const own = i18n.t(`audit:actions.${code.replace(/\./g, '__')}`, { defaultValue: '' })
+  if (own) return own
+  const [model = '', ...rest] = code.split('.')
+  const verb = rest.join('_')
+  const name = i18n.t(`audit:objects.${model}`, { defaultValue: '' })
+  if (!name || !verb) return code
+  return `${name}: ${i18n.t(`audit:verbs.${verb}`, { defaultValue: verb.replace(/_/g, ' ') })}`
+}
+
+/** Where a journal object lives on the floor map (from the API). */
+export type ObjectRef = { floor?: number; room?: number; bed?: number; person?: string | null; date?: string }
+
+/**
+ * "Койка П1-209-2" when the API knows the object's name, else "Койка №38".
+ * The type name is dropped when the label already says it all (a person's name for a case).
+ */
+export function objectName(e: { object_type: string; object_id: string | number; object_label?: string | null }): string {
+  if (!e.object_label) return objectLabel(e.object_type, e.object_id)
+  const type = objectLabel(e.object_type, null)
+  return type ? `${type} ${e.object_label}` : e.object_label
+}
+
+/** Floor-map link for the object, or null when it has no place on the map. */
+export function objectLink(ref: ObjectRef | null | undefined): string | null {
+  if (!ref || (ref.floor == null && !ref.person)) return null
+  const p = new URLSearchParams()
+  for (const k of ['floor', 'room', 'bed', 'person', 'date'] as const) if (ref[k] != null && ref[k] !== '') p.set(k, String(ref[k]))
+  return `/floor-map?${p}`
 }
 
 /** "housing.stay", "514" -> "Проживание №514". */

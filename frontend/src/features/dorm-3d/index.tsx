@@ -23,6 +23,7 @@ import { bedLook, buildModel, shortCode, type BedLook, type Room3D, type ViewMod
 import { RoomPanel, BuildingPanel, Legend } from './Panels'
 import type { SceneHandle } from './Scene'
 import { HoverChip, SceneDock, useSceneKeys } from './Controls'
+import { useMediaQuery } from './useMediaQuery'
 import { CampView } from './CampView'
 import { BuildingEditBar, RoomEditBar, useCanEditStructure } from './EditTools'
 import './dorm3d.css'
@@ -42,6 +43,7 @@ export default function Dorm3DPage() {
   const [hover, setHover] = useState<Room3D | null>(null)
   const [highlight, setHighlight] = useState<BedLook | null>(null)
   const scene = useRef<SceneHandle>(null)
+  const phone = useMediaQuery('(max-width: 640px)')
   /** Room to open once the building chosen in the camp view has loaded. */
   const [pendingRoom, setPendingRoom] = useState<number | null>(null)
   const campView = sel.camp != null && sel.building == null
@@ -227,6 +229,7 @@ export default function Dorm3DPage() {
                 onFocusFloor={focusOn}
                 highlight={highlight}
                 markers
+                tagScale={phone ? 1.4 : 1}
               />
             </Suspense>
           )}
@@ -242,7 +245,7 @@ export default function Dorm3DPage() {
               </div>
               <HoverChip room={hover} except={selectedRoom?.room.id} />
               <Legend mode={mode} model={model} value={highlight} onChange={setHighlight} onPickBed={(id, r) => selectBed(id, r)} />
-              <SceneDock scene={scene} />
+              <SceneDock scene={scene} touch={phone} />
             </>
           )}
         </div>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { canConfirm, cleanTeamName, needsTeamName, teamCounts, teamLabel, teamOfSeat, TEAM_NAME_MAX, validTeamName } from './helpers'
-import { lockerKinds, lockerNumber, lockerRows } from './lockersArena'
+import { lockerCell, lockerCode, lockerGrid, lockerKinds, lockerNumber } from './lockersArena'
 
 describe('SP19 team names', () => {
   it('sp19: reads the team of a seat code', () => {
@@ -35,17 +35,32 @@ describe('SP19 team names', () => {
 })
 
 describe('lockers (cards template)', () => {
-  it('marks yours first, then the taken ones, then free', () => {
-    expect(lockerKinds(4, 2, true)).toEqual(['mine', 'taken', 'free', 'free'])
-    expect(lockerKinds(3, 5, false)).toEqual(['taken', 'taken', 'taken'])
-    expect(lockerKinds(2, 0, true)).toEqual(['free', 'free'])
+  it('marks the booked lockers by number, yours and the picked one', () => {
+    expect(lockerKinds({ capacity: 5, booked: 2, taken: ['4', '2'], mine: '4', selected: '1' })).toEqual(['picked', 'taken', 'free', 'mine', 'free'])
+    // a taken locker cannot be picked
+    expect(lockerKinds({ capacity: 3, booked: 1, taken: ['2'], selected: '2' })).toEqual(['free', 'taken', 'free'])
+  })
+  it('bookings without a locker take the first free lockers', () => {
+    expect(lockerKinds({ capacity: 4, booked: 3, taken: ['2'] })).toEqual(['taken', 'taken', 'taken', 'free'])
+    expect(lockerKinds({ capacity: 3, booked: 5 })).toEqual(['taken', 'taken', 'taken'])
+    expect(lockerKinds({ capacity: 2, booked: 0 })).toEqual(['free', 'free'])
   })
 
-  it('splits lockers into even rows of at most 12', () => {
-    expect(lockerRows(12)).toEqual([12])
-    expect(lockerRows(20)).toEqual([10, 10])
-    expect(lockerRows(25)).toEqual([9, 8, 8])
-    expect(lockerRows(0)).toEqual([])
-    expect(lockerNumber(0)).toBe('01')
+  it('lays the bank out so the lockers are biggest on the screen', () => {
+    // wide desktop panel: one or two tiers; phone (taller than wide): more tiers, fewer columns
+    const wide = lockerGrid(20, 2)
+    const phone = lockerGrid(20, 0.9)
+    expect(wide.cols * wide.tiers).toBeGreaterThanOrEqual(20)
+    expect(phone.cols * phone.tiers).toBeGreaterThanOrEqual(20)
+    expect(phone.cols).toBeLessThan(wide.cols)
+    expect(phone.tiers).toBeLessThanOrEqual(5)
+    expect(lockerGrid(0, 1)).toEqual({ cols: 0, tiers: 0 })
+    expect(lockerGrid(1, 1)).toEqual({ cols: 1, tiers: 1 })
+  })
+  it('numbers lockers left to right, top tier first', () => {
+    expect(lockerCell(0, 5)).toEqual({ col: 0, tier: 0 })
+    expect(lockerCell(6, 5)).toEqual({ col: 1, tier: 1 })
+    expect(lockerNumber(0)).toBe('1')
+    expect(lockerCode(11)).toBe('12')
   })
 })

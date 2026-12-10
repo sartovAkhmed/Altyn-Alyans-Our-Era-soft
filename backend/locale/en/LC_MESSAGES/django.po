@@ -913,3 +913,7 @@ msgid ""
 msgstr ""
 "A section of this field has %(total)s players: the field cannot have fewer "
 "places"
+
+#: sports/services.py
+msgid "Unknown sport for the field"
+msgstr ""

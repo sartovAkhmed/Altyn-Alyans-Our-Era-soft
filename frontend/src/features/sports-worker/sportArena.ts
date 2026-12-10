@@ -5,7 +5,9 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
-export type ArenaSport = 'football' | 'volleyball'
+import type { TeamSport } from './types'
+
+export type ArenaSport = TeamSport
 export type ArenaTeam = { code: string; label: string; size: number; taken: number[]; mine: number | null }
 export type ArenaState = { teams: ArenaTeam[]; selected: string | null }
 /** onTeam: a room (team) was tapped — the layout editor selects that team. */
@@ -23,6 +25,14 @@ const LD = 0.44
 const LH = 1.02
 const FW = 13
 const FD = 8.4
+/** Basketball: court metres -> scene units (court 28 x 15 m fits the field), hoop height scale (rim 3.05 m). */
+const BM = 0.42
+const BH = 0.6
+const COURT_L = 28
+const COURT_W = 15
+/** Rim centre on each end: 1.575 m in from the baseline, 3.05 m high. */
+export const HOOP_X = (COURT_L / 2 - 1.575) * BM
+export const RIM_Y = 0.12 + 3.05 * BH
 const ROOM_X = 3.6
 const ROOM_Z = 6.35
 /** Distance between rows of rooms: room depth + room for the team label. */
@@ -132,6 +142,55 @@ function courtTexture() {
   return canvasTex(c, 8)
 }
 
+/** Basketball court: light floor with planks, yellow keys and circles, dark lines (FIBA marks). */
+function basketballTexture() {
+  const W = 1300, H = 840, { c, g } = canvas2d(W, H), px = (BM / FW) * W // pixels per metre
+  const L = COURT_L * px, Wd = COURT_W * px, x0 = (W - L) / 2, y0 = (H - Wd) / 2, cy = H / 2
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H)
+  g.strokeStyle = 'rgba(167,167,167,.22)'; g.lineWidth = 1.5
+  for (let y = 0; y < H; y += 18) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke() }
+  for (let y = 0, k = 0; y < H; y += 18, k++) for (let x = (k * 137) % 260; x < W; x += 260) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 18); g.stroke() }
+  g.fillStyle = 'rgba(252,176,24,.16)'; g.fillRect(x0, y0, L, Wd)
+  const key = 4.9 * px, keyL = 5.8 * px, r = 1.8 * px
+  g.fillStyle = 'rgba(252,176,24,.75)'
+  g.beginPath(); g.arc(W / 2, cy, r, 0, Math.PI * 2); g.fill()
+  for (const d of [-1, 1]) { const bx = d < 0 ? x0 : x0 + L; g.fillRect(Math.min(bx, bx - d * keyL), cy - key / 2, keyL, key) }
+  g.strokeStyle = '#333333'; g.lineWidth = 4
+  g.strokeRect(x0, y0, L, Wd)
+  g.beginPath(); g.moveTo(W / 2, y0); g.lineTo(W / 2, y0 + Wd); g.stroke()
+  g.beginPath(); g.arc(W / 2, cy, r, 0, Math.PI * 2); g.stroke()
+  for (const d of [-1, 1]) {
+    const bx = d < 0 ? x0 : x0 + L, hx = bx - d * 1.575 * px, ft = bx - d * keyL
+    g.strokeRect(Math.min(bx, ft), cy - key / 2, keyL, key)
+    g.beginPath(); g.arc(ft, cy, r, d < 0 ? -Math.PI / 2 : Math.PI / 2, d < 0 ? Math.PI / 2 : Math.PI * 1.5); g.stroke()
+    g.setLineDash([14, 12]); g.beginPath(); g.arc(ft, cy, r, d < 0 ? Math.PI / 2 : -Math.PI / 2, d < 0 ? Math.PI * 1.5 : Math.PI / 2); g.stroke(); g.setLineDash([])
+    // three-point line: straight 0.9 m from the sidelines, then an arc of 6.75 m around the hoop
+    const side = 6.6 * px, R = 6.75 * px, a = Math.asin(side / R), ex = hx - d * Math.cos(a) * R
+    g.beginPath(); g.moveTo(bx, cy - side); g.lineTo(ex, cy - side)
+    if (d < 0) g.arc(hx, cy, R, -a, a); else g.arc(hx, cy, R, Math.PI + a, Math.PI - a, true)
+    g.lineTo(bx, cy + side); g.stroke()
+    g.beginPath(); g.arc(hx, cy, 1.25 * px, d < 0 ? -Math.PI / 2 : Math.PI / 2, d < 0 ? Math.PI / 2 : Math.PI * 1.5); g.stroke()
+  }
+  return canvasTex(c, 8)
+}
+
+/** Hoop net: grey diamond mesh on transparent, so it shows on the light floor. */
+function hoopNetTexture() {
+  const { c, g } = canvas2d(256, 128)
+  g.strokeStyle = 'rgba(100,100,100,.9)'; g.lineWidth = 4
+  for (let x = -128; x <= 256; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 128, 128); g.stroke(); g.beginPath(); g.moveTo(x + 128, 0); g.lineTo(x, 128); g.stroke() }
+  return canvasTex(c)
+}
+
+/** Backboard face: white with a dark border and the shooter's square above the rim. */
+function backboardTexture() {
+  const { c, g } = canvas2d(360, 210)
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 360, 210)
+  g.strokeStyle = '#333333'; g.lineWidth = 10; g.strokeRect(5, 5, 350, 200)
+  g.lineWidth = 8; g.strokeRect(180 - 59, 210 - 30 - 90, 118, 90)
+  return canvasTex(c, 8)
+}
+
 function netTexture() {
   const { c, g } = canvas2d(512, 64)
   g.strokeStyle = 'rgba(20,20,20,.75)'; g.lineWidth = 1.5
@@ -204,7 +263,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
   // field
   const field = new THREE.Group(); scene.add(field)
   box(FW + 0.4, 0.12, FD + 0.4, WHITE, 0, 0.06, 0, field)
-  const turf = new THREE.Mesh(keep(new THREE.PlaneGeometry(FW, FD)), keep(new THREE.MeshStandardMaterial({ map: keep(sport === 'volleyball' ? courtTexture() : fieldTexture()), roughness: 1 })))
+  const turf = new THREE.Mesh(keep(new THREE.PlaneGeometry(FW, FD)), keep(new THREE.MeshStandardMaterial({ map: keep(sport === 'volleyball' ? courtTexture() : sport === 'basketball' ? basketballTexture() : fieldTexture()), roughness: 1 })))
   turf.rotation.x = -Math.PI / 2; turf.position.y = 0.122; turf.receiveShadow = true; field.add(turf)
   if (sport === 'football') {
     for (const s of [-1, 1]) {
@@ -216,6 +275,33 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
       }
       box(0.05, 0.05, gw, WHITE, gx, 0.12 + gh, 0, field)
     }
+  } else if (sport === 'basketball') {
+    const PAD = keep(new THREE.MeshStandardMaterial({ color: 0xfcb018, roughness: 0.6 }))
+    const STEEL = keep(new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.45, metalness: 0.3 }))
+    const RIM = keep(new THREE.MeshStandardMaterial({ color: ORA, roughness: 0.35, metalness: 0.4 }))
+    const BOARD = keep(new THREE.MeshStandardMaterial({ map: keep(backboardTexture()), roughness: 0.3 }))
+    const NET = keep(new THREE.MeshBasicMaterial({ map: keep(hoopNetTexture()), transparent: true, side: THREE.DoubleSide, depthWrite: false }))
+    const rimR = 0.225 * BH, bw = 1.8 * BH, bh = 1.05 * BH, boardY = RIM_Y - 0.15 * BH + bh / 2
+    const baseline = (COURT_L / 2) * BM
+    for (const s of [-1, 1]) {
+      const hoop = new THREE.Group(); hoop.scale.x = s; field.add(hoop)
+      const rimX = HOOP_X, boardX = rimX + rimR + 0.06
+      // padded stanchion behind the baseline, arm over to the board
+      const postX = baseline + 0.75, postH = boardY + 0.05
+      box(0.7, 0.3, 0.9, PAD, postX + 0.1, 0.12 + 0.15, 0, hoop)
+      box(0.16, postH - 0.12, 0.16, PAD, postX, 0.12 + (postH - 0.12) / 2, 0, hoop)
+      box(postX - boardX - 0.02, 0.08, 0.08, STEEL, (postX + boardX) / 2, postH - 0.04, 0, hoop)
+      box(0.08, 0.3, 0.08, STEEL, boardX + 0.06, postH - 0.2, 0, hoop, false)
+      // backboard (front face textured), rim with a bracket, and the net
+      const board = box(0.03, bh, bw, WHITE, boardX, boardY, 0, hoop)
+      const face = new THREE.Mesh(keep(new THREE.PlaneGeometry(bw, bh)), BOARD)
+      face.rotation.y = -Math.PI / 2; face.position.x = -0.016; board.add(face)
+      box(0.08, 0.025, 0.09, RIM, boardX - 0.04, RIM_Y, 0, hoop, false)
+      const rim = new THREE.Mesh(keep(new THREE.TorusGeometry(rimR, 0.012, 8, 28)), RIM)
+      rim.rotation.x = Math.PI / 2; rim.position.set(rimX, RIM_Y, 0); rim.castShadow = true; hoop.add(rim)
+      const net = new THREE.Mesh(keep(new THREE.CylinderGeometry(rimR * 0.98, rimR * 0.6, 0.4 * BH, 16, 1, true)), NET)
+      net.position.set(rimX, RIM_Y - 0.2 * BH, 0); hoop.add(net)
+    }
   } else {
     const nz = 3.55, top = 1.25
     for (const z of [-nz, nz]) box(0.07, top, 0.07, WHITE, 0, 0.12 + top / 2, z, field)
@@ -223,7 +309,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
     mesh.rotation.y = Math.PI / 2; mesh.position.set(0, 0.12 + top - 0.25, 0); field.add(mesh)
   }
   const ballGeo = keep(new THREE.IcosahedronGeometry(0.13, 1))
-  const ball = new THREE.Mesh(ballGeo, WHITE)
+  const ball = new THREE.Mesh(ballGeo, sport === 'basketball' ? keep(new THREE.MeshStandardMaterial({ color: ORA, roughness: 0.75 })) : WHITE)
   ball.position.set(0, 0.26, 0); ball.castShadow = true
   ball.add(new THREE.LineSegments(keep(new THREE.EdgesGeometry(ballGeo)), EDGE)); field.add(ball)
 
@@ -252,6 +338,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
       const arr = people.filter((p) => p.side === side), n = arr.length, d = side ? 1 : -1
       arr.forEach((p, i) => {
         if (sport === 'volleyball') { const cols = Math.ceil(n / 2), c = Math.floor(i / 2); p.hx = d * (1.2 + (cols > 1 ? (c * 2.6) / (cols - 1) : 1.3)); p.hz = (i % 2 ? 1 : -1) * 1.3 * (n === 1 ? 0 : 1) }
+        else if (sport === 'basketball') { p.hx = d * (0.9 + (i % 3) * 1.5); p.hz = [0, -1.9, 1.9, -0.9, 0.9, -2.6, 2.6][i % 7] }
         else { p.hx = d * (1.2 + (i % 3) * 1.6); p.hz = [0, -2.2, 2.2, -1.1, 1.1, -3, 3][i % 7] }
       })
     }
@@ -267,7 +354,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
   }
   function passTo(target: Player) {
     B.from.copy(ball.position); B.holder = null; B.target = target
-    B.to.set(target.x, 0.26, target.z)
+    B.to.set(target.x, sport === 'basketball' ? 0.75 : 0.26, target.z)
     const d = B.from.distanceTo(B.to)
     B.dur = sport === 'volleyball' ? 1.3 : Math.max(0.5, d / 7); B.h = sport === 'volleyball' ? 2.2 : Math.min(0.9, d * 0.08); B.t = 0
   }
@@ -276,21 +363,28 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
     if (!people.length) { ball.position.set(0, 0.26, 0); return }
     if (B.t < 1) {
       B.t = Math.min(1, B.t + dt / B.dur)
-      ball.position.lerpVectors(B.from, B.to, B.t); ball.position.y = 0.26 + Math.sin(B.t * Math.PI) * B.h
+      ball.position.lerpVectors(B.from, B.to, B.t); ball.position.y = B.from.y + (B.to.y - B.from.y) * B.t + Math.sin(B.t * Math.PI) * B.h
       if (B.target) { B.to.x += (B.target.x - B.to.x) * 0.1; B.to.z += (B.target.z - B.to.z) * 0.1 }
       if (B.t >= 1 && B.goal >= 0) { B.wait = 1.8; B.target = null; people.forEach((p) => { if (p.side === B.goal) p.cheer = 1.6 }); B.goal = -1 }
       else if (B.t >= 1) { B.holder = B.target; B.hold = sport === 'volleyball' ? 0.05 : 0.5 + Math.random() * 0.7; if (sport === 'volleyball' && B.holder) B.holder.jump = 1 }
     } else if (B.wait > 0) {
       B.wait -= dt
+      if (sport === 'basketball') ball.position.y = Math.max(0.26, ball.position.y - dt * 2.4)
       if (B.wait <= 0) { ball.position.set(0, 0.26, 0); const other = people.filter((p) => p.side !== B.last); passTo(rnd(other.length ? other : people)) }
     } else if (B.holder) {
-      const h = B.holder, dir = h.side ? -1 : 1, gx = dir * (FW / 2 - 0.26)
+      const h = B.holder, dir = h.side ? -1 : 1, gx = dir * (FW / 2 - 0.26), hx = dir * HOOP_X
       B.hold -= dt
-      if (sport === 'football' && B.hold <= 0 && Math.abs(gx - h.x) < 6.6 && Math.random() < (Math.abs(gx - h.x) < 4.5 ? 0.5 : 0.22)) {
+      if (sport === 'basketball' && B.hold <= 0 && Math.hypot(hx - h.x, h.z) < 3.4 && Math.random() < 0.45) {
+        // jump shot: a high arc into the rim, then the ball drops through the net
+        B.from.copy(ball.position); B.holder = null; B.target = null; B.last = h.side; h.jump = 1
+        B.to.set(hx, RIM_Y, 0); B.dur = 0.95; B.h = 1.1; B.t = 0; B.goal = h.side
+      } else if (sport === 'football' && B.hold <= 0 && Math.abs(gx - h.x) < 6.6 && Math.random() < (Math.abs(gx - h.x) < 4.5 ? 0.5 : 0.22)) {
         B.from.copy(ball.position); B.holder = null; B.target = null; B.last = h.side
         B.to.set(gx + dir * 0.3, 0.26, (Math.random() - 0.5) * 1.1); B.dur = 0.55; B.h = 0.35; B.t = 0; B.goal = h.side
       } else {
-        ball.position.set(h.x + dir * 0.2, 0.26, h.z); ball.rotation.z -= dt * 6
+        if (sport === 'basketball') ball.position.set(h.x + dir * 0.22, 0.26 + Math.abs(Math.sin(t * 7 + h.ph)) * 0.5, h.z + 0.12)
+        else ball.position.set(h.x + dir * 0.2, 0.26, h.z)
+        ball.rotation.z -= dt * 6
         if (B.hold <= 0) {
           const pool = sport === 'volleyball' ? people.filter((p) => p.side !== h.side) : people.filter((p) => p !== h && Math.random() < (p.side === h.side ? 0.7 : 0.35))
           const pick = pool.length ? rnd(pool) : people.find((p) => p !== h)
@@ -300,16 +394,17 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
     } else passTo(rnd(people))
     for (const p of people) {
       let tx = p.hx + Math.sin(t * 0.7 + p.ph) * 0.5, tz = p.hz + Math.cos(t * 0.6 + p.ph) * 0.5
-      if (sport === 'football') {
+      if (sport !== 'volleyball') {
         if (B.holder === p) { tx = p.x + (p.side ? -1 : 1) * 1.2; tz = p.z + Math.sin(t + p.ph) * 0.6 }
         else if (B.target === p && B.t < 1) { tx = B.to.x; tz = B.to.z }
         else { tx += (ball.position.x - tx) * 0.25; tz += (ball.position.z - tz) * 0.25 }
-        tx = Math.max(-FW / 2 + 0.5, Math.min(FW / 2 - 0.5, tx)); tz = Math.max(-FD / 2 + 0.5, Math.min(FD / 2 - 0.5, tz))
+        const lx = sport === 'basketball' ? HOOP_X - 0.2 : FW / 2 - 0.5, lz = sport === 'basketball' ? (COURT_W / 2) * BM - 0.3 : FD / 2 - 0.5
+        tx = Math.max(-lx, Math.min(lx, tx)); tz = Math.max(-lz, Math.min(lz, tz))
       } else {
         tx = p.hx + Math.sin(t * 0.9 + p.ph) * 0.25; tz = p.hz + Math.cos(t * 0.8 + p.ph) * 0.25
         if (B.target === p && B.t < 1) { tx = B.to.x; tz = B.to.z }
       }
-      const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz), sp = Math.min(d * 2.2, sport === 'football' ? 2.4 : 1.6)
+      const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz), sp = Math.min(d * 2.2, sport === 'volleyball' ? 1.6 : 2.4)
       if (d > 0.01) {
         p.x += (dx / d) * sp * dt; p.z += (dz / d) * sp * dt
         p.g.rotation.y += (((Math.atan2(dx, dz) - p.g.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 8)

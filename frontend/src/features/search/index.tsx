@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Badge, ErrorBox, Spinner } from '@/brand/components'
-import { ShiftMark } from '@/features/housing-shared'
+import { Bed3DButton, ShiftMark } from '@/features/housing-shared'
 import { useSearch } from './api'
 import { flattenResults, hitUrl, moveIndex, type Hit } from './results'
 import './search.css'
@@ -75,6 +75,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
             {p.department && <span>{p.department}</span>}
             <ShiftMark shift={p.shift} />
             <span className="hs-code-badge">{p.bed_code || t('housing:person.noBed')}</span>
+            {p.bed_code && <Bed3DButton code={p.bed_code} />}
           </span>
         </>
       )
@@ -82,7 +83,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
       body = (
         <>
           <span className="sp-main">{h.item.code}</span>
-          <span className="sp-meta">{t('openRoom')}</span>
+          <span className="sp-meta">{t('openRoom')} <Bed3DButton roomId={h.item.id} /></span>
         </>
       )
     } else {

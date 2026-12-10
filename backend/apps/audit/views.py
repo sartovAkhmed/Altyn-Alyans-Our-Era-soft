@@ -1,10 +1,10 @@
 from rest_framework.views import APIView
 
 from apps.accounts.models import Role
-from apps.core.pagination import paginate
+from apps.core.pagination import paginate_many
 from apps.core.permissions import roles
 
-from .services import audit_dict, audit_queryset
+from .services import audit_dicts, audit_queryset
 
 
 class AuditListView(APIView):
@@ -13,4 +13,4 @@ class AuditListView(APIView):
     permission_classes = [roles(Role.SUPERADMIN, Role.COMMANDANT)]
 
     def get(self, request):
-        return paginate(request, audit_queryset(request.user, request.query_params), audit_dict)
+        return paginate_many(request, audit_queryset(request.user, request.query_params), audit_dicts)

@@ -33,6 +33,28 @@ def test_sp21_object_form_has_no_teams(world, api_client_for):
     assert r.json()["layout"] == {"sport": "volleyball"} and r.json()["capacity"] == 40
 
 
+def test_sp21_basketball_court_object(world, api_client_for):
+    client = api_client_for(user=world.admin)
+    body = {"layout_template": "teams", "capacity": 10, "layout": {"sport": "basketball"}}
+    r = client.patch(f"/api/v1/sport-objects/{world.obj.pk}", body, format="json")
+    assert r.status_code == 200, r.json()
+    assert r.json()["layout"] == {"sport": "basketball"}
+    r = client.patch(f"/api/v1/sections/{world.section.pk}", {"teams_count": 2, "team_size": 5}, format="json")
+    assert r.status_code == 200, r.json()
+    assert r.json()["capacity"] == 10
+    world.obj.refresh_from_db()
+    world.section.refresh_from_db()
+    detail = services.session_slots(world.session(world.at(1, 17)))
+    assert detail[:5] == ["T1-1", "T1-2", "T1-3", "T1-4", "T1-5"] and len(detail) == 10
+
+
+def test_sp21_unknown_sport_is_refused(world, api_client_for):
+    client = api_client_for(user=world.admin)
+    body = {"layout_template": "teams", "capacity": 10, "layout": {"sport": "hockey"}}
+    r = client.patch(f"/api/v1/sport-objects/{world.obj.pk}", body, format="json")
+    assert r.status_code == 400 and r.json()["code"] == "invalid_layout"
+
+
 def test_sp21_section_sets_teams_and_session_limit(world, field, api_client_for):
     client = api_client_for(user=world.admin)
     r = client.patch(f"/api/v1/sections/{world.section.pk}", {"teams_count": 6, "team_size": 8}, format="json")

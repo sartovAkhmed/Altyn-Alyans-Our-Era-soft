@@ -138,5 +138,7 @@
     "rack": "Power rack",
     "station": "Cable machine"
   },
-  "bed3d": "Show bed {{code}} in 3D"
+  "bed3d": "Show bed {{code}} in the building",
+  "room3d": "Show the room in the building",
+  "inBuilding": "In building"
 }

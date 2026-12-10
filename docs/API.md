@@ -35,7 +35,7 @@
 
 ## Структура (camps)
 
-- CRUD `camps`, `buildings?camp=`, `floors?building=`, `rooms?floor=&building=&camp=`, `beds?room=&code=` (`code` — точный код койки, чтобы показать её в 3D там, где известен только код).
+- CRUD `camps`, `buildings?camp=`, `floors?building=`, `rooms?floor=&building=&camp=&code=`, `beds?room=&code=` (`code` — точный код комнаты или койки, чтобы показать её в 3D-здании там, где известен только код, например в заявке).
 - `Room = {id, floor, code, capacity, status: "active|repair", plan_x, plan_y, plan_side, beds_count}`.
 - `PATCH rooms/{id}/position {plan_x, plan_y, plan_side}`.
 - `POST rooms/{id}/set-status {status, reason}` — перевод в ремонт отправляет текущих жильцов в «Требует решения».
@@ -142,7 +142,7 @@
 - `GET dashboard?camp=` → `{occupancy: [{camp_id, camp, building, beds, occupied, free}], arrivals_7d: [{date, arrivals, departures}], pending: {total, by_kind}, sport_today: [{session_id, name, starts_at, booked, capacity}], recent_audit: [AuditLog], occupancy_30d: [{date, occupied, total}], sport_weekly: [{week, attended, no_show}], import_funnel: {uploaded, allocated, pending}}`.
 - `GET search?q=` → `{people: [Person + bed_code], rooms: [{id, code, floor_id}], bookings: [{id, external_id, full_name}]}`.
 - `GET notifications?unread=1` → `[{id, kind, payload, created_at, read_at}]`; `POST notifications/{id}/read`; `POST notifications/read-all`.
-- `GET audit?object_type=&object_id=&actor=&from=&to=&page=` → пагинация `{actor_name, action, object_type, object_id, before, after, reason, at}`.
+- `GET audit?object_type=&object_id=&actor=&from=&to=&page=` → пагинация `{actor_name, action, object_type, object_id, object_label, object_ref, before, after, reason, at}`. `object_label` — как объект называют люди (`П1-209-2`, ФИО, `Г-003 …`; у удалённого — из снимка `before`), `null`, если неизвестно. `object_ref` — где открыть на схеме этажа: `{floor, room?, bed?, person?, date?}` (`person` = `employee:<id>` / `guest:<id>`) или `null`. Те же поля в `dashboard.recent_audit`.
 - `GET exports/reports` → `[{code, fields: [{key, label}]}]`; `POST exports {report, fields, format: xlsx|csv|pdf, filters}` → файл; CRUD `export-templates`.
 
 ## Уточнения по реализации
@@ -184,7 +184,7 @@
 
 ### Спорт
 - Поля: `cancel_window_minutes`; шаблон расписания `{section, weekday (0 = пн), start, end}`; секция `{sport_object, activity_type, name, instructor, instructor_name, capacity_override, cancel_window_minutes, teams_count, team_size}`; `teams_count` и `team_size` обязательны для объекта «Поле с командами» (SP21), лимит секции = `teams_count × team_size` ≤ `capacity` объекта.
-- Схема объекта (`layout`): места `{seats: [{code}]}`; поле с командами — у объекта только `{sport: football|volleyball}` и `capacity` (вместимость площадки), команды `{teams: [{code, size}]}` строятся из секции (`T1`…`Tn`, коды мест `T1-3`, SP21) и могут быть изменены в занятии (SP20); тренажёры `{machines: [{code, name}]}`; карточки — лимит `capacity`.
+- Схема объекта (`layout`): места `{seats: [{code}]}`; поле с командами — у объекта только `{sport: football|volleyball|basketball}` (другой вид спорта — ошибка `invalid_layout`) и `capacity` (вместимость площадки), команды `{teams: [{code, size}]}` строятся из секции (`T1`…`Tn`, коды мест `T1-3`, SP21) и могут быть изменены в занятии (SP20); тренажёры `{machines: [{code, name}]}`; карточки — лимит `capacity`, места — шкафчики `"1"`…`"capacity"` (в `seats` занятия; `seat_code` записи — номер шкафчика).
 - `GET sessions/{id}` дополнительно: `layout_template`, `seats`, `taken_seats`, `team_names: {код команды: название}`, `layout_overridden` (у занятия своя схема, SP20); `layout` и `seats` — уже с учётом схемы занятия. В `GET sessions/{id}/roster` — `team_names`; в `GET bookings/my` — `team_name` записи. Пустой `seat_code` — место назначается автоматически; для команд можно передать только код команды.
 - `POST bookings` для админа спорта принимает `user` и `reason`. Запись после начала занятия — 409 `SP9` c `params.code = "closed"`; отменённое занятие — `rule_code: "cancelled"`.
 - `POST bookings/recurring {section, weekdays: [0..6], template?, until?, team_name?}`; `until` по умолчанию — конец текущего или следующего проживания.

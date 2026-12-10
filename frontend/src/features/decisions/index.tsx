@@ -1,5 +1,5 @@
 // "Требует решения" and proposals (SPEC 7, RULES 1.4 step 7): disputed cases separately, bulk confirm for the rest.
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Badge, Button, EmptyState, ErrorBox, Field, Loading, Modal, PageHeader, Select } from '@/brand/components'
@@ -13,6 +13,7 @@ import {
   useCancelStay,
   useConfirmBulk,
   useConfirmStay,
+  useCamps,
   usePendingDecisions,
   useResolveDecision,
   useRuleText,
@@ -36,6 +37,33 @@ export function groupByKind(list: PendingDecision[]): [string, PendingDecision[]
   for (const d of list) m.set(d.kind, [...(m.get(d.kind) ?? []), d])
   const rank = (k: string) => (KIND_ORDER.includes(k) ? KIND_ORDER.indexOf(k) : KIND_ORDER.length)
   return [...m.entries()].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]))
+}
+
+/** Open cases outside the chosen camp, per camp, most cases first: the menu counter sums all camps. */
+export function casesInOtherCamps(all: PendingDecision[], camp: number | null): { camp: number; n: number }[] {
+  const m = new Map<number, number>()
+  for (const d of all) if (d.camp_id != null && d.camp_id !== camp) m.set(d.camp_id, (m.get(d.camp_id) ?? 0) + 1)
+  return [...m.entries()].map(([c, n]) => ({ camp: c, n })).sort((a, b) => b.n - a.n || a.camp - b.camp)
+}
+
+/** «All clear here, but other camps have cases» with one-click switches. */
+function OtherCamps({ camp, onPick }: { camp: number | null; onPick: (camp: number) => void }) {
+  const { t } = useTranslation('decisions')
+  const everywhere = usePendingDecisions(null)
+  const camps = useCamps()
+  const others = casesInOtherCamps(everywhere.data ?? [], camp)
+  if (!others.length) return null
+  return (
+    <div className="dc-elsewhere">
+      <span>{t('elsewhere')}</span>
+      {others.map((o) => (
+        <Button key={o.camp} size="sm" variant="secondary" onClick={() => onPick(o.camp)}>
+          {camps.data?.find((c) => c.id === o.camp)?.name ?? `#${o.camp}`}
+          <Badge tone="orange">{o.n}</Badge>
+        </Button>
+      ))}
+    </div>
+  )
 }
 
 function mapLink(d: { person: { type: string; id: number } | null; date_from?: string | null }, decisionId?: number) {
@@ -89,7 +117,7 @@ function ReasonModal({
   )
 }
 
-function DecisionsTab({ camp }: { camp: number | null }) {
+function DecisionsTab({ camp, onPickCamp }: { camp: number | null; onPickCamp: (camp: number) => void }) {
   const { t } = useTranslation('decisions')
   const ruleText = useRuleText()
   const [kind, setKind] = useState('')
@@ -146,6 +174,7 @@ function DecisionsTab({ camp }: { camp: number | null }) {
             <ul>
               {KIND_ORDER.filter((k) => k !== 'warning').map((k) => <li key={k}><i className={`dc-kind-dot ${k}`} />{t(`housing:decisionKind.${k}`)}</li>)}
             </ul>
+            <OtherCamps camp={camp} onPick={onPickCamp} />
           </div>
         </div>
       )}
@@ -370,6 +399,18 @@ export default function DecisionsPage() {
   const tab = params.get('tab') === 'proposals' ? 'proposals' : 'decisions'
   const [structure, setStructure] = useState<StructureValue>(() => ({ ...loadSavedSelection(), building: null, floor: null }))
   const pending = usePendingDecisions(structure.camp)
+  const everywhere = usePendingDecisions(null)
+  const pickCamp = useCallback((camp: number) => setStructure({ camp, building: null, floor: null }), [])
+
+  // Opening the page (e.g. from the menu counter or a notification) lands on a camp that has cases,
+  // not on an empty one. Done once: afterwards the camp is whatever the user picks.
+  const landed = useRef(false)
+  useEffect(() => {
+    if (landed.current || structure.camp == null || !pending.data || !everywhere.data) return
+    landed.current = true
+    const first = casesInOtherCamps(everywhere.data, structure.camp)[0]
+    if (tab === 'decisions' && !pending.data.length && first) pickCamp(first.camp)
+  }, [tab, structure.camp, pending.data, everywhere.data, pickCamp])
 
   return (
     <div>
@@ -388,7 +429,7 @@ export default function DecisionsPage() {
           {t('tabs.proposals')}
         </button>
       </div>
-      {tab === 'decisions' ? <DecisionsTab camp={structure.camp} /> : <ProposalsTab camp={structure.camp} />}
+      {tab === 'decisions' ? <DecisionsTab camp={structure.camp} onPickCamp={pickCamp} /> : <ProposalsTab camp={structure.camp} />}
     </div>
   )
 }

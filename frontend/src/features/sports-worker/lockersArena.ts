@@ -1,150 +1,212 @@
-// 3D hall for layout_template "cards" (free visit, no seat choice): a row of numbered lockers 01..capacity,
-// drawn as line art — white boxes with black outlines on a white grid with orange crosses. Red = taken,
-// orange = yours, yellow = under the pointer. Lockers are a picture of "N of M taken": the number is not stored.
-// Plain three.js, no React: Lockers3D.tsx owns it.
+// 3D locker room for layout_template "cards" (free visit): a bank of solid, softly lit lockers seen from the front.
+// The door colour is the state at a glance — white with a «Норма» handle free, yellow picked (the door swings open),
+// orange yours (the door stays ajar), red taken. Big numbers on white plates. The bank is laid out in tiers so the
+// lockers are as big as possible on the current screen (phone: more tiers, fewer columns = bigger tap targets).
+// The locker number is the booking's seat code ("1".."capacity"). Plain three.js, no React: Lockers3D.tsx owns it.
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { colors } from '@/brand/tokens'
 
-export type LockersState = { capacity: number; booked: number; mine: boolean; interactive: boolean }
+export type LockersState = { capacity: number; kinds: LockerKind[]; interactive: boolean }
 export type LockersHandle = { update: (s: LockersState) => void; dispose: () => void; rotate: (dir: 1 | -1) => void; zoom: (dir: 1 | -1) => void; reset: () => void }
-export type LockerKind = 'free' | 'taken' | 'mine'
+export type LockerKind = 'free' | 'taken' | 'mine' | 'picked'
 
-const LW = 0.9
-const LH = 2
-const LD = 0.75
-const GAP = 0.06
-const ROW_GAP = 2.4
-const PER_ROW = 12
+const LW = 0.74 // locker width
+const LH = 0.98 // locker (tier) height
+const LD = 0.6
+const GAP = 0.03
+const BASE = 0.16 // plinth
+const MAX_TIERS = 5
+const OPEN_PICKED = 0.62 // rad: the picked locker's door swings open
+const OPEN_MINE = 0.28 // rad: your locker stays ajar
+/** Share of the scene height the bank may take x 2: the view buttons cover the bottom of the scene. */
+const FIT_H = 1.55
 
-/** State of each locker: yours first, then the other taken ones, then free. */
-export function lockerKinds(capacity: number, booked: number, mine: boolean): LockerKind[] {
-  const n = Math.max(0, capacity)
-  const taken = Math.min(n, Math.max(0, booked))
-  return Array.from({ length: n }, (_, i) => (mine && i === 0 && taken > 0 ? 'mine' : i < taken ? 'taken' : 'free'))
+/** Locker code as stored in the booking: "1".."capacity". */
+export const lockerCode = (i: number) => String(i + 1)
+/** Number shown on the door. */
+export const lockerNumber = (i: number) => String(i + 1)
+
+/** State of each locker from the booked locker codes. Bookings without a locker (older ones) take the first free
+ *  lockers, so the picture still says "booked of capacity". `selected` is the free locker the person picked. */
+export function lockerKinds(o: { capacity: number; booked: number; taken?: string[]; mine?: string | null; selected?: string | null }): LockerKind[] {
+  const n = Math.max(0, o.capacity)
+  const kinds: LockerKind[] = Array.from({ length: n }, () => 'free')
+  const known = new Set((o.taken ?? []).filter((c) => /^\d+$/.test(c) && Number(c) >= 1 && Number(c) <= n))
+  if (o.mine && /^\d+$/.test(o.mine) && Number(o.mine) <= n) known.add(o.mine)
+  for (const c of known) kinds[Number(c) - 1] = c === o.mine ? 'mine' : 'taken'
+  let anonymous = Math.max(0, o.booked - known.size)
+  for (let i = 0; i < n && anonymous > 0; i++) if (kinds[i] === 'free') { kinds[i] = 'taken'; anonymous-- }
+  if (o.selected && kinds[Number(o.selected) - 1] === 'free') kinds[Number(o.selected) - 1] = 'picked'
+  return kinds
 }
 
-/** Rows of at most PER_ROW lockers, as even as possible (20 -> 10 + 10). */
-export function lockerRows(capacity: number): number[] {
-  if (capacity <= 0) return []
-  const rows = Math.ceil(capacity / PER_ROW)
-  const base = Math.floor(capacity / rows)
-  return Array.from({ length: rows }, (_, i) => base + (i < capacity % rows ? 1 : 0))
+/** Columns x tiers of the bank that make the lockers biggest on a screen of this aspect (width / height). */
+export function lockerGrid(capacity: number, aspect: number): { cols: number; tiers: number } {
+  const n = Math.max(0, Math.floor(capacity))
+  if (n === 0) return { cols: 0, tiers: 0 }
+  let best = { cols: n, tiers: 1 }
+  let bestScale = 0
+  for (let t = 1; t <= Math.min(MAX_TIERS, n); t++) {
+    const cols = Math.ceil(n / t)
+    const tiers = Math.ceil(n / cols)
+    const w = cols * (LW + GAP) + 0.6
+    const h = (tiers * LH + BASE + 0.8) / (FIT_H / 2) // same framing as the camera (fit)
+    const scale = Math.min(Math.max(0.3, aspect) / w, 1 / h)
+    if (scale > bestScale + 1e-9) { bestScale = scale; best = { cols, tiers } }
+  }
+  return best
 }
 
-export const lockerNumber = (i: number) => String(i + 1).padStart(2, '0')
+/** Locker i (0-based) in the bank: numbers go left to right, top tier first. */
+export const lockerCell = (i: number, cols: number) => ({ col: i % cols, tier: Math.floor(i / cols) })
+
+const hex = (c: string) => new THREE.Color(c)
 
 export function createLockersArena(canvas: HTMLCanvasElement, { onPick, reduceMotion = false }: { onPick: (index: number) => void; reduceMotion?: boolean }): LockersHandle {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.outputColorSpace = THREE.SRGBColorSpace
   const scene = new THREE.Scene()
-  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 300)
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 200)
   const controls = new OrbitControls(cam, canvas)
-  Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, enablePan: false, enableZoom: false, maxPolarAngle: 1.35, minPolarAngle: 0.5, rotateSpeed: 0.6 })
+  // calm: only a little turn around the front, no pan, zoom through the buttons
+  Object.assign(controls, {
+    enableDamping: true, dampingFactor: 0.12, enablePan: false, enableZoom: false, rotateSpeed: 0.45,
+    minPolarAngle: 1.12, maxPolarAngle: 1.52, minAzimuthAngle: -0.55, maxAzimuthAngle: 0.55,
+  })
   const disposables: { dispose: () => void }[] = []
   const keep = <T extends { dispose: () => void }>(x: T) => (disposables.push(x), x)
+
   const C = {
-    white: new THREE.Color(colors.white),
-    black: new THREE.Color(colors.black),
-    taken: new THREE.Color(colors.alarm),
-    mine: new THREE.Color(colors.orange),
-    hover: new THREE.Color(colors.yellow),
-    grid: new THREE.Color(colors.gray200),
-    cross: new THREE.Color(colors.orange),
+    free: hex(colors.white), picked: hex(colors.yellow), mine: hex(colors.orange), taken: hex(colors.alarm),
+    cabinet: hex(colors.gray200), inside: hex(colors.darkGray), plinth: hex(colors.darkGray), wall: hex(colors.gray100),
+    norm: hex(colors.norm), handle: hex(colors.darkGray),
   }
 
-  // ground: white sheet, light grid, orange crosses (the brand's construction-drawing look)
-  const ground = new THREE.Mesh(keep(new THREE.PlaneGeometry(160, 160)), keep(new THREE.MeshBasicMaterial({ color: C.white })))
-  ground.rotation.x = -Math.PI / 2
-  scene.add(ground)
-  const gp: number[] = [], cp: number[] = [], N = 34, S = 1.2
-  for (let i = -N; i <= N; i++) gp.push(i * S, 0.002, -N * S, i * S, 0.002, N * S, -N * S, 0.002, i * S, N * S, 0.002, i * S)
-  for (let i = -N; i <= N; i += 3) for (let j = -N; j <= N; j += 3) { const x = i * S, z = j * S, k = 0.16; cp.push(x - k, 0.004, z, x + k, 0.004, z, x, 0.004, z - k, x, 0.004, z + k) }
-  const lg = keep(new THREE.BufferGeometry()); lg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3))
-  scene.add(new THREE.LineSegments(lg, keep(new THREE.LineBasicMaterial({ color: C.grid }))))
-  const cg = keep(new THREE.BufferGeometry()); cg.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3))
-  scene.add(new THREE.LineSegments(cg, keep(new THREE.LineBasicMaterial({ color: C.cross }))))
+  // soft light from the front-top, a warm-neutral fill from the sky, soft shadows on the floor and the wall
+  scene.add(new THREE.HemisphereLight(0xffffff, hex(colors.gray300), 1.55))
+  const sun = new THREE.DirectionalLight(0xffffff, 1.35)
+  sun.position.set(2.5, 6, 7)
+  sun.castShadow = true
+  sun.shadow.mapSize.set(1024, 1024)
+  sun.shadow.radius = 6
+  sun.shadow.bias = -0.0006
+  sun.shadow.normalBias = 0.02
+  scene.add(sun, sun.target)
 
-  // shared geometry: the body, the door outline, vents and handle as black lines
-  const EDGE = keep(new THREE.LineBasicMaterial({ color: C.black }))
-  const bodyGeo = keep(new THREE.BoxGeometry(LW, LH, LD))
-  const bodyEdges = keep(new THREE.EdgesGeometry(bodyGeo))
-  const detail: number[] = []
-  const fz = LD / 2 + 0.002, dx = LW / 2 - 0.08, top = LH / 2 - 0.08, bot = -LH / 2 + 0.08
-  const seg = (x1: number, y1: number, x2: number, y2: number) => detail.push(x1, y1, fz, x2, y2, fz)
-  seg(-dx, top, dx, top); seg(dx, top, dx, bot); seg(dx, bot, -dx, bot); seg(-dx, bot, -dx, top)
-  for (let v = 0; v < 4; v++) { const y = top - 0.55 - v * 0.09; seg(-0.22, y, 0.22, y) }
-  for (let v = 0; v < 3; v++) { const y = bot + 0.22 + v * 0.09; seg(-0.22, y, 0.22, y) }
-  seg(dx - 0.12, 0.08, dx - 0.12, -0.18)
-  const detailGeo = keep(new THREE.BufferGeometry()); detailGeo.setAttribute('position', new THREE.Float32BufferAttribute(detail, 3))
-  const plateGeo = keep(new THREE.PlaneGeometry(0.46, 0.26))
-  const hitGeo = keep(new THREE.BoxGeometry(LW + GAP, LH, LD))
+  // clean white room: flat white floor and wall, only the soft shadows are drawn on them
+  const flat = keep(new THREE.MeshBasicMaterial({ color: C.wall }))
+  const shade = keep(new THREE.ShadowMaterial({ opacity: 0.14 }))
+  const plane = (w: number, h: number, place: (m: THREE.Mesh) => void) => {
+    for (const m of [flat, shade]) {
+      const o = new THREE.Mesh(keep(new THREE.PlaneGeometry(w, h)), m); place(o)
+      if (m === shade) { o.receiveShadow = true; o.translateZ(0.002) } // just above the white plane
+      scene.add(o)
+    }
+  }
+  plane(60, 30, (o) => { o.rotation.x = -Math.PI / 2 })
+  plane(60, 20, (o) => { o.position.set(0, 10, -LD / 2 - 0.02) })
+
+  const cabinetMat = keep(new THREE.MeshStandardMaterial({ color: C.cabinet, roughness: 0.55, metalness: 0.15 }))
+  const insideMat = keep(new THREE.MeshStandardMaterial({ color: C.inside, roughness: 0.9 }))
+  const plinthMat = keep(new THREE.MeshStandardMaterial({ color: C.plinth, roughness: 0.8 }))
+  const ventMat = keep(new THREE.MeshStandardMaterial({ color: C.inside, roughness: 0.8 }))
+  const DW = LW - 0.05, DH = LH - 0.06
+  const cabinetGeo = keep(new THREE.BoxGeometry(LW + GAP, LH, LD))
+  const insideGeo = keep(new THREE.PlaneGeometry(DW - 0.02, DH - 0.02))
+  const doorGeo = keep(new THREE.BoxGeometry(DW, DH, 0.035))
+  const ventGeo = keep(new THREE.BoxGeometry(DW * 0.5, 0.025, 0.01))
+  const handleGeo = keep(new THREE.BoxGeometry(0.045, 0.2, 0.04))
+  const plateGeo = keep(new THREE.PlaneGeometry(DW * 0.74, DW * 0.46))
+  const hitGeo = keep(new THREE.BoxGeometry(LW + GAP, LH, LD + 0.3))
   const hitMat = keep(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }))
 
-  type Locker = { g: THREE.Group; mat: THREE.MeshBasicMaterial; col: THREE.Color; kind: LockerKind; hv: number; hvv: number; lift: number }
-  const lockers: Locker[] = []
-  const hits: THREE.Mesh[] = []
-  let group: THREE.Group | null = null
-  let built = -1
-  let spanW = 6, spanD = 2
-
-  function numberPlate(i: number) {
-    const c = document.createElement('canvas'); c.width = 128; c.height = 72
+  const plates = new Map<number, THREE.CanvasTexture>()
+  function plateTex(i: number) {
+    let tex = plates.get(i)
+    if (tex) return tex
+    const c = document.createElement('canvas'); c.width = 256; c.height = 160
     const g = c.getContext('2d')!
-    g.fillStyle = colors.white; g.fillRect(0, 0, 128, 72)
-    g.strokeStyle = colors.black; g.lineWidth = 4; g.strokeRect(2, 2, 124, 68)
-    g.fillStyle = colors.black; g.font = '500 44px Onest, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
-    g.fillText(lockerNumber(i), 64, 39)
-    const tex = keep(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4
-    const m = new THREE.Mesh(plateGeo, keep(new THREE.MeshBasicMaterial({ map: tex })))
-    m.position.set(0, top - 0.24, fz + 0.001)
-    return m
+    g.fillStyle = colors.white; g.beginPath(); g.roundRect(4, 4, 248, 152, 26); g.fill()
+    g.strokeStyle = colors.darkGray; g.lineWidth = 6; g.stroke()
+    g.fillStyle = colors.black; g.font = '600 112px Onest, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
+    g.fillText(lockerNumber(i), 128, 88)
+    tex = keep(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4
+    plates.set(i, tex)
+    return tex
   }
 
-  function build(capacity: number) {
-    if (group) scene.remove(group)
+  type Locker = {
+    door: THREE.Group; doorMat: THREE.MeshStandardMaterial; handleMat: THREE.MeshStandardMaterial
+    kind: LockerKind; col: THREE.Color; open: number; openT: number; hv: number; hvv: number; flash: number
+  }
+  const lockers: Locker[] = []
+  const hits: THREE.Mesh[] = []
+  let bank: THREE.Group | null = null
+  let built = { capacity: -1, cols: 0, tiers: 0 }
+  let bankW = 4, bankH = 2
+
+  function build(capacity: number, cols: number, tiers: number) {
+    if (bank) scene.remove(bank)
     lockers.length = 0; hits.length = 0
-    const grp = new THREE.Group(); group = grp; scene.add(grp)
-    const rows = lockerRows(capacity)
-    let i = 0
-    rows.forEach((n, r) => {
-      const width = n * (LW + GAP) - GAP
-      for (let k = 0; k < n; k++, i++) {
-        const g = new THREE.Group()
-        g.position.set(-width / 2 + LW / 2 + k * (LW + GAP), LH / 2, -r * ROW_GAP)
-        const mat = keep(new THREE.MeshBasicMaterial({ color: C.white }))
-        const body = new THREE.Mesh(bodyGeo, mat); g.add(body)
-        g.add(new THREE.LineSegments(bodyEdges, EDGE))
-        g.add(new THREE.LineSegments(detailGeo, EDGE))
-        g.add(numberPlate(i))
-        const hit = new THREE.Mesh(hitGeo, hitMat); hit.userData = { index: i }; g.add(hit); hits.push(hit)
-        grp.add(g)
-        lockers.push({ g, mat, col: C.white.clone(), kind: 'free', hv: 0, hvv: 0, lift: 0 })
-      }
-    })
-    spanW = Math.max(4, ...rows.map((n) => n * (LW + GAP)))
-    spanD = Math.max(1, rows.length) * ROW_GAP
-    built = capacity
+    const grp = new THREE.Group(); bank = grp; scene.add(grp)
+    bankW = cols * (LW + GAP); bankH = tiers * LH + BASE
+    const plinth = new THREE.Mesh(keep(new THREE.BoxGeometry(bankW + 0.08, BASE, LD - 0.06)), plinthMat)
+    plinth.position.set(0, BASE / 2, -0.03); plinth.castShadow = true; plinth.receiveShadow = true; grp.add(plinth)
+    const cap = new THREE.Mesh(keep(new THREE.BoxGeometry(bankW + 0.1, 0.05, LD + 0.04)), cabinetMat)
+    cap.position.set(0, bankH + 0.025, 0); cap.castShadow = true; grp.add(cap)
+    for (let i = 0; i < capacity; i++) {
+      const { col, tier } = lockerCell(i, cols)
+      const g = new THREE.Group()
+      g.position.set(-bankW / 2 + (LW + GAP) * (col + 0.5), BASE + (tiers - tier - 0.5) * LH, 0)
+      const cab = new THREE.Mesh(cabinetGeo, cabinetMat); cab.castShadow = true; cab.receiveShadow = true; g.add(cab)
+      const inside = new THREE.Mesh(insideGeo, insideMat); inside.position.z = LD / 2 + 0.002; g.add(inside)
+      // the door turns on its left hinge
+      const door = new THREE.Group(); door.position.set(-DW / 2, 0, LD / 2 + 0.02); g.add(door)
+      const doorMat = keep(new THREE.MeshStandardMaterial({ color: C.free, roughness: 0.42, metalness: 0.08 }))
+      const panel = new THREE.Mesh(doorGeo, doorMat); panel.position.x = DW / 2; panel.castShadow = true; panel.receiveShadow = true; door.add(panel)
+      const plate = new THREE.Mesh(plateGeo, keep(new THREE.MeshBasicMaterial({ map: plateTex(i), transparent: true })))
+      plate.position.set(DW / 2, DH / 2 - DW * 0.3, 0.019); door.add(plate)
+      for (let v = 0; v < 3; v++) { const vent = new THREE.Mesh(ventGeo, ventMat); vent.position.set(DW / 2, -DH / 2 + 0.12 + v * 0.06, 0.02); door.add(vent) }
+      const handleMat = keep(new THREE.MeshStandardMaterial({ color: C.norm, roughness: 0.4, metalness: 0.3 }))
+      const handle = new THREE.Mesh(handleGeo, handleMat); handle.position.set(DW - 0.08, -0.02, 0.035); handle.castShadow = true; door.add(handle)
+      const hit = new THREE.Mesh(hitGeo, hitMat); hit.position.z = 0.15; hit.userData = { index: i }; g.add(hit); hits.push(hit)
+      grp.add(g)
+      lockers.push({ door, doorMat, handleMat, kind: 'free', col: C.free.clone(), open: 0, openT: 0, hv: 0, hvv: 0, flash: 0 })
+    }
+    const s = Math.max(bankW, bankH) / 2 + 1.5
+    Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 0.5, far: 30 })
+    sun.shadow.camera.updateProjectionMatrix()
+    sun.target.position.set(0, bankH / 2, 0)
+    built = { capacity, cols, tiers }
     fit()
   }
 
-  // camera: front, a little from above; fits the whole row
-  let W = 0, H = 0, dist = 14, goalDist = 14
-  const DIR = new THREE.Vector3(0.15, 0.7, 1).normalize()
-  const target = new THREE.Vector3(0, LH / 2, 0)
+  // camera: from the front, a little from above, the whole bank in view
+  let W = 0, H = 0, dist = 8, goalDist = 8
+  const DIR = new THREE.Vector3(0, 0.2, 1).normalize()
+  const target = new THREE.Vector3(0, 1, 0)
   function fit() {
     const a = W / Math.max(1, H)
-    const fov = (cam.fov * Math.PI) / 180
-    const needW = (spanW / 2 + 0.9) / Math.tan(fov / 2) / Math.max(0.4, a)
-    const needH = (LH / 2 + spanD * 0.3 + 0.4) / Math.tan(fov / 2)
-    goalDist = Math.max(5, needW, needH)
-    target.set(0, LH / 2, -(spanD - ROW_GAP) / 2)
+    const tan = Math.tan((cam.fov * Math.PI) / 360)
+    // the view buttons cover the bottom ~18% of the scene: fit the bank into the part above them
+    const halfH = (bankH + 0.8) / FIT_H
+    const halfW = (bankW / 2 + 0.3) / Math.max(0.3, a)
+    const half = Math.max(halfH, halfW)
+    goalDist = Math.max(2.5, half / tan) + LD / 2
+    target.set(0, bankH / 2 - 0.18 * half, 0)
   }
+  let state: LockersState = { capacity: 0, kinds: [], interactive: true }
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight
     if (!w || !h || (w === W && h === H)) return
     W = w; H = h
     renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix()
+    const g = lockerGrid(state.capacity, w / h)
+    if (state.capacity > 0 && (g.cols !== built.cols || g.tiers !== built.tiers)) { build(state.capacity, g.cols, g.tiers); apply() }
     fit()
   }
   size(); dist = goalDist
@@ -154,12 +216,11 @@ export function createLockersArena(canvas: HTMLCanvasElement, { onPick, reduceMo
   const UP = new THREE.Vector3(0, 1, 0), off = new THREE.Vector3()
   let spin = 0, zoomK = 1
   const view = {
-    rotate: (dir: 1 | -1) => { spin += dir * (Math.PI / 8) },
-    zoom: (dir: 1 | -1) => { zoomK = Math.min(1.6, Math.max(0.4, zoomK * (dir > 0 ? 0.8 : 1.25))) },
+    rotate: (dir: 1 | -1) => { spin += dir * (Math.PI / 12) },
+    zoom: (dir: 1 | -1) => { zoomK = Math.min(1.5, Math.max(0.45, zoomK * (dir > 0 ? 0.8 : 1.25))) },
     reset: () => { spin = 0; zoomK = 1; off.copy(DIR).multiplyScalar(dist); cam.position.copy(controls.target).add(off) },
   }
 
-  let state: LockersState = { capacity: 0, booked: 0, mine: false, interactive: true }
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2()
   function hitAt(e: PointerEvent): number | null {
     const r = canvas.getBoundingClientRect()
@@ -168,6 +229,7 @@ export function createLockersArena(canvas: HTMLCanvasElement, { onPick, reduceMo
     const h = ray.intersectObjects(hits, false)[0]
     return h ? (h.object.userData.index as number) : null
   }
+  const canPick = (i: number | null): i is number => i !== null && !!lockers[i] && state.interactive && (lockers[i].kind === 'free' || lockers[i].kind === 'picked')
   let down: { x: number; y: number } | null = null
   let hovered = -1
   const setHover = (i: number) => {
@@ -177,19 +239,19 @@ export function createLockersArena(canvas: HTMLCanvasElement, { onPick, reduceMo
   }
   const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY } }
   const onUp = (e: PointerEvent) => {
-    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return
+    // a drag turns the view; a tap (finger moved less than ~10 px) picks
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > (e.pointerType === 'mouse' ? 6 : 12)) return
     const i = hitAt(e)
     if (i === null || !lockers[i]) return
-    if (lockers[i].kind !== 'free' || !state.interactive) { lockers[i].lift = 1; return }
-    setHover(i)
+    if (!canPick(i)) { lockers[i].flash = 1; return }
     onPick(i)
   }
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return
     const i = hitAt(e)
-    const free = i !== null && lockers[i]?.kind === 'free' && state.interactive
-    canvas.style.cursor = free ? 'pointer' : 'grab'
-    setHover(free ? i : -1)
+    const ok = canPick(i)
+    canvas.style.cursor = ok ? 'pointer' : 'grab'
+    setHover(ok ? i : -1)
   }
   const onLeave = () => setHover(-1)
   canvas.addEventListener('pointerdown', onDown)
@@ -197,31 +259,41 @@ export function createLockersArena(canvas: HTMLCanvasElement, { onPick, reduceMo
   canvas.addEventListener('pointermove', onMove)
   canvas.addEventListener('pointerleave', onLeave)
 
+  function apply() {
+    lockers.forEach((L, i) => {
+      L.kind = state.kinds[i] ?? 'free'
+      L.col.copy(C[L.kind])
+      L.openT = L.kind === 'picked' ? OPEN_PICKED : L.kind === 'mine' ? OPEN_MINE : 0
+      L.handleMat.color.copy(L.kind === 'free' ? C.norm : C.handle)
+    })
+  }
+
   function update(s: LockersState) {
     state = s
-    if (s.capacity !== built) { hovered = -1; build(s.capacity) }
-    const kinds = lockerKinds(s.capacity, s.booked, s.mine)
-    lockers.forEach((L, i) => {
-      L.kind = kinds[i]
-      L.col.copy(L.kind === 'mine' ? C.mine : L.kind === 'taken' ? C.taken : C.white)
-    })
+    const g = lockerGrid(s.capacity, W / Math.max(1, H))
+    if (s.capacity !== built.capacity || g.cols !== built.cols || g.tiers !== built.tiers) { hovered = -1; build(s.capacity, g.cols, g.tiers) }
+    apply()
   }
 
   const tmp = new THREE.Color()
   function frame(dt: number) {
     size()
-    const k = reduceMotion ? 1 : 1 - Math.pow(0.002, dt)
-    controls.target.lerp(target, k * 0.9)
-    off.copy(cam.position).sub(controls.target); dist += (goalDist * zoomK - dist) * k * 0.9; off.setLength(dist)
+    const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 11)
+    controls.target.lerp(target, k)
+    off.copy(cam.position).sub(controls.target); dist += (goalDist * zoomK - dist) * k; off.setLength(dist)
     if (Math.abs(spin) > 1e-4) { const d = spin * k; spin -= d; off.applyAxisAngle(UP, d) }
     cam.position.copy(controls.target).add(off)
     controls.update()
     for (const L of lockers) {
       L.hvv += (L.hv - L.hvv) * k
-      tmp.copy(L.col).lerp(C.hover, L.kind === 'free' ? L.hvv : 0)
-      L.mat.color.lerp(tmp, k)
-      L.lift = Math.max(0, L.lift - dt * 2.2)
-      L.g.position.y = LH / 2 + Math.sin(L.lift * Math.PI) * 0.15 + L.hvv * 0.08
+      L.open += (L.openT - L.open) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 7))
+      L.flash = Math.max(0, L.flash - dt * 2.5)
+      // hover: the door lightens towards yellow and opens a crack
+      tmp.copy(L.col).lerp(C.picked, L.kind === 'free' ? L.hvv * 0.35 : 0)
+      L.doorMat.color.lerp(tmp, k)
+      // a little self-light keeps the state colours clean (white stays white) under the soft light
+      L.doorMat.emissive.copy(L.doorMat.color).multiplyScalar(0.22).add(tmp.setRGB(L.flash * 0.4, L.flash * 0.05, 0))
+      L.door.rotation.y = -(L.open + L.hvv * 0.12)
     }
     renderer.render(scene, cam)
   }

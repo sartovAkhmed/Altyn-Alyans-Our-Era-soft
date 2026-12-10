@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseSeat, ROOM_ROW_STEP, roomPositions, teamsFromSeats } from './sportArena'
+import { parseSeat, ROOM_ROW_STEP, roomPositions, teamsFromSeats, HOOP_X, RIM_Y } from './sportArena'
 
 describe('sportArena seats', () => {
   it('parses team seat codes as the backend builds them (T-n)', () => {
@@ -51,5 +51,13 @@ describe('sportArena rooms for any number of teams (SP21)', () => {
     const teams = teamsFromSeats(seats, ['T6-8'], null, (c) => `Команда ${c}`)
     expect(teams.map((t) => t.code)).toEqual(['T1', 'T2', 'T3', 'T4', 'T5', 'T6'])
     expect(teams[5]).toMatchObject({ size: 8, taken: [8] })
+  })
+})
+
+describe('basketball hoops', () => {
+  it('rims sit inside the field, 1.575 m from the baseline, higher than a player', () => {
+    expect(HOOP_X).toBeGreaterThan(4.5)
+    expect(HOOP_X).toBeLessThan(13 / 2)
+    expect(RIM_Y).toBeGreaterThan(1.5)
   })
 })
