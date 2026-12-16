@@ -11,7 +11,11 @@
     "start": "Start the week",
     "best": "Best: {{score}}"
   },
-  "diff": { "easy": "Calm", "normal": "Normal", "hard": "Rush" },
+  "diff": {
+    "easy": "Calm",
+    "normal": "Normal",
+    "hard": "Rush"
+  },
   "diffHint": {
     "easy": "Camp 40% full, 3–5 people a day, rare events",
     "normal": "Half full, 5–8 people a day, events every other day",
@@ -35,9 +39,21 @@
     "moved": "Moving",
     "waiting": "Waiting since yesterday"
   },
-  "dept": { "mine": "Mine", "plant": "Plant", "energy": "Energy", "transport": "Transport", "service": "Housekeeping" },
-  "shift": { "day": "Day", "night": "Night" },
-  "gender": { "m": "Male", "f": "Female" },
+  "dept": {
+    "mine": "Mine",
+    "plant": "Plant",
+    "energy": "Energy",
+    "transport": "Transport",
+    "service": "Housekeeping"
+  },
+  "shift": {
+    "day": "Day",
+    "night": "Night"
+  },
+  "gender": {
+    "m": "Male",
+    "f": "Female"
+  },
   "group": "Group {{g}}",
   "itr": "Engineer",
   "until": "until day {{day}}",
@@ -72,20 +88,67 @@
     "moveHint": "The person goes back to the queue, the bed's points are taken back.",
     "reserved": "Pinned for {{name}}, returns on day {{day}}",
     "emptyBed": "Free bed {{bed}}",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "hardOk": "all met"
   },
   "rule": {
-    "H2": { "name": "H2 · shifts", "ok": "Same shift in the room", "fail": "{{name}} of the other shift lives here" },
-    "H3": { "name": "H3 · shift partner", "ok": "Own pinned bed", "fail": "This person has a pinned bed {{bed}}" },
-    "H4": { "name": "H4 · female floor", "ok_m": "Men's floor", "ok_f": "Female floor", "fail_f": "Women only on the female floor of П3", "fail_m": "The female floor is for women only" },
-    "H5": { "name": "H5 · repair", "ok": "The room is fine", "fail": "Room under repair until day {{day}}" },
-    "H7": { "name": "H7 · bed dates", "ok": "The bed is free for all dates", "fail": "The bed is taken: {{name}}", "fail_reserved": "Pinned for {{name}} from day {{day}}, and this person stays longer" },
-    "S1": { "name": "S1 · building", "ok": "Own building", "fail": "The right building is {{home}}" },
-    "S2": { "name": "S2 · group", "ok": "One shift group", "fail": "Another shift group in the room" },
-    "S3": { "name": "S3 · single room", "ok": "Single room for an engineer", "fail": "A single room is not for a worker" },
-    "S4": { "name": "S4 · department", "ok": "Same department", "fail": "Other departments in the room" },
-    "S5": { "name": "S5 · density", "ok": "Roommates: {{n}}, the room fills up", "fail": "Opens an empty room" },
-    "S6": { "name": "S6 · pinned bed", "fail": "Someone's pinned bed: {{name}} returns on day {{day}}" }
+    "H2": {
+      "name": "H2 · shifts",
+      "ok": "Same shift in the room",
+      "fail": "{{name}} of the other shift lives here"
+    },
+    "H3": {
+      "name": "H3 · shift partner",
+      "ok": "Own pinned bed",
+      "fail": "This person has a pinned bed {{bed}}"
+    },
+    "H4": {
+      "name": "H4 · female floor",
+      "ok_m": "Men's floor",
+      "ok_f": "Female floor",
+      "fail_f": "Women only on the female floor of П3",
+      "fail_m": "The female floor is for women only"
+    },
+    "H5": {
+      "name": "H5 · repair",
+      "ok": "The room is fine",
+      "fail": "Room under repair until day {{day}}"
+    },
+    "H7": {
+      "name": "H7 · bed dates",
+      "ok": "The bed is free for all dates",
+      "fail": "The bed is taken: {{name}}",
+      "fail_reserved": "Pinned for {{name}} from day {{day}}, and this person stays longer"
+    },
+    "S1": {
+      "name": "S1 · building",
+      "ok": "Own building",
+      "fail": "The right building is {{home}}"
+    },
+    "S2": {
+      "name": "S2 · group",
+      "ok": "One shift group",
+      "fail": "Another shift group in the room"
+    },
+    "S3": {
+      "name": "S3 · single room",
+      "ok": "Single room for an engineer",
+      "fail": "A single room is not for a worker"
+    },
+    "S4": {
+      "name": "S4 · department",
+      "ok": "Same department",
+      "fail": "Other departments in the room"
+    },
+    "S5": {
+      "name": "S5 · density",
+      "ok": "Roommates: {{n}}, the room fills up",
+      "fail": "Opens an empty room"
+    },
+    "S6": {
+      "name": "S6 · pinned bed",
+      "fail": "Someone's pinned bed: {{name}} returns on day {{day}}"
+    }
   },
   "log": {
     "title": "Events of the day",
@@ -133,6 +196,12 @@
     "hints": "Hints",
     "moves": "Moves"
   },
-  "legend": { "day": "day shift", "night": "night shift", "free": "free", "reserved": "pinned", "repair": "repair" },
+  "legend": {
+    "day": "day shift",
+    "night": "night shift",
+    "free": "free",
+    "reserved": "pinned",
+    "repair": "repair"
+  },
   "seed": "Week #{{seed}}"
 }

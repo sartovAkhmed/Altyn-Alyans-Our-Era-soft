@@ -168,7 +168,12 @@ function Board({ initial, best, onRecord, onRestart, onQuit }: {
 
       <div className="gm-body">
         <aside className="gm-queue card">
-          <h2>{t('queue')} <span className="gm-count">{s.queue.length}</span></h2>
+          <div className="gm-qhead">
+            <h2>{t('queue')} <span className="gm-count">{s.queue.length}</span></h2>
+            {person && bestNow && s.phase === 'play' && (
+              <button type="button" className="gm-hintbtn" onClick={doHint} title={t('panel.hint', { cost: HINT_COST })}>{t('panel.hint', { cost: HINT_COST })}</button>
+            )}
+          </div>
           {s.queue.length === 0 && <p className="gm-muted">{t('queueEmpty')}</p>}
           <div className="gm-people">
             {s.queue.map((p) => (
@@ -178,6 +183,12 @@ function Board({ initial, best, onRecord, onRestart, onQuit }: {
         </aside>
 
         <section className="gm-camp" aria-label={t('title')}>
+          {todayLog.length > 0 && (
+            <div className="gm-events" aria-live="polite">
+              <strong>{t('log.title')}</strong>
+              <ul>{todayLog.map((l, i) => <LogLine key={i} l={l} />)}</ul>
+            </div>
+          )}
           <Legend />
           <div className="gm-buildings">
             {BUILDINGS.map((b) => (
@@ -199,13 +210,14 @@ function Board({ initial, best, onRecord, onRestart, onQuit }: {
           </div>
         </section>
 
-        <aside className="gm-side">
+        <aside className={`gm-side ${target ? 'has-target' : ''}`}>
           <div className="card gm-panel">
-            <Panel s={s} person={person} target={target} bestNow={bestNow} onPlace={doPlace} onEvict={doEvict} onHint={doHint} onCancel={() => setTarget(null)} />
-          </div>
-          <div className="card gm-log">
-            <h3>{t('log.title')}</h3>
-            <ul>{todayLog.map((l, i) => <LogLine key={i} l={l} />)}</ul>
+            {target && (
+              <button type="button" className="gm-close" onClick={() => setTarget(null)} aria-label={t('panel.cancel')} title={t('panel.cancel')}>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            )}
+            <Panel s={s} person={person} target={target} bestNow={bestNow} onPlace={doPlace} onEvict={doEvict} onCancel={() => setTarget(null)} />
           </div>
         </aside>
       </div>
@@ -323,9 +335,9 @@ function CheckLine({ c, gender }: { c: Check; gender: string }) {
   )
 }
 
-function Panel({ s, person, target, bestNow, onPlace, onEvict, onHint, onCancel }: {
+function Panel({ s, person, target, bestNow, onPlace, onEvict, onCancel }: {
   s: GameState; person: Person | null; target: string | null; bestNow: { bed: string; points: number } | null
-  onPlace: () => void; onEvict: (bed: string) => void; onHint: () => void; onCancel: () => void
+  onPlace: () => void; onEvict: (bed: string) => void; onCancel: () => void
 }) {
   const { t } = useTranslation('game')
   const bed = target ? findBed(s, target) : null
@@ -357,7 +369,6 @@ function Panel({ s, person, target, bestNow, onPlace, onEvict, onHint, onCancel 
         <PersonCard p={person} active onClick={() => undefined} />
         <p className="gm-muted">{bestNow ? t('panel.pickBed') : t('panel.noBed')}</p>
         {s.hint?.personId === person.id && <p className="gm-hint">{t('panel.hintShown', { bed: s.hint.bed })}</p>}
-        {bestNow && <Button variant="ghost" onClick={onHint}>{t('panel.hint', { cost: HINT_COST })}</Button>}
       </>
     )
   }
@@ -371,7 +382,16 @@ function Panel({ s, person, target, bestNow, onPlace, onEvict, onHint, onCancel 
       <h3>{t('panel.check', { bed: bed.code })}</h3>
       <div className="gm-who">{person.name}{room.repairUntil > s.day ? ` · ${t('repairUntil', { day: room.repairUntil })}` : ''}</div>
       <div className="gm-label">{t('panel.hard')}</div>
-      <ul className="gm-checks">{hard.map((c) => <CheckLine key={c.code} c={c} gender={person.gender} />)}</ul>
+      <ul className="gm-checks">
+        {hard.every((c) => c.ok) ? (
+          <li className="gm-check ok">
+            <span className="gm-mark" aria-hidden>✓</span>
+            <span className="grow"><span className="gm-cname">{hard.map((c) => c.code).join(' · ')}</span><span className="gm-ctext">{t('panel.hardOk')}</span></span>
+          </li>
+        ) : (
+          hard.filter((c) => !c.ok).map((c) => <CheckLine key={c.code} c={c} gender={person.gender} />)
+        )}
+      </ul>
       <div className="gm-label">{t('panel.soft')}</div>
       <ul className="gm-checks">{soft.map((c) => <CheckLine key={c.code} c={c} gender={person.gender} />)}</ul>
       <div className="gm-total">
