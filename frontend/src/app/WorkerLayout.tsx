@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useLocation } from 'react-router-dom'
+import { Assistant } from '@/features/assistant'
 
 const icon = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
 
@@ -48,6 +49,7 @@ export function WorkerLayout({ children }: { children: ReactNode }) {
           </nav>
         </div>
       )}
+      {!fullscreen && <Assistant variant="worker" />}
     </div>
   )
 }

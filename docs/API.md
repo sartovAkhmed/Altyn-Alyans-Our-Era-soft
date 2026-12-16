@@ -143,6 +143,7 @@
 - `GET search?q=` → `{people: [Person + bed_code], rooms: [{id, code, floor_id}], bookings: [{id, external_id, full_name}]}`.
 - `GET notifications?unread=1` → `[{id, kind, payload, created_at, read_at}]`; `POST notifications/{id}/read`; `POST notifications/read-all`.
 - `GET audit?object_type=&object_id=&actor=&from=&to=&page=` → пагинация `{actor_name, action, object_type, object_id, object_label, object_ref, before, after, reason, at}`. `object_label` — как объект называют люди (`П1-209-2`, ФИО, `Г-003 …`; у удалённого — из снимка `before`), `null`, если неизвестно. `object_ref` — где открыть на схеме этажа: `{floor, room?, bed?, person?, date?}` (`person` = `employee:<id>` / `guest:<id>`) или `null`. Те же поля в `dashboard.recent_audit`.
+- `GET assistant` → `{enabled}` (любой вошедший; `false`, если в окружении нет `GEMINI_API_KEY`). `POST assistant {messages: [{role: user|assistant, text}], page?, lang?}` → `{reply}`. Последнее сообщение — от пользователя; на модель уходят последние 12 сообщений, каждое до 2000 знаков. Ошибки: 400 `invalid`, 503 `assistant_off`, 502 `assistant_unavailable`, 429 — больше `ASSISTANT_RATE` (по умолчанию 20/мин) на пользователя.
 - `GET exports/reports` → `[{code, fields: [{key, label}]}]`; `POST exports {report, fields, format: xlsx|csv|pdf, filters}` → файл; CRUD `export-templates`.
 
 ## Уточнения по реализации

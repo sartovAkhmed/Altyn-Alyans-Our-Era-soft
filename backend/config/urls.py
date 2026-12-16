@@ -14,6 +14,7 @@ api_patterns = [
     path("", include("apps.audit.urls")),
     path("", include("apps.exports.urls")),
     path("", include("apps.dashboard.urls")),
+    path("", include("apps.assistant.urls")),
 ]
 
 urlpatterns = [

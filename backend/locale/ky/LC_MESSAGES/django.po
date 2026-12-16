@@ -930,3 +930,19 @@ msgstr ""
 #: sports/services.py
 msgid "Unknown sport for the field"
 msgstr "Талаа үчүн белгисиз спорт түрү"
+
+#: apps/assistant/services.py
+msgid "Write a question"
+msgstr "Суроо жазыңыз"
+
+#: apps/assistant/services.py
+msgid "Invalid message"
+msgstr "Билдирүү туура эмес"
+
+#: apps/assistant/services.py
+msgid "The assistant is not configured"
+msgstr "Жардамчы орнотулган эмес"
+
+#: apps/assistant/services.py
+msgid "The assistant is unavailable right now, try again later"
+msgstr "Жардамчы азыр жеткиликсиз, кийинчерээк аракет кылыңыз"

@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "apps.service_requests",
     "apps.exports",
     "apps.dashboard",
+    "apps.assistant",
 ]
 
 MIDDLEWARE = [
@@ -129,6 +130,7 @@ REST_FRAMEWORK = {
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
     "DEFAULT_PAGINATION_CLASS": None,
     "EXCEPTION_HANDLER": "apps.core.exceptions.api_exception_handler",
+    "DEFAULT_THROTTLE_RATES": {"assistant": os.environ.get("ASSISTANT_RATE", "20/min")},
 }
 
 # Offline session on the phone lives 7 days after last online check (rule A4).
@@ -164,3 +166,7 @@ if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+# AI assistant (Google AI Studio / Gemini). No key = the assistant is off and its button is hidden.
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-lite-latest")
