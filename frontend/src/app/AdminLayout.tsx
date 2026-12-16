@@ -29,6 +29,7 @@ const GROUPS: NavGroup[] = [
       { to: '/timeline', key: 'timeline', roles: HOUSING, icon: i(<><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4M7 14h6M7 17h10" /></>) },
       { to: '/guests', key: 'guests', roles: HOUSING, icon: i(<><path d="M4 21v-2a4 4 0 0 1 4-4h4" /><circle cx="10" cy="8" r="4" /><path d="M17 14v6M14 17h6" /></>) },
       { to: '/requests', key: 'requests', roles: HOUSING, icon: i(<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" />) },
+      { to: '/game', key: 'game', roles: [...HOUSING, 'hr', 'sport_admin', 'instructor'], icon: i(<><rect x="2" y="7" width="20" height="11" rx="5" /><path d="M7 11v3M5.5 12.5h3M15 12h.01M18 13.5h.01" /></>) },
     ],
   },
   {

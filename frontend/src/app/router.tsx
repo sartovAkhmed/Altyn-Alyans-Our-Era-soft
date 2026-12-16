@@ -25,6 +25,7 @@ const AuditPage = lazy(() => import('@/features/audit'))
 const ServiceRequestsPage = lazy(() => import('@/features/service-requests'))
 const NotificationsPage = lazy(() => import('@/features/notifications'))
 const WorkerApp = lazy(() => import('@/features/sports-worker'))
+const GamePage = lazy(() => import('@/features/game'))
 
 export const ADMIN_ROLES: Role[] = ['superadmin', 'commandant', 'hr', 'sport_admin', 'instructor']
 const HOUSING: Role[] = ['superadmin', 'commandant']
@@ -68,6 +69,7 @@ export function AppRoutes() {
           <Route path="structure/*" element={<Guard roles={HOUSING}><StructurePage /></Guard>} />
           <Route path="staff/*" element={<Guard roles={[...HOUSING, 'hr']}><StaffPage /></Guard>} />
           <Route path="rules" element={<Guard roles={['superadmin']}><RulesPage /></Guard>} />
+          <Route path="game" element={<Guard roles={['superadmin', 'commandant', 'hr', 'sport_admin', 'instructor']}><GamePage /></Guard>} />
           <Route path="sports/*" element={<Guard roles={['superadmin', 'sport_admin']}><SportsAdminPage /></Guard>} />
           <Route path="instructor/*" element={<Guard roles={['superadmin', 'sport_admin', 'instructor']}><InstructorPage /></Guard>} />
           <Route path="exports" element={<Guard roles={['superadmin', 'commandant', 'hr', 'sport_admin']}><ExportsPage /></Guard>} />

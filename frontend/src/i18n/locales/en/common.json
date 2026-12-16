@@ -73,7 +73,8 @@
     "myBookings": "My bookings",
     "profile": "Profile",
     "housing": "Dormitory",
-    "settings": "Camp settings"
+    "settings": "Camp settings",
+    "game": "Simulator"
   },
   "rules": {
     "H1": "Person lives in the camp where they work",
@@ -119,7 +120,8 @@
     "sports": "Halls, sections, schedule, attendance",
     "instructor": "Mark who came to a session",
     "audit": "Who changed what and when",
-    "settings": "Buildings, floors, plans and housing rules"
+    "settings": "Buildings, floors, plans and housing rules",
+    "game": "Game: a commandant week with the real housing rules"
   },
   "pickDate": "Pick a date",
   "prevMonth": "Previous month",
