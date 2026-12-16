@@ -101,6 +101,23 @@ DATABASES = {
     }
 }
 
+# Hosted Postgres (Neon on Vercel and the like) gives one URL instead of separate variables.
+_db_url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+if _db_url:
+    from urllib.parse import parse_qs, unquote, urlparse
+
+    _u = urlparse(_db_url)
+    DATABASES["default"].update({
+        "NAME": _u.path.lstrip("/"),
+        "USER": unquote(_u.username or ""),
+        "PASSWORD": unquote(_u.password or ""),
+        "HOST": _u.hostname or "",
+        "PORT": str(_u.port or 5432),
+        "OPTIONS": {"sslmode": parse_qs(_u.query).get("sslmode", ["require"])[0]},
+        # Serverless: a function instance must not keep connections open between requests.
+        "CONN_MAX_AGE": 0,
+    })
+
 AUTH_USER_MODEL = "accounts.User"
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -116,7 +133,8 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-MEDIA_ROOT = BASE_DIR / "media"
+# Serverless hosts have a read-only file system except /tmp: MEDIA_ROOT can be pointed there.
+MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT") or BASE_DIR / "media")
 MEDIA_URL = "media/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

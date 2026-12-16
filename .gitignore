@@ -11,3 +11,4 @@ test-results/
 backend/staticfiles/
 backend/media/
 *.log
+.vercel

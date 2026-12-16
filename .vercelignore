@@ -1,0 +1,10 @@
+# Not needed by the deployed site (data/materials is used by the build to seed the database)
+docs
+landing
+**/node_modules
+**/.venv
+**/__pycache__
+backend/tests
+backend/staticfiles
+backend/media
+.env
