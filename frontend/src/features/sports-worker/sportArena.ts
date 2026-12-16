@@ -1,7 +1,7 @@
 // 3D sports complex for team sessions (layout_template "teams"): a field with one locker
 // room per team. Each locker is one position of the team (seat code "<team>-<n>").
-// White = free, red = taken, orange = yours, yellow = the one you picked. Booked players
-// run on the field in yellow hard hats. Plain three.js, no React: Arena3D.tsx owns it.
+// White = free, red = taken, accent = yours, primary = the one you picked. Booked players
+// run on the field in primary hard hats. Plain three.js, no React: Arena3D.tsx owns it.
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
@@ -14,7 +14,7 @@ export type ArenaState = { teams: ArenaTeam[]; selected: string | null }
 export type ArenaOptions = { sport: ArenaSport; onPick: (seat: string | null) => void; onTeam?: (code: string) => void; reduceMotion?: boolean }
 export type ArenaHandle = { update: (s: ArenaState) => void; dispose: () => void; rotate: (dir: 1 | -1) => void; zoom: (dir: 1 | -1) => void; reset: () => void }
 
-const ORA = 0xff760d
+const ORA = 0x0ea5e9
 const RED = 0xe22d00
 const MAX_SLOTS = 14
 const RW = 5.4
@@ -142,7 +142,7 @@ function courtTexture() {
   return canvasTex(c, 8)
 }
 
-/** Basketball court: light floor with planks, yellow keys and circles, dark lines (FIBA marks). */
+/** Basketball court: light floor with planks, primary keys and circles, dark lines (FIBA marks). */
 function basketballTexture() {
   const W = 1300, H = 840, { c, g } = canvas2d(W, H), px = (BM / FW) * W // pixels per metre
   const L = COURT_L * px, Wd = COURT_W * px, x0 = (W - L) / 2, y0 = (H - Wd) / 2, cy = H / 2
@@ -150,9 +150,9 @@ function basketballTexture() {
   g.strokeStyle = 'rgba(167,167,167,.22)'; g.lineWidth = 1.5
   for (let y = 0; y < H; y += 18) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke() }
   for (let y = 0, k = 0; y < H; y += 18, k++) for (let x = (k * 137) % 260; x < W; x += 260) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 18); g.stroke() }
-  g.fillStyle = 'rgba(252,176,24,.16)'; g.fillRect(x0, y0, L, Wd)
+  g.fillStyle = 'rgba(37,99,235,.16)'; g.fillRect(x0, y0, L, Wd)
   const key = 4.9 * px, keyL = 5.8 * px, r = 1.8 * px
-  g.fillStyle = 'rgba(252,176,24,.75)'
+  g.fillStyle = 'rgba(37,99,235,.75)'
   g.beginPath(); g.arc(W / 2, cy, r, 0, Math.PI * 2); g.fill()
   for (const d of [-1, 1]) { const bx = d < 0 ? x0 : x0 + L; g.fillRect(Math.min(bx, bx - d * keyL), cy - key / 2, keyL, key) }
   g.strokeStyle = '#333333'; g.lineWidth = 4
@@ -233,7 +233,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
   sun.shadow.normalBias = 0.02
   scene.add(sun)
 
-  // ground: white sheet, light grid, orange crosses
+  // ground: white sheet, light grid, accent crosses
   const ground = new THREE.Mesh(keep(new THREE.PlaneGeometry(140, 140)), keep(new THREE.MeshBasicMaterial({ color: 0xfafafa })))
   ground.rotation.x = -Math.PI / 2
   scene.add(ground)
@@ -276,7 +276,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
       box(0.05, 0.05, gw, WHITE, gx, 0.12 + gh, 0, field)
     }
   } else if (sport === 'basketball') {
-    const PAD = keep(new THREE.MeshStandardMaterial({ color: 0xfcb018, roughness: 0.6 }))
+    const PAD = keep(new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.6 }))
     const STEEL = keep(new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.45, metalness: 0.3 }))
     const RIM = keep(new THREE.MeshStandardMaterial({ color: ORA, roughness: 0.35, metalness: 0.4 }))
     const BOARD = keep(new THREE.MeshStandardMaterial({ map: keep(backboardTexture()), roughness: 0.3 }))
@@ -317,7 +317,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
   const SKIN = keep(new THREE.MeshStandardMaterial({ color: 0xe0b48f, roughness: 0.8 }))
   const SHIRT = [keep(new THREE.MeshStandardMaterial({ color: RED, roughness: 0.7 })), keep(new THREE.MeshStandardMaterial({ color: 0x1d1d1d, roughness: 0.8 }))]
   const SHORTS = keep(new THREE.MeshStandardMaterial({ color: 0xf4f4f4, roughness: 0.8 }))
-  const HAT = keep(new THREE.MeshStandardMaterial({ color: 0xfcb018, roughness: 0.45 }))
+  const HAT = keep(new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.45 }))
   const LEGG = keep(new THREE.BoxGeometry(0.07, 0.26, 0.07)), BODYG = keep(new THREE.CapsuleGeometry(0.11, 0.2, 4, 10)), HEADG = keep(new THREE.SphereGeometry(0.085, 14, 10))
   const HATG = keep(new THREE.SphereGeometry(0.1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2)), BRIMG = keep(new THREE.CylinderGeometry(0.125, 0.125, 0.016, 18)), RIDGEG = keep(new THREE.BoxGeometry(0.022, 0.03, 0.19))
   const people: Player[] = []
@@ -481,7 +481,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
     g.font = '700 64px Onest, system-ui, sans-serif'; const w1 = g.measureText(head).width
     g.font = '400 64px Onest, system-ui, sans-serif'; const w2 = g.measureText(cnt).width
     const x0 = (1024 - w1 - 34 - w2) / 2
-    if (sel) { g.fillStyle = '#FF760D'; g.beginPath(); g.roundRect(x0 - 28, 22, w1 + w2 + 90, 116, 58); g.fill() }
+    if (sel) { g.fillStyle = '#0EA5E9'; g.beginPath(); g.roundRect(x0 - 28, 22, w1 + w2 + 90, 116, 58); g.fill() }
     g.font = '700 64px Onest, system-ui, sans-serif'; g.fillStyle = sel ? '#fff' : '#111'; g.fillText(head, x0, 82)
     g.font = '400 64px Onest, system-ui, sans-serif'; g.fillStyle = sel ? 'rgba(255,255,255,.8)' : '#8a8a8a'; g.fillText(cnt, x0 + w1 + 34, 82)
     R.labT.needsUpdate = true
@@ -544,7 +544,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
     if (!tm || pos > tm.size || tm.taken.includes(pos)) { rooms[team].lockers[locker].lift = 1; return }
     onPick(`${tm.code}-${pos}`)
   }
-  // hover: the locker under the mouse glows yellow (free ones only), like the lockers of a hall
+  // hover: the locker under the mouse glows primary (free ones only), like the lockers of a hall
   let hovered: Locker | null = null
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return
@@ -569,7 +569,7 @@ export function createSportArena(canvas: HTMLCanvasElement, { sport, onPick, onT
     if (!shirts.has(k)) shirts.set(k, keep(shirtTexture(num, mine ? '#d95e00' : '#b52400')))
     return shirts.get(k)!
   }
-  const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(RED), mine: new THREE.Color(ORA), pick: new THREE.Color(0xfcb018) }
+  const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(RED), mine: new THREE.Color(ORA), pick: new THREE.Color(0x2563eb) }
 
   function update(s: ArenaState) {
     state = s

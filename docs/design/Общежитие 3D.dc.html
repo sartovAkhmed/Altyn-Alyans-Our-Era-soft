@@ -14,7 +14,7 @@
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: #DCDCDC; font-family: 'Onest', system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #000; }
-a { color: #000; } a:hover { color: #FF760D; }
+a { color: #000; } a:hover { color: #0EA5E9; }
 </style>
 </helmet>
 
@@ -26,7 +26,7 @@ a { color: #000; } a:hover { color: #FF760D; }
   </div>
   <div style="flex-shrink: 0; width: 1440px; height: 900px; display: flex; background: #F5F5F5; box-shadow: 0 20px 60px #00000026; overflow: hidden;">
     <nav style="width: 232px; flex-shrink: 0; background: #000; color: #fff; padding: 20px 12px; display: flex; flex-direction: column; gap: 20px;">
-      <div style="display: flex; align-items: center; gap: 10px; padding: 0 12px;"><img src="assets/logo-gradient.svg" alt="" style="width: 32px; height: 28px; display: block;"><span style="font-weight: 500; font-size: 17px;">Альянс Алтын</span></div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 0 12px;"><img src="assets/logo-gradient.svg" alt="" style="width: 32px; height: 28px; display: block;"><span style="font-weight: 500; font-size: 17px;">Вахта</span></div>
       <sc-for list="{{ nav }}" as="g" hint-placeholder-count="4">
         <div style="display: flex; flex-direction: column; gap: 2px;">
           <div style="font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #646464; padding: 0 12px 6px;">{{ g.title }}</div>
@@ -40,7 +40,7 @@ a { color: #000; } a:hover { color: #FF760D; }
       <header style="height: 56px; flex-shrink: 0; background: #fff; border-bottom: 1px solid #E6E6E6; display: flex; align-items: center; gap: 16px; padding: 0 24px;">
         <div style="width: 340px; height: 36px; border-radius: 10px; background: #F5F5F5; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #646464; font-size: 14px;"><span style="flex: 1;">Люди, койки, комнаты, брони</span><span style="font-size: 11px; font-weight: 500; border: 1px solid #A7A7A7; border-radius: 6px; padding: 1px 6px;">Ctrl K</span></div>
         <div style="flex: 1;"></div>
-        <div style="display: flex; align-items: center; gap: 10px;"><span style="width: 32px; height: 32px; border-radius: 999px; background: #000; color: #FCB018; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center;">ДК</span><div style="line-height: 1.25;"><div style="font-size: 14px;">Демо-комендант</div><div style="font-size: 11px; color: #646464;">Комендант · Пионерский лагерь</div></div></div>
+        <div style="display: flex; align-items: center; gap: 10px;"><span style="width: 32px; height: 32px; border-radius: 999px; background: #000; color: #2563EB; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center;">ДК</span><div style="line-height: 1.25;"><div style="font-size: 14px;">Демо-комендант</div><div style="font-size: 11px; color: #646464;">Комендант · Пионерский лагерь</div></div></div>
       </header>
       <div style="flex: 1; min-height: 0; display: flex; gap: 20px; padding: 24px 28px;">
         <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px;">
@@ -89,12 +89,12 @@ a { color: #000; } a:hover { color: #FF760D; }
           <sc-if value="{{ panel.showBook }}" hint-placeholder-val="{{ false }}">
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <span style="font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: #646464;">Брони на комнату</span>
-              <div style="padding: 12px 14px; border-radius: 14px; border: 1.5px solid #FF760D; display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 500;">{{ panel.org }}</span><span style="font-size: 13px; color: #646464;">{{ panel.dates }}</span></div>
+              <div style="padding: 12px 14px; border-radius: 14px; border: 1.5px solid #0EA5E9; display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 500;">{{ panel.org }}</span><span style="font-size: 13px; color: #646464;">{{ panel.dates }}</span></div>
             </div>
           </sc-if>
           <div style="flex: 1;"></div>
           <div style="display: flex; flex-direction: column; gap: 8px;">
-            <div style="height: 48px; border-radius: 12px; background: #FCB018; display: flex; align-items: center; justify-content: center; font-weight: 500;">{{ panel.cta }}</div>
+            <div style="height: 48px; border-radius: 12px; background: #2563EB; display: flex; align-items: center; justify-content: center; font-weight: 500;">{{ panel.cta }}</div>
             <div style="height: 48px; border-radius: 12px; border: 1px solid #A7A7A7; display: flex; align-items: center; justify-content: center; font-weight: 500;">Открыть на плоской схеме</div>
           </div>
         </aside>
@@ -126,8 +126,8 @@ class Component extends DCLogic {
     return rooms;
   }
   colorFor(r, mode) {
-    if (mode === 'book') return r.kind === 'guest' ? ['#FF760D', '#FFFFFF'] : r.kind === 'repair' ? ['#E22D00', '#FFFFFF'] : ['#E6E6E6', '#646464'];
-    return { full: ['#333333', '#FFFFFF'], part: ['#FCB018', '#000000'], free: ['#E6E6E6', '#646464'], guest: ['#FFFFFF', '#000000'], repair: ['#E22D00', '#FFFFFF'] }[r.kind];
+    if (mode === 'book') return r.kind === 'guest' ? ['#0EA5E9', '#FFFFFF'] : r.kind === 'repair' ? ['#E22D00', '#FFFFFF'] : ['#E6E6E6', '#646464'];
+    return { full: ['#333333', '#FFFFFF'], part: ['#2563EB', '#000000'], free: ['#E6E6E6', '#646464'], guest: ['#FFFFFF', '#000000'], repair: ['#E22D00', '#FFFFFF'] }[r.kind];
   }
   build() {
     const s = this.state, faces = [], rooms = this.data(), px = v => v + 'px';
@@ -155,7 +155,7 @@ class Component extends DCLogic {
         const col = r.i % 4, row = Math.floor(r.i / 4);
         const x = -TW / 2 + G + col * (W + G), y = -TD / 2 + G + (row ? (D + G + 34) : 0);
         const [bg, fg] = this.colorFor(r, s.mode), on = s.sel === r.code;
-        box(x, y, z, W, D, H + (on ? 14 : 0), on ? '#FCB018' : bg, { text: r.code.slice(3), fg: on ? '#000000' : fg, cur: 'pointer', bd: on ? '2px solid #000' : '1px solid #00000022', onClick: () => { if (!this.dragged) this.setState({ sel: r.code }); } });
+        box(x, y, z, W, D, H + (on ? 14 : 0), on ? '#2563EB' : bg, { text: r.code.slice(3), fg: on ? '#000000' : fg, cur: 'pointer', bd: on ? '2px solid #000' : '1px solid #00000022', onClick: () => { if (!this.dragged) this.setState({ sel: r.code }); } });
       });
     }
     return faces;
@@ -164,11 +164,11 @@ class Component extends DCLogic {
     const s = this.state, rooms = this.data();
     const r = rooms.find(x => x.code === s.sel) || rooms[0];
     const stateTxt = { occ: 'занята', free: 'свободна', guest: 'гость', repair: 'ремонт' };
-    const bedStyle = { occ: ['#333333', '#FFFFFF', 'none'], free: ['#E6E6E6', '#646464', 'none'], guest: ['#FFFFFF', '#000000', '1.5px solid #FF760D'], repair: ['#E22D00', '#FFFFFF', 'none'] };
-    const tag = { full: ['Занята', '#333333', '#FFFFFF'], part: ['1 койка свободна', '#FCB018', '#000000'], free: ['Свободна', '#E6E6E6', '#333333'], guest: ['Гостевая', '#FF760D', '#FFFFFF'], repair: ['Ремонт', '#E22D00', '#FFFFFF'] }[r.kind];
+    const bedStyle = { occ: ['#333333', '#FFFFFF', 'none'], free: ['#E6E6E6', '#646464', 'none'], guest: ['#FFFFFF', '#000000', '1.5px solid #0EA5E9'], repair: ['#E22D00', '#FFFFFF', 'none'] };
+    const tag = { full: ['Занята', '#333333', '#FFFFFF'], part: ['1 койка свободна', '#2563EB', '#000000'], free: ['Свободна', '#E6E6E6', '#333333'], guest: ['Гостевая', '#0EA5E9', '#FFFFFF'], repair: ['Ремонт', '#E22D00', '#FFFFFF'] }[r.kind];
     const total = rooms.length, busy = rooms.filter(x => x.kind === 'full' || x.kind === 'part' || x.kind === 'guest').length;
     const seg = (items, cur, fn) => items.map(([k, label]) => ({ label, bg: cur === k ? '#FFFFFF' : 'transparent', sh: cur === k ? '0 1px 2px #0000001a' : 'none', onClick: () => fn(k) }));
-    const nav = (title, items) => ({ title, items: items.map(([label, on]) => ({ label, bg: on ? '#333333' : 'transparent', color: on ? '#FFFFFF' : '#A7A7A7', bar: on ? 'inset 3px 0 0 #FCB018' : 'none' })) });
+    const nav = (title, items) => ({ title, items: items.map(([label, on]) => ({ label, bg: on ? '#333333' : 'transparent', color: on ? '#FFFFFF' : '#A7A7A7', bar: on ? 'inset 3px 0 0 #2563EB' : 'none' })) });
     const lg = (label, bg, bd) => ({ label, bg, bd: bd || 'none' });
     const act = (e) => e.currentTarget;
     return {
@@ -178,7 +178,7 @@ class Component extends DCLogic {
       modes: seg([['inspect', 'Осмотр'], ['book', 'Брони']], s.mode, k => this.setState({ mode: k })),
       floorTabs: seg([[0, 'Все этажи'], [1, '1'], [2, '2'], [3, '3']], s.floor, k => this.setState({ floor: k })),
       toggleExplode: () => this.setState(p => ({ explode: !p.explode })),
-      explodeLabel: s.explode ? 'Собрать' : 'Разобрать', explodeBg: s.explode ? '#000000' : '#FFFFFF', explodeFg: s.explode ? '#FCB018' : '#000000',
+      explodeLabel: s.explode ? 'Собрать' : 'Разобрать', explodeBg: s.explode ? '#000000' : '#FFFFFF', explodeFg: s.explode ? '#2563EB' : '#000000',
       resetView: () => this.setState({ rx: 58, rz: -35, zoom: 1, explode: false, floor: 0 }),
       zoomIn: () => this.setState(p => ({ zoom: Math.min(1.8, p.zoom + 0.15) })), zoomOut: () => this.setState(p => ({ zoom: Math.max(0.5, p.zoom - 0.15) })),
       wheel: e => { const d = e.deltaY > 0 ? -0.08 : 0.08; this.setState(p => ({ zoom: Math.max(0.5, Math.min(1.8, p.zoom + d)) })); },
@@ -186,7 +186,7 @@ class Component extends DCLogic {
       move: e => { const d = this.drag; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.abs(dx) + Math.abs(dy) > 4) this.dragged = true; if (this.dragged) this.setState({ rz: d.rz + dx * 0.5, rx: Math.max(20, Math.min(85, d.rx - dy * 0.4)) }); },
       up: () => { this.drag = null; setTimeout(() => { this.dragged = false; }, 0); },
       hudTitle: s.mode === 'inspect' ? 'Занято комнат' : 'Гостевых комнат', hudValue: s.mode === 'inspect' ? `${busy} из ${total}` : `${rooms.filter(x => x.kind === 'guest').length} из ${total}`,
-      legend: s.mode === 'inspect' ? [lg('Свободна', '#E6E6E6'), lg('1 койка свободна', '#FCB018'), lg('Занята', '#333333'), lg('Ремонт', '#E22D00'), lg('Гостевая', '#FFFFFF', '1px solid #A7A7A7')] : [lg('Есть бронь гостей', '#FF760D'), lg('Без броней', '#E6E6E6'), lg('Ремонт', '#E22D00'), lg('Выбрана', '#FCB018')],
+      legend: s.mode === 'inspect' ? [lg('Свободна', '#E6E6E6'), lg('1 койка свободна', '#2563EB'), lg('Занята', '#333333'), lg('Ремонт', '#E22D00'), lg('Гостевая', '#FFFFFF', '1px solid #A7A7A7')] : [lg('Есть бронь гостей', '#0EA5E9'), lg('Без броней', '#E6E6E6'), lg('Ремонт', '#E22D00'), lg('Выбрана', '#2563EB')],
       panel: {
         kicker: `Этаж ${r.f} · комната`, title: r.code, sub: r.kind === 'guest' ? 'Гостевая комната · 2 койки' : '2 койки', tag: tag[0], tagBg: tag[1], tagFg: tag[2],
         beds: r.beds.map((b, i) => ({ code: `${r.code.slice(3)}-${i + 1}`, name: b.name, sub: b.sub, state: stateTxt[b.st], bg: bedStyle[b.st][0], fg: bedStyle[b.st][1], bd: bedStyle[b.st][2] })),

@@ -101,7 +101,7 @@ export function BookingModal({ booking, onClose }: { booking: Booking | null; on
                 <div className="guest-option-main">
                   <span className="guest-option-code">{o.bed_code}</span>
                   <span className="muted guest-option-where">{o.building_code} · {o.room_code}</span>
-                  {(o.is_default ?? i === 0) && <Badge tone="yellow">{t('best')}</Badge>}
+                  {(o.is_default ?? i === 0) && <Badge tone="primary">{t('best')}</Badge>}
                   <span className="num muted guest-option-score">{o.score}</span>
                   <Bed3DButton bedId={o.bed_id} code={o.bed_code} date={booking.date_from} />
                   <Button size="sm" loading={assign.isPending} onClick={() => assign.mutate({ id: booking.id, bed_id: o.bed_id, camp: campId }, { onSuccess: onClose })}>{t('assign')}</Button>

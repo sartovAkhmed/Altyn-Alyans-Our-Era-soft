@@ -39,7 +39,7 @@ export function PendingPanel({
         <h3 className="grow" style={{ margin: 0 }}>
           {t('pending.title')}
         </h3>
-        <Badge tone={decisions.length ? 'orange' : undefined}>{decisions.length}</Badge>
+        <Badge tone={decisions.length ? 'accent' : undefined}>{decisions.length}</Badge>
       </div>
       <input className="input" placeholder={t('pending.search')} value={q} onChange={(e) => setQ(e.target.value)} />
       {groupMode && <div className="muted" style={{ fontSize: 13 }}>{t('pending.groupHint')}</div>}

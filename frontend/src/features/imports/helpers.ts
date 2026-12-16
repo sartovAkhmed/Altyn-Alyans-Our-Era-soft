@@ -55,13 +55,13 @@ export function currentChoice(d: DiffEntry): 'system' | 'file' {
 }
 
 /** Stat cards for the batch header, in display order. */
-export function statCards(s: ImportBatch['stats']): { key: 'arrival' | 'departure' | 'newcomers' | 'errors' | 'warnings' | 'changed' | 'unchanged' | 'removed'; value: number; tone?: 'alarm' | 'orange' | 'norm' }[] {
+export function statCards(s: ImportBatch['stats']): { key: 'arrival' | 'departure' | 'newcomers' | 'errors' | 'warnings' | 'changed' | 'unchanged' | 'removed'; value: number; tone?: 'alarm' | 'accent' | 'norm' }[] {
   return [
     { key: 'arrival', value: s.arrival ?? 0 },
     { key: 'departure', value: s.departure ?? 0 },
-    { key: 'newcomers', value: s.newcomers ?? 0, tone: s.newcomers ? 'orange' : undefined },
+    { key: 'newcomers', value: s.newcomers ?? 0, tone: s.newcomers ? 'accent' : undefined },
     { key: 'errors', value: s.errors ?? 0, tone: s.errors ? 'alarm' : 'norm' },
-    { key: 'warnings', value: s.warnings ?? 0, tone: s.warnings ? 'orange' : undefined },
+    { key: 'warnings', value: s.warnings ?? 0, tone: s.warnings ? 'accent' : undefined },
     ...(s.changed || s.unchanged || s.removed ? [{ key: 'removed' as const, value: s.removed ?? 0 }, { key: 'changed' as const, value: s.changed ?? 0 }, { key: 'unchanged' as const, value: s.unchanged ?? 0 }] : []),
   ]
 }

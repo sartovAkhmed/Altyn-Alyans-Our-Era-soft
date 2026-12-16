@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 
-const YEL = 0xFCB018, ORA = 0xFF760D, TEAL = 0x00948D, RED = 0xE22D00;
+const YEL = 0x2563eb, ORA = 0x0ea5e9, TEAL = 0x00948D, RED = 0xE22D00;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = t => 1 - Math.pow(1 - t, 3);
 
@@ -77,7 +77,7 @@ export function heroCamp(canvas, { onProgress } = {}) {
     r.position.y = FL * FH + .09; r.castShadow = true; g.add(r);
     const t = new THREE.Mesh(new THREE.BoxGeometry(BW + .32, .05, .05), trim);
     t.position.set(0, FL * FH + .2, BD / 2 + .15); g.add(t);
-    const lab = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: labelTexture(b.name, { color: '#FCB018', font: 130 }), transparent: true }));
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: labelTexture(b.name, { color: '#2563EB', font: 130 }), transparent: true }));
     lab.rotation.x = -Math.PI / 2; lab.position.set(0, FL * FH + .2, 0); g.add(lab);
     for (let f = 0; f < FL; f++) for (let i = 0; i < LEN; i++) for (const s of [1, -1])
       WIN.push({ x: b.x - BW / 2 + .75 + i * ((BW - 1.5) / (LEN - 1)), y: .58 + f * FH, z: b.z + s * (BD / 2 + .011), ry: s > 0 ? 0 : Math.PI });

@@ -1,7 +1,7 @@
 // The only place that talks HTTP. Components use TanStack Query hooks built on `api`.
 import i18n from '@/i18n'
 
-const TOKEN_KEY = 'altyn.tokens'
+const TOKEN_KEY = 'vakhta.tokens'
 
 export type Tokens = { access: string; refresh: string }
 

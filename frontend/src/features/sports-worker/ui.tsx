@@ -35,5 +35,5 @@ export function shortDate(key: string, lang: string): string {
 /** Content of the QR code. There is no gate verification endpoint yet, so this is an identity string only. */
 export function passPayload(me: PassPerson, bedCode: string): string {
   const id = me.type === 'guest' ? me.external_id : me.tab_number
-  return `ALTYN|${me.type === 'guest' ? 'G' : 'E'}|${id ?? me.id}|${bedCode}`
+  return `VAKHTA|${me.type === 'guest' ? 'G' : 'E'}|${id ?? me.id}|${bedCode}`
 }

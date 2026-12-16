@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Альянс Алтын — платформа вахтовых лагерей</title>
+<title>Вахта — платформа вахтовых лагерей</title>
 <style>
 @font-face{font-family:Onest;font-weight:300;src:url(assets/onest-cyrillic-300-normal.woff2) format("woff2");unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Onest;font-weight:300;src:url(assets/onest-latin-300-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212}
@@ -15,9 +15,9 @@
 @font-face{font-family:Onest;font-weight:600;src:url(assets/onest-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212}
 
 :root{
-  --yellow:#FCB018; --orange:#FF760D; --black:#000; --dark:#333; --gray:#646464; --light:#A7A7A7;
+  --yellow:#2563EB; --orange:#0EA5E9; --black:#000; --dark:#333; --gray:#646464; --light:#A7A7A7;
   --norm:#00948D; --alarm:#E22D00; --free:#E6E6E6; --surface:#F5F5F5;
-  --grad:linear-gradient(120deg,#FCB018 0%,#FF9A12 55%,#FF760D 100%);
+  --grad:linear-gradient(120deg,#2563EB 0%,#FF9A12 55%,#0EA5E9 100%);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#111;font-family:Onest,system-ui,sans-serif;color:var(--black);-webkit-font-smoothing:antialiased}
@@ -45,7 +45,7 @@ h1,h2{font-weight:300;letter-spacing:-.02em;line-height:1.02}
 
 /* 1 cover */
 .s-cover{background:#000}
-.s-cover .glow{position:absolute;width:1500px;height:1500px;right:-520px;bottom:-760px;border-radius:50%;background:radial-gradient(circle,#FF760D 0%,#FCB018 22%,rgba(252,176,24,.25) 45%,rgba(0,0,0,0) 68%)}
+.s-cover .glow{position:absolute;width:1500px;height:1500px;right:-520px;bottom:-760px;border-radius:50%;background:radial-gradient(circle,#0EA5E9 0%,#2563EB 22%,rgba(37,99,235,.25) 45%,rgba(0,0,0,0) 68%)}
 .s-cover .logo{position:absolute;left:88px;top:150px;height:150px}
 .s-cover h1{position:absolute;left:88px;top:390px;font-size:132px;color:#fff;width:1500px}
 .s-cover .sub{position:absolute;left:92px;bottom:92px;color:#fff;font-size:28px;font-weight:300;opacity:.85}
@@ -175,7 +175,7 @@ h1,h2{font-weight:300;letter-spacing:-.02em;line-height:1.02}
 .s-end p{font-size:27px;line-height:1.45;color:#ddd;margin-bottom:16px;font-weight:300}
 .s-end h1{position:absolute;left:88px;bottom:190px;font-size:120px;color:#fff;width:1700px}
 .s-end .logo{position:absolute;right:88px;bottom:70px;height:96px}
-.s-end .glow{position:absolute;width:1200px;height:1200px;left:-380px;bottom:-820px;border-radius:50%;background:radial-gradient(circle,#FF760D 0%,#FCB018 25%,rgba(252,176,24,.2) 48%,rgba(0,0,0,0) 68%)}
+.s-end .glow{position:absolute;width:1200px;height:1200px;left:-380px;bottom:-820px;border-radius:50%;background:radial-gradient(circle,#0EA5E9 0%,#2563EB 25%,rgba(37,99,235,.2) 48%,rgba(0,0,0,0) 68%)}
 
 
 /* seat control */
@@ -220,7 +220,7 @@ h1,h2{font-weight:300;letter-spacing:-.02em;line-height:1.02}
 .pp{background:#fff;border-radius:10px;padding:9px 10px;margin-top:8px;font-size:13px;border:1px solid #eee}
 .pp b{font-weight:500}
 .pp small{display:block;color:var(--gray);font-size:11px;margin-top:2px;line-height:1.3}
-.pp.sel{border:2px solid var(--orange);box-shadow:0 6px 16px rgba(255,118,13,.18)}
+.pp.sel{border:2px solid var(--orange);box-shadow:0 6px 16px rgba(14,165,233,.18)}
 .mapw{flex:1;border:1px solid #eee;border-radius:14px;padding:12px;min-width:0}
 .fmh{font-size:14px;font-weight:500;margin-bottom:8px}
 .rows{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
@@ -327,15 +327,15 @@ h1,h2{font-weight:300;letter-spacing:-.02em;line-height:1.02}
 
 /* wow slides */
 .s-wow{background:#000}
-.s-wow .glow2{position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 62%,rgba(255,118,13,.45),rgba(252,176,24,.12) 45%,transparent 70%)}
+.s-wow .glow2{position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 62%,rgba(14,165,233,.45),rgba(37,99,235,.12) 45%,transparent 70%)}
 .s-wow .kick{position:absolute;left:0;right:0;top:190px;text-align:center;font-size:30px;font-weight:300;color:#bbb}
 .s-wow .trio{position:absolute;left:88px;right:88px;top:300px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
-.s-wow .trio b{display:block;font-size:290px;font-weight:300;letter-spacing:-.05em;line-height:1;color:var(--yellow);text-shadow:0 0 80px rgba(255,118,13,.55)}
+.s-wow .trio b{display:block;font-size:290px;font-weight:300;letter-spacing:-.05em;line-height:1;color:var(--yellow);text-shadow:0 0 80px rgba(14,165,233,.55)}
 .s-wow .trio div:nth-child(2) b{color:#FF9A12}.s-wow .trio div:nth-child(3) b{color:var(--orange)}
 .s-wow .trio > div > span{display:block;margin-top:18px;font-size:36px;color:#fff;font-weight:300}
 .s-wow .tag{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-size:44px;font-weight:300;color:#fff}
 .s-omt{background:#000}
-.s-omt .glow{position:absolute;width:1400px;height:1400px;right:-560px;top:-700px;border-radius:50%;background:radial-gradient(circle,#FF760D 0%,#FCB018 22%,rgba(252,176,24,.2) 46%,transparent 68%)}
+.s-omt .glow{position:absolute;width:1400px;height:1400px;right:-560px;top:-700px;border-radius:50%;background:radial-gradient(circle,#0EA5E9 0%,#2563EB 22%,rgba(37,99,235,.2) 46%,transparent 68%)}
 .s-omt .omt-k{position:absolute;left:92px;top:210px;font-size:40px;color:var(--yellow);font-weight:300}
 .s-omt h1{position:absolute;left:88px;top:280px;font-size:150px;color:#fff}
 .s-omt .omt-l{position:absolute;left:92px;top:620px;width:1000px;font-size:34px;line-height:1.4;color:#ddd;font-weight:300}
@@ -389,7 +389,7 @@ h1,h2{font-weight:300;letter-spacing:-.02em;line-height:1.02}
 .x-cover .logo{position:absolute;left:120px;top:150px;height:130px}
 .x-cover h1{position:absolute;left:115px;top:420px;font-size:220px;color:#fff;font-weight:300;letter-spacing:-.04em}
 .x-cover .sub{position:absolute;left:124px;top:700px;font-size:40px;color:#fff;font-weight:300;opacity:.85}
-.x-cover .glow{position:absolute;width:1500px;height:1500px;right:-520px;bottom:-760px;border-radius:50%;background:radial-gradient(circle,#FF760D 0%,#FCB018 22%,rgba(252,176,24,.25) 45%,rgba(0,0,0,0) 68%)}
+.x-cover .glow{position:absolute;width:1500px;height:1500px;right:-520px;bottom:-760px;border-radius:50%;background:radial-gradient(circle,#0EA5E9 0%,#2563EB 22%,rgba(37,99,235,.25) 45%,rgba(0,0,0,0) 68%)}
 .x-problem .duo{position:absolute;left:120px;right:120px;top:470px;display:grid;grid-template-columns:1fr 1fr;gap:40px}
 .x-problem .duo div{background:var(--surface);border-radius:36px;padding:50px;display:flex;flex-direction:column;gap:10px}
 .x-problem .duo b{font-size:64px;font-weight:400;margin-top:20px}
@@ -423,10 +423,10 @@ h1,h2{font-weight:300;letter-spacing:-.02em;line-height:1.02}
 .x-short .say{position:absolute;left:1200px;top:480px;font-size:44px;line-height:1.3;font-weight:300}
 .x-short .say b{font-weight:500}
 .x-wow{background:#000}
-.x-wow .glow2{position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 60%,rgba(255,118,13,.45),rgba(252,176,24,.12) 45%,transparent 70%)}
+.x-wow .glow2{position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 60%,rgba(14,165,233,.45),rgba(37,99,235,.12) 45%,transparent 70%)}
 .x-wow .kick{position:absolute;left:0;right:0;top:220px;text-align:center;font-size:40px;font-weight:300;color:#bbb}
 .x-wow .trio{position:absolute;left:100px;right:100px;top:360px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
-.x-wow .trio b{display:block;font-size:330px;font-weight:300;letter-spacing:-.05em;line-height:1;color:var(--yellow);text-shadow:0 0 80px rgba(255,118,13,.55)}
+.x-wow .trio b{display:block;font-size:330px;font-weight:300;letter-spacing:-.05em;line-height:1;color:var(--yellow);text-shadow:0 0 80px rgba(14,165,233,.55)}
 .x-wow .trio div:nth-child(2) b{color:#FF9A12}.x-wow .trio div:nth-child(3) b{color:var(--orange)}
 .x-wow .trio > div > span{display:block;margin-top:24px;font-size:52px;color:#fff;font-weight:300}
 .x-sport .say2{position:absolute;left:120px;top:560px;display:flex;gap:40px;align-items:flex-start}
@@ -450,7 +450,7 @@ h1,h2{font-weight:300;letter-spacing:-.02em;line-height:1.02}
 .checks .ic{width:72px;height:72px;color:var(--norm);flex:0 0 auto}
 .checks b{font-size:46px;font-weight:300}
 .x-omt{background:#000}
-.x-omt .glow{position:absolute;width:1400px;height:1400px;right:-560px;top:-700px;border-radius:50%;background:radial-gradient(circle,#FF760D 0%,#FCB018 22%,rgba(252,176,24,.2) 46%,transparent 68%)}
+.x-omt .glow{position:absolute;width:1400px;height:1400px;right:-560px;top:-700px;border-radius:50%;background:radial-gradient(circle,#0EA5E9 0%,#2563EB 22%,rgba(37,99,235,.2) 46%,transparent 68%)}
 .x-omt .omt-k{position:absolute;left:124px;top:220px;font-size:48px;color:var(--yellow);font-weight:300}
 .x-omt h1{position:absolute;left:115px;top:310px;font-size:190px;color:#fff;font-weight:300;letter-spacing:-.03em;line-height:1}
 .x-omt .omt-l{position:absolute;left:124px;top:760px;font-size:44px;color:#ddd;font-weight:300;line-height:1.35}
@@ -520,19 +520,19 @@ body.show-notes .notes{display:block}
 </head>
 <body>
 <div class="viewport"><div class="scaler"><div class="deck">
-<section class="slide simple x-cover on-dark"><div class="glow"></div><div class="bar"><span class="plus">+</span>Концепция<span class="line"></span><span class="plus">+</span>Альянс Алтын<span class="plus">+</span></div>
-<img class="logo" src="assets/logo-dark.png" alt="Альянс Алтын">
+<section class="slide simple x-cover on-dark"><div class="glow"></div><div class="bar"><span class="plus">+</span>Концепция<span class="line"></span><span class="plus">+</span>Вахта<span class="plus">+</span></div>
+<img class="logo" src="assets/logo-dark.png" alt="Вахта">
 <h1>Вахта без хаоса.</h1>
-<p class="sub">Расселение и спортзал для лагерей «Альянс Алтын»</p><aside>«Мы сделали приложение, которое убирает хаос из вахты: расселение и спортзал».</aside></section>
+<p class="sub">Расселение и спортзал для лагерей «Вахта»</p><aside>«Мы сделали приложение, которое убирает хаос из вахты: расселение и спортзал».</aside></section>
 
-<section class="slide simple x-problem"><div class="bar"><span class="plus">+</span>Сегодня<span class="line"></span><span class="plus">+</span>Альянс Алтын<span class="plus">+</span></div>
+<section class="slide simple x-problem"><div class="bar"><span class="plus">+</span>Сегодня<span class="line"></span><span class="plus">+</span>Вахта<span class="plus">+</span></div>
 <h2>Сегодня всё — вручную.</h2>
 <div class="duo">
   <div><svg class="ic" width="120" height="120" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h26l12 12v40H14z"/><path d="M40 6v12h12"/><path d="M24 30l12 16M36 30L24 46"/></svg><b>Расселение</b><span>сверка Excel руками</span></div>
   <div><svg class="ic" width="120" height="120" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="38" r="14"/><path d="M34 28l22-10v12l-16 6"/><circle cx="24" cy="38" r="3"/></svg><b>Спортзал</b><span>записи нет вообще</span></div>
 </div><aside>«Сейчас комендант расселяет больше 500 человек вручную по Excel. А в спортзал записи нет совсем».</aside></section>
 
-<section class="slide simple x-users"><div class="bar"><span class="plus">+</span>Кто пользуется<span class="line"></span><span class="plus">+</span>Альянс Алтын<span class="plus">+</span></div>
+<section class="slide simple x-users"><div class="bar"><span class="plus">+</span>Кто пользуется<span class="line"></span><span class="plus">+</span>Вахта<span class="plus">+</span></div>
 <div class="tag-n">Пункт 1 из 5 по заданию</div>
 <h2>Три главных героя.</h2>
 <div class="trio3">
@@ -542,7 +542,7 @@ body.show-notes .notes{display:block}
 </div>
 <p class="small">А ещё: отдел кадров, админ спорта, гости — каждый видит только своё.</p><aside>«Героев три. Комендант — за компьютером. Вахтовик и инструктор — с телефона. Каждый видит только своё».</aside></section>
 
-<section class="slide simple x-steps"><div class="bar"><span class="plus">+</span>Расселение<span class="line"></span><span class="plus">+</span>Альянс Алтын<span class="plus">+</span></div>
+<section class="slide simple x-steps"><div class="bar"><span class="plus">+</span>Расселение<span class="line"></span><span class="plus">+</span>Вахта<span class="plus">+</span></div>
 <div class="tag-n">Пункт 2 из 5 по заданию</div>
 <h2>Загрузил. Проверил. Подтвердил.</h2>
 <div class="steps">
@@ -553,13 +553,13 @@ body.show-notes .notes{display:block}
   <div><span>3</span><svg class="ic" width="120" height="120" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="26"/><path d="M20 33l8 8 16-18"/></svg><b>Комендант подтвердил</b><em>одной кнопкой</em></div>
 </div><aside>«Как работает расселение. Комендант загружает Excel. Система за секунду раскладывает людей по правилам. Комендант нажимает одну кнопку».</aside></section>
 
-<section class="slide simple x-rules"><div class="bar"><span class="plus">+</span>Правила<span class="line"></span><span class="plus">+</span>Альянс Алтын<span class="plus">+</span></div>
+<section class="slide simple x-rules"><div class="bar"><span class="plus">+</span>Правила<span class="line"></span><span class="plus">+</span>Вахта<span class="plus">+</span></div>
 <div class="tag-n">Пункт 2 из 5 по заданию</div>
 <h2>6 правил. Ни одно не нарушит.</h2>
 <div class="rules6"><div><svg class="ic" width="120" height="120" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 54L32 10l26 44z"/><path d="M26 54l6-12 6 12"/></svg><b>Свой лагерь</b></div><div><svg class="ic" width="120" height="120" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="24" r="10"/><path d="M22 6v4M22 38v4M4 24h4M36 24h4"/><path d="M52 40a12 12 0 1 1-14-14 9 9 0 0 0 14 14z"/></svg><b>День и ночь — врозь</b></div><div><svg class="ic" width="120" height="120" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 46V20M6 38h52v8M58 46v-8"/><rect x="12" y="28" width="12" height="10" rx="3"/><path d="M28 38V30h24a6 6 0 0 1 6 6v2"/></svg><b>Сменщики — одна кровать</b></div><div><svg class="ic" width="120" height="120" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="24" r="14"/><path d="M32 38v20M24 50h16"/></svg><b>Женщины — этаж П3</b></div><div><svg class="ic" width="120" height="120" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24"/><path d="M15 49L49 15"/></svg><b>Ремонт — не занимать</b></div><div><svg class="ic" width="120" height="120" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="10" width="44" height="44" rx="8"/><path d="M22 24h20M22 32h20M22 40h12"/></svg><b>Нет мест — не наугад</b></div></div>
 <p class="small">Из подходящих коек система берёт лучшую: свой корпус, своя бригада, своё подразделение.</p><aside>«Шесть правил из кейса. Койку, которая нарушает хоть одно, система даже не предлагает. Из остальных берёт лучшую: свой корпус, своя бригада».</aside></section>
 
-<section class="slide simple x-short"><div class="bar"><span class="plus">+</span>Если мест нет<span class="line"></span><span class="plus">+</span>Альянс Алтын<span class="plus">+</span></div>
+<section class="slide simple x-short"><div class="bar"><span class="plus">+</span>Если мест нет<span class="line"></span><span class="plus">+</span>Вахта<span class="plus">+</span></div>
 <div class="tag-n">Пункт 2 из 5 по заданию</div>
 <h2>Мест нет? Наугад не селим.</h2>
 <div class="pend-big">
@@ -570,7 +570,7 @@ body.show-notes .notes{display:block}
 </div>
 <div class="say"><b>Система показывает,</b><br>кому не хватило места<br>и почему.<br><br><b>Комендант решает</b><br>одним кликом.</div><aside>«Если мест нет, система не селит наугад. Она показывает список: кому не хватило места и почему. Комендант решает одним кликом».</aside></section>
 
-<section class="slide simple x-wow on-dark"><div class="glow2"></div><div class="bar"><span class="plus">+</span>Результат<span class="line"></span><span class="plus">+</span>Альянс Алтын<span class="plus">+</span></div>
+<section class="slide simple x-wow on-dark"><div class="glow2"></div><div class="bar"><span class="plus">+</span>Результат<span class="line"></span><span class="plus">+</span>Вахта<span class="plus">+</span></div>
 <p class="kick">Настоящий список на вахту из кейса</p>
 <div class="trio">
   <div><b data-count="137">137</b><span>человек</span></div>
@@ -578,25 +578,25 @@ body.show-notes .notes{display:block}
   <div><b data-count="0">0</b><span>ошибок</span></div>
 </div><aside>«Мы проверили на настоящем списке из кейса. 137 человек. Одна секунда. Ноль ошибок».</aside></section>
 
-<section class="slide simple x-sport"><div class="bar"><span class="plus">+</span>Спортзал<span class="line"></span><span class="plus">+</span>Альянс Алтын<span class="plus">+</span></div>
+<section class="slide simple x-sport"><div class="bar"><span class="plus">+</span>Спортзал<span class="line"></span><span class="plus">+</span>Вахта<span class="plus">+</span></div>
 <div class="tag-n">Пункт 3 из 5 по заданию</div>
 <h2>Спортзал —<br>в 2 касания.</h2>
 <div class="say2"><svg class="ic" width="120" height="120" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M26 30V12a5 5 0 0 1 10 0v16l12 3a5 5 0 0 1 4 6l-3 15a6 6 0 0 1-6 5H30a6 6 0 0 1-5-3l-9-14a4 4 0 0 1 6-5l4 4"/></svg><p>Открыл расписание.<br>Нажал «Записаться».<br><b>Всё.</b></p></div>
 <div class="ph1 real"><img src="assets/mk-sport.jpg" alt=""></div><aside>«Запись в спортзал — два касания. Открыл расписание своего лагеря, нажал «Записаться». Если не успеваешь со смены — приложение подскажет».</aside></section>
 
-<section class="slide simple x-seats"><div class="bar"><span class="plus">+</span>Контроль мест<span class="line"></span><span class="plus">+</span>Альянс Алтын<span class="plus">+</span></div>
+<section class="slide simple x-seats"><div class="bar"><span class="plus">+</span>Контроль мест<span class="line"></span><span class="plus">+</span>Вахта<span class="plus">+</span></div>
 <div class="tag-n">Пункт 3 из 5 по заданию</div>
 <h2>3 места — 3 записи.<br><span class="or">Всегда.</span></h2>
 <div class="seats"><div class="row"><i class="st on"></i><i class="st on"></i><i class="st on"></i></div><div class="qlab">Очередь</div><div class="row"><i class="st q"></i><i class="st q"></i><i class="st q"></i><i class="st q"></i><i class="st q"></i></div></div>
 <p class="small">Даже если 50 человек нажмут одновременно. Остальные — в очередь, освободится место — узнают первыми.</p><aside>«Больше людей, чем мест, записать нельзя. Даже если 50 человек нажмут одновременно — мы это проверили. Остальные встают в очередь».</aside></section>
 
-<section class="slide simple x-mock"><div class="bar"><span class="plus">+</span>Макеты<span class="line"></span><span class="plus">+</span>Альянс Алтын<span class="plus">+</span></div>
+<section class="slide simple x-mock"><div class="bar"><span class="plus">+</span>Макеты<span class="line"></span><span class="plus">+</span>Вахта<span class="plus">+</span></div>
 <div class="tag-n">Пункт 4 из 5 по заданию</div>
 <h2>Так это выглядит.</h2>
 <div class="mk-d real"><div class="ml">Комендант · календарь занятости</div><img src="assets/mk-admin.jpg" alt=""></div>
 <div class="mk-p"><div><div class="ml">Вахтовик · пропуск</div><div class="ph-real"><img src="assets/mk-pass.jpg" alt=""></div></div></div><aside>«Так это выглядит. У коменданта — календарь коек: кто живёт, кто заезжает, что предложила система. У вахтовика — пропуск: его койка крупно и QR для КПП».</aside></section>
 
-<section class="slide simple x-proto"><div class="bar"><span class="plus">+</span>Прототип<span class="line"></span><span class="plus">+</span>Альянс Алтын<span class="plus">+</span></div>
+<section class="slide simple x-proto"><div class="bar"><span class="plus">+</span>Прототип<span class="line"></span><span class="plus">+</span>Вахта<span class="plus">+</span></div>
 <div class="tag-n">Пункт 5 из 5 по заданию</div>
 <h2>Завтра — работает.</h2>
 <div class="checks">
@@ -609,7 +609,7 @@ body.show-notes .notes{display:block}
 </div>
 <div class="d3"><img src="assets/mk-dorm.jpg" alt=""><span>Корпус в 3D на живых данных</span></div><aside>«Завтра покажем работающий прототип: загрузка Excel, расселение по правилам, схема этажа, запись в зал с телефона и отметка инструктора. Работает в сети лагеря без интернета. И бонус: корпус можно покрутить в 3D и нажать на комнату».</aside></section>
 
-<section class="slide simple x-omt on-dark"><div class="glow"></div><div class="bar"><span class="plus">+</span>И ещё одно<span class="line"></span><span class="plus">+</span>Альянс Алтын<span class="plus">+</span></div>
+<section class="slide simple x-omt on-dark"><div class="glow"></div><div class="bar"><span class="plus">+</span>И ещё одно<span class="line"></span><span class="plus">+</span>Вахта<span class="plus">+</span></div>
 <p class="omt-k">И ещё одно…</p>
 <h1>Проверьте<br>нас сами.</h1>
 <p class="omt-l">Наведите камеру: расселите людей, запишитесь в зал,<br>нажмите «все сразу» — запишутся ровно трое.</p>

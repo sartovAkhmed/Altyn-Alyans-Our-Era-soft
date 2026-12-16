@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 def _render_email(n: Notification) -> tuple[str, str]:
     payload = n.payload or {}
-    subject = payload.get("subject") or "Альянс Алтын: уведомление"
+    subject = payload.get("subject") or "Вахта: уведомление"
     body = payload.get("text") or payload.get("title_key", "")
     params = payload.get("params") or {}
     if params:

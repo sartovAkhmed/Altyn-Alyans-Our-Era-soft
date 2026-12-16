@@ -1,7 +1,8 @@
 // Base UI components built on brand tokens. Feature code should reuse these.
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react'
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/api/client'
+import { colors } from './tokens'
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   ref?: Ref<HTMLButtonElement>
@@ -34,7 +35,7 @@ export function Card({ title, children, onClick, className = '', actions }: { ti
   )
 }
 
-export function Badge({ tone, children }: { tone?: 'norm' | 'alarm' | 'yellow' | 'orange'; children: ReactNode }) {
+export function Badge({ tone, children }: { tone?: 'norm' | 'alarm' | 'primary' | 'accent'; children: ReactNode }) {
   return <span className={`badge ${tone ? `badge-${tone}` : ''}`}>{children}</span>
 }
 
@@ -158,21 +159,45 @@ export function EmptyState({ children }: { children: ReactNode }) {
   )
 }
 
-const LOGOS = {
-  onDark: new URL('./assets/logo-color-white.svg', import.meta.url).href,
-  onLight: new URL('./assets/logo-color-black.svg', import.meta.url).href,
-  onYellow: new URL('./assets/logo-mono-black.svg', import.meta.url).href,
-  gradient: new URL('./assets/logo-gradient.svg', import.meta.url).href,
+type LogoVariant = 'onDark' | 'onLight' | 'onPrimary' | 'gradient'
+
+/** Product mark: a roof over a bunk bed in a rounded square (gradient primary → accent, or plain). */
+export function LogoMark({ size = 36, mono }: { size?: number; mono?: string }) {
+  const id = useId()
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden focusable="false" style={{ display: 'block', flex: 'none' }}>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <stop stopColor={colors.primary} />
+          <stop offset="1" stopColor={colors.accent} />
+        </linearGradient>
+      </defs>
+      <rect width="40" height="40" rx="11" fill={mono ?? `url(#${id})`} />
+      <path d="M9 18.5 20 10l11 8.5" fill="none" stroke={colors.white} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 22.5h16M12 29h16M12 20.5v11M28 20.5v11" fill="none" stroke={colors.white} strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  )
 }
 
-/** Official logo only (design system assets). On yellow backgrounds the black monochrome version is used. */
-export function Logo({ variant = 'onLight', height = 36, className }: { variant?: keyof typeof LOGOS; height?: number; className?: string }) {
-  return <img src={LOGOS[variant]} alt="Альянс Алтын" height={height} style={{ height, width: 'auto', display: 'block' }} className={className} />
+/** Logo: mark + the product name «Вахта» (from i18n). onDark for dark backgrounds, onPrimary is monochrome, gradient is the mark only. */
+export function Logo({ variant = 'onLight', height = 36, className }: { variant?: LogoVariant; height?: number; className?: string }) {
+  const { t } = useTranslation('common')
+  const text = variant === 'onLight' || variant === 'onPrimary' ? colors.black : colors.white
+  // The gradient variant is the mark alone: worker headers put the product name next to it themselves.
+  if (variant === 'gradient') return <span className={className} role="img" aria-label={t('appName')} style={{ display: 'inline-flex' }}><LogoMark size={height} /></span>
+  return (
+    <span className={className} role="img" aria-label={t('appName')} style={{ display: 'inline-flex', alignItems: 'center', gap: height * 0.3, height }}>
+      <LogoMark size={height} mono={variant === 'onPrimary' ? colors.black : undefined} />
+      <span aria-hidden style={{ color: text, fontFamily: 'var(--font)', fontWeight: 500, fontSize: height * 0.6, letterSpacing: '-0.02em', lineHeight: 1 }}>
+        {t('appName')}
+      </span>
+    </span>
+  )
 }
 
 /** KPI value in Lato (design system StatCard). */
 export function StatValue({ value, unit, tone = 'default' }: { value: ReactNode; unit?: ReactNode; tone?: 'default' | 'accent' | 'norm' | 'alarm' }) {
-  const color = tone === 'accent' ? 'var(--c-orange)' : tone === 'norm' ? 'var(--c-norm)' : tone === 'alarm' ? 'var(--c-alarm)' : 'var(--c-black)'
+  const color = tone === 'accent' ? 'var(--c-accent)' : tone === 'norm' ? 'var(--c-norm)' : tone === 'alarm' ? 'var(--c-alarm)' : 'var(--c-black)'
   return (
     <span className="num-lg" style={{ color, display: 'inline-flex', alignItems: 'baseline', gap: 4 }}>
       {value}

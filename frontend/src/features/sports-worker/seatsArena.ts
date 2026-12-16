@@ -1,6 +1,6 @@
 // 3D hall for layout_template "seats": tiered rows facing a stage, one chair per seat code.
-// Chair colour is the state — white free, red taken (someone in a yellow hard hat sits there),
-// orange yours, yellow the one you picked. Plain three.js, no React: Seats3D.tsx owns it.
+// Chair colour is the state — white free, red taken (someone in a primary hard hat sits there),
+// accent yours, primary the one you picked. Plain three.js, no React: Seats3D.tsx owns it.
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
@@ -50,10 +50,10 @@ export function createSeatsArena(canvas: HTMLCanvasElement, { onPick, reduceMoti
   const lg = keep(new THREE.BufferGeometry()); lg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3))
   scene.add(new THREE.LineSegments(lg, keep(new THREE.LineBasicMaterial({ color: 0xe6e6e6 }))))
   const cg = keep(new THREE.BufferGeometry()); cg.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3))
-  scene.add(new THREE.LineSegments(cg, keep(new THREE.LineBasicMaterial({ color: 0xff760d }))))
+  scene.add(new THREE.LineSegments(cg, keep(new THREE.LineBasicMaterial({ color: 0x0ea5e9 }))))
 
   const std = (color: number, rough = 0.8, metal = 0) => keep(new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal }))
-  const M = { tier: std(0x3a3a3a, 0.95), edge: std(0xfcb018, 0.6), stage: std(0xffffff, 0.9), screen: std(0x1a1a1a, 0.3), leg: std(0x646464, 0.4, 0.6), body: std(0x333333), hat: std(0xfcb018, 0.5) }
+  const M = { tier: std(0x3a3a3a, 0.95), edge: std(0x2563eb, 0.6), stage: std(0xffffff, 0.9), screen: std(0x1a1a1a, 0.3), leg: std(0x646464, 0.4, 0.6), body: std(0x333333), hat: std(0x2563eb, 0.5) }
   const geo = { box: keep(new THREE.BoxGeometry(1, 1, 1)), cyl: keep(new THREE.CylinderGeometry(1, 1, 1, 16)), sph: keep(new THREE.SphereGeometry(1, 18, 12)) }
   const box = (m: THREE.Material, w: number, h: number, d: number, x: number, y: number, z: number, parent: THREE.Object3D) => {
     const o = new THREE.Mesh(geo.box, m); o.scale.set(w, h, d); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o
@@ -162,7 +162,7 @@ export function createSeatsArena(canvas: HTMLCanvasElement, { onPick, reduceMoti
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('pointermove', onMove)
 
-  const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(0xe22d00), mine: new THREE.Color(0xff760d), pick: new THREE.Color(0xfcb018) }
+  const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(0xe22d00), mine: new THREE.Color(0x0ea5e9), pick: new THREE.Color(0x2563eb) }
   function update(s: SeatsState) {
     state = s
     const key = `${s.cols}|${s.seats.join(',')}`

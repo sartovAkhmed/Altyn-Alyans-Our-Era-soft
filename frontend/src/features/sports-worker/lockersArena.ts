@@ -1,6 +1,6 @@
 // 3D locker room for layout_template "cards" (free visit): a bank of solid, softly lit lockers seen from the front.
-// The door colour is the state at a glance — white with a «Норма» handle free, yellow picked (the door swings open),
-// orange yours (the door stays ajar), red taken. Big numbers on white plates. The bank is laid out in tiers so the
+// The door colour is the state at a glance — white with a «Норма» handle free, primary picked (the door swings open),
+// accent yours (the door stays ajar), red taken. Big numbers on white plates. The bank is laid out in tiers so the
 // lockers are as big as possible on the current screen (phone: more tiers, fewer columns = bigger tap targets).
 // The locker number is the booking's seat code ("1".."capacity"). Plain three.js, no React: Lockers3D.tsx owns it.
 import * as THREE from 'three'
@@ -81,7 +81,7 @@ export function createLockersArena(canvas: HTMLCanvasElement, { onPick, reduceMo
   const keep = <T extends { dispose: () => void }>(x: T) => (disposables.push(x), x)
 
   const C = {
-    free: hex(colors.white), picked: hex(colors.yellow), mine: hex(colors.orange), taken: hex(colors.alarm),
+    free: hex(colors.white), picked: hex(colors.primary), mine: hex(colors.accent), taken: hex(colors.alarm),
     cabinet: hex(colors.gray200), inside: hex(colors.darkGray), plinth: hex(colors.darkGray), wall: hex(colors.gray100),
     norm: hex(colors.norm), handle: hex(colors.darkGray),
   }
@@ -288,7 +288,7 @@ export function createLockersArena(canvas: HTMLCanvasElement, { onPick, reduceMo
       L.hvv += (L.hv - L.hvv) * k
       L.open += (L.openT - L.open) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 7))
       L.flash = Math.max(0, L.flash - dt * 2.5)
-      // hover: the door lightens towards yellow and opens a crack
+      // hover: the door lightens towards primary and opens a crack
       tmp.copy(L.col).lerp(C.picked, L.kind === 'free' ? L.hvv * 0.35 : 0)
       L.doorMat.color.lerp(tmp, k)
       // a little self-light keeps the state colours clean (white stays white) under the soft light

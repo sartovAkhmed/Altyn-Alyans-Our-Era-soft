@@ -6,11 +6,11 @@ import { colors } from '@/brand/tokens'
 import { formatDate, type MapBed } from '@/features/housing-shared'
 import { BED_LOOKS, BED_STATUS, bedsInLook, countLooks, lookInRoom, type BedLook, type Building3D, type Room3D, type RoomState, type ViewMode } from './model'
 
-const STATE_TONE: Record<RoomState, 'norm' | 'alarm' | 'yellow' | 'orange' | undefined> = {
+const STATE_TONE: Record<RoomState, 'norm' | 'alarm' | 'primary' | 'accent' | undefined> = {
   free: 'norm',
-  partial: 'yellow',
+  partial: 'primary',
   full: undefined,
-  guest: 'orange',
+  guest: 'accent',
   repair: 'alarm',
 }
 
@@ -111,7 +111,7 @@ function BedRow({ bed, look, selected, onClick }: { bed: MapBed; look: BedLook; 
           <div className="muted d3-small">{bed.state === 'repair' ? t(`legend.about.${look}`) : t('noOne')}</div>
         )}
         {bed.next_stay && (
-          <div className="d3-small" style={{ color: colors.orange }}>
+          <div className="d3-small" style={{ color: colors.accent }}>
             {t('next', { name: bed.next_stay.person.full_name, date: formatDate(bed.next_stay.date_from, true) })}
           </div>
         )}
@@ -125,7 +125,7 @@ export function BuildingPanel({ model, focusFloor, onFocus }: { model: Building3
   const stats = [
     { k: 'busy', v: model.busyBeds },
     { k: 'free', v: model.freeBeds, color: colors.norm },
-    { k: 'guests', v: model.guestBeds, color: colors.orange },
+    { k: 'guests', v: model.guestBeds, color: colors.accent },
     { k: 'repair', v: model.repairBeds, color: model.repairBeds ? colors.alarm : undefined },
   ]
   return (
@@ -182,7 +182,7 @@ export function BedIcon({ look, size = 22 }: { look: BedLook; size?: number }) {
   const dashed = look === 'pending'
   return (
     <svg className="d3-bed-icon" width={size} height={size} viewBox="0 0 22 22" aria-hidden>
-      <rect x="1.5" y="1.5" width="19" height="19" rx="5" fill={fill} stroke={dashed ? colors.orange : 'none'} strokeWidth={dashed ? 1.5 : 0} strokeDasharray={dashed ? '3 2' : undefined} />
+      <rect x="1.5" y="1.5" width="19" height="19" rx="5" fill={fill} stroke={dashed ? colors.accent : 'none'} strokeWidth={dashed ? 1.5 : 0} strokeDasharray={dashed ? '3 2' : undefined} />
       <rect x="6" y="4.5" width="10" height="13" rx="2.5" fill={colors.white} opacity={look === 'repair' || look === 'broken' ? 0.35 : 0.9} />
       {look === 'broken' ? (
         <path d="M7 7l8 8M15 7l-8 8" stroke={colors.white} strokeWidth={2.2} strokeLinecap="round" />
@@ -262,7 +262,7 @@ export function Legend({ mode, model, value = null, onChange, onPickBed }: {
       {mode === 'shift' && !value && (
         <div className="d3-legend-about d3-legend-blanket">
           <span>{t('legend.blanket')}</span>
-          <span><i style={{ background: colors.yellow }} />{t('shift.DAY')}</span>
+          <span><i style={{ background: colors.primary }} />{t('shift.DAY')}</span>
           <span><i style={{ background: colors.darkGray }} />{t('shift.NIGHT')}</span>
           <span><i style={{ background: colors.lightGray }} />{t('shift.none').toLowerCase()}</span>
         </div>

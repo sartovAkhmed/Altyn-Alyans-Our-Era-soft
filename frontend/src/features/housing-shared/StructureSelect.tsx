@@ -7,7 +7,7 @@ import './housing.css'
 
 export type StructureValue = { camp: number | null; building: number | null; floor: number | null }
 
-const STORAGE_KEY = 'altyn.housing.selection'
+const STORAGE_KEY = 'vakhta.housing.selection'
 
 export function loadSavedSelection(): StructureValue {
   try {

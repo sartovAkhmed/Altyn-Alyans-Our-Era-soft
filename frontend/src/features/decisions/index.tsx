@@ -59,7 +59,7 @@ function OtherCamps({ camp, onPick }: { camp: number | null; onPick: (camp: numb
       {others.map((o) => (
         <Button key={o.camp} size="sm" variant="secondary" onClick={() => onPick(o.camp)}>
           {camps.data?.find((c) => c.id === o.camp)?.name ?? `#${o.camp}`}
-          <Badge tone="orange">{o.n}</Badge>
+          <Badge tone="accent">{o.n}</Badge>
         </Button>
       ))}
     </div>
@@ -418,7 +418,7 @@ export default function DecisionsPage() {
       <div className="dc-tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'decisions'} className={tab === 'decisions' ? 'active' : ''} onClick={() => setParams({})}>
           {t('tabs.decisions')}
-          {pending.data && <Badge tone={pending.data.length ? 'orange' : undefined}>{pending.data.length}</Badge>}
+          {pending.data && <Badge tone={pending.data.length ? 'accent' : undefined}>{pending.data.length}</Badge>}
         </button>
         <button
           role="tab"

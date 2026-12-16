@@ -34,7 +34,7 @@ function RowEditor({ row, batchId, onClose }: { row: ImportRow; batchId: number;
                 <tr key={k}>
                   <td>{k}</td>
                   {(['system', 'file'] as const).map((side) => (
-                    <td key={side} style={choices[k] === side ? { background: 'var(--c-yellow)' } : undefined}>
+                    <td key={side} style={choices[k] === side ? { background: 'var(--c-primary-soft)' } : undefined}>
                       <label className="row">
                         <input type="radio" name={`${row.id}-${k}`} checked={choices[k] === side} onChange={() => setChoices({ ...choices, [k]: side })} />
                         {formatValue(diff[k][side])}
@@ -139,7 +139,7 @@ export default function BatchReport() {
         <div className="col" style={{ gap: 16 }}>
           {campStatus.length > 0 && campStatus.some((c) => c.applied) && (
             <div className="row wrap">
-              {campStatus.map((c) => <Badge key={c.camp} tone={c.applied ? 'norm' : 'yellow'}>{c.applied ? t('appliedFor', { camp: c.camp }) : t('pendingFor', { camp: c.camp })}</Badge>)}
+              {campStatus.map((c) => <Badge key={c.camp} tone={c.applied ? 'norm' : 'primary'}>{c.applied ? t('appliedFor', { camp: c.camp }) : t('pendingFor', { camp: c.camp })}</Badge>)}
             </div>
           )}
           {b.is_repeat && <div className="alert">{b.is_identical ? t('identicalBanner') : t('repeatBanner')}</div>}
@@ -156,7 +156,7 @@ export default function BatchReport() {
           <div className="grid-cards" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
             {statCards(b.stats).map((c) => (
               <Card key={c.key}>
-                <div className="num" style={{ fontSize: 36, color: c.tone === 'alarm' ? 'var(--c-alarm)' : c.tone === 'norm' ? 'var(--c-norm)' : c.tone === 'orange' ? 'var(--c-orange)' : undefined }}>{c.value}</div>
+                <div className="num" style={{ fontSize: 36, color: c.tone === 'alarm' ? 'var(--c-alarm)' : c.tone === 'norm' ? 'var(--c-norm)' : c.tone === 'accent' ? 'var(--c-accent)' : undefined }}>{c.value}</div>
                 <div className="caps">{t(`stats.${c.key}`)}</div>
               </Card>
             ))}
@@ -200,16 +200,16 @@ export default function BatchReport() {
                             .filter((v) => v != null && v !== '')
                             .map(String)
                             .join(' · ')}
-                          {r.is_newcomer && <> <Badge tone="orange">{t('newcomer')}</Badge></>}
+                          {r.is_newcomer && <> <Badge tone="accent">{t('newcomer')}</Badge></>}
                         </td>
                         <td>
                           {r.errors.map((e, i) => (
                             <div key={i} className="text-alarm">{issueText(e)}</div>
                           ))}
                           {r.warnings.map((e, i) => (
-                            <div key={i} style={{ color: 'var(--c-orange)' }}>{issueText(e)}</div>
+                            <div key={i} style={{ color: 'var(--c-accent)' }}>{issueText(e)}</div>
                           ))}
-                          {hasDiff(r) && <Badge tone="yellow">{t('changed')}</Badge>}
+                          {hasDiff(r) && <Badge tone="primary">{t('changed')}</Badge>}
                           {!r.errors.length && !r.warnings.length && !hasDiff(r) && <Badge tone="norm">OK</Badge>}
                         </td>
                         <td>

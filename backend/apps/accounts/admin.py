@@ -11,7 +11,7 @@ class AppUserAdmin(UserAdmin):
     search_fields = ("username", "email", "first_name", "last_name", "employee__tab_number")
     raw_id_fields = ("employee", "guest_booking")
     fieldsets = UserAdmin.fieldsets + (
-        ("Altyn", {"fields": ("role", "camp", "employee", "guest_booking", "sport_camps", "language", "is_demo")}),
+        ("Vakhta", {"fields": ("role", "camp", "employee", "guest_booking", "sport_camps", "language", "is_demo")}),
     )
 
 

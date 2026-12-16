@@ -13,9 +13,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'Альянс Алтын — вахтовый лагерь',
-        short_name: 'Альянс Алтын',
-        theme_color: '#FCB018',
+        name: 'Вахта — вахтовый лагерь',
+        short_name: 'Вахта',
+        theme_color: '#2563EB',
         background_color: '#FFFFFF',
         display: 'standalone',
         start_url: '/',

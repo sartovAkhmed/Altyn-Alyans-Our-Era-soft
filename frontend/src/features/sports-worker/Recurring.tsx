@@ -44,7 +44,7 @@ export default function Recurring() {
           {WEEKDAYS.map((d) => {
             const on = days.includes(d)
             return (
-              <label key={d} style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 56, minWidth: 72, padding: '0 12px', borderRadius: 'var(--r-md)', border: `2px solid ${on ? 'var(--c-orange)' : 'var(--c-light)'}`, background: on ? 'var(--c-orange)' : 'var(--c-white)', color: on ? 'var(--c-white)' : 'var(--c-black)', cursor: 'pointer' }}>
+              <label key={d} style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 56, minWidth: 72, padding: '0 12px', borderRadius: 'var(--r-md)', border: `2px solid ${on ? 'var(--c-accent)' : 'var(--c-light)'}`, background: on ? 'var(--c-accent)' : 'var(--c-white)', color: on ? 'var(--c-white)' : 'var(--c-black)', cursor: 'pointer' }}>
                 <input type="checkbox" checked={on} style={{ width: 22, height: 22 }} onChange={() => setDays(on ? days.filter((x) => x !== d) : [...days, d])} />
                 {weekdayName(d, i18n.language)}
               </label>

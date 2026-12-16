@@ -157,7 +157,7 @@ export default function Tree() {
                     <h2>{building.code}{label(building) && <span> · {label(building)}</span>}</h2>
                     <div className="st-detail-tags">
                       <span className="muted">{(() => { const s2 = stats.perBuilding.get(building.id); return t('bMeta', { floors: s2?.floors ?? 0, rooms: s2?.rooms ?? 0, beds: s2?.beds ?? 0 }) })()}</span>
-                      {building.is_guest_default && <Badge tone="orange">{t('guestDefault')}</Badge>}
+                      {building.is_guest_default && <Badge tone="accent">{t('guestDefault')}</Badge>}
                       {!!stats.perBuilding.get(building.id)?.repair && <Badge tone="alarm">{t('repairN', { count: stats.perBuilding.get(building.id)!.repair })}</Badge>}
                     </div>
                   </div>
@@ -189,7 +189,7 @@ export default function Tree() {
                     <div className="st-floor-edit-head">
                       <div className="grow">
                         <div className="caps">{t('floorPlanOf')}</div>
-                        <h3>{t('floorN', { n: focusFloor.number })}{focusFloor.is_female && <Badge tone="yellow">{t('female')}</Badge>}</h3>
+                        <h3>{t('floorN', { n: focusFloor.number })}{focusFloor.is_female && <Badge tone="primary">{t('female')}</Badge>}</h3>
                       </div>
                       <Button size="sm" variant="ghost" onClick={() => setEditing({ resource: 'floors', id: focusFloor.id, initial: { ...focusFloor }, fields: fFloor, title: t('editFloor', { n: focusFloor.number }) })}>{t('edit')}</Button>
                       <Button size="sm" variant="ghost" onClick={() => void del('floors', focusFloor.id, t('whatFloor', { n: focusFloor.number }), () => setFocusFloor(null))}>{t('common:delete')}</Button>
@@ -287,7 +287,7 @@ function FloorRow({ f, rooms, onOpen, onFocus, onEdit, onDelete, onAddRoom }: { 
       <div className="st-floor-main">
         <div className="st-floor-head">
           <span className="st-floor-meta">{t('fMeta', { rooms: rooms.length, beds })}</span>
-          {f.is_female && <Badge tone="yellow">{t('female')}</Badge>}
+          {f.is_female && <Badge tone="primary">{t('female')}</Badge>}
           <span className="grow" />
           <button type="button" className="st-link" onClick={onFocus}>{t('openPlan')}</button>
           <button type="button" className="st-link" onClick={onEdit}>{t('edit')}</button>

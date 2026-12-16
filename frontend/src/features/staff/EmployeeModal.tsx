@@ -30,7 +30,7 @@ export function EmployeeModal({ employee, onClose }: { employee: Employee | null
       {employee && !employee.is_active && <div className="alert alert-alarm" style={{ marginBottom: 12 }}>{t('inactive')}</div>}
       {over.length > 0 && (
         <div className="row wrap" style={{ marginBottom: 12 }}>
-          <Badge tone="yellow">{t('manualOverrides')}</Badge>
+          <Badge tone="primary">{t('manualOverrides')}</Badge>
           {over.map((k) => <Badge key={k}>{k}</Badge>)}
         </div>
       )}

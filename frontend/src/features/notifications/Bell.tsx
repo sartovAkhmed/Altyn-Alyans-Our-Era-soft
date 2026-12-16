@@ -33,7 +33,7 @@ export default function Bell() {
           <path d="M13.7 21a2 2 0 0 1-3.4 0" />
         </svg>
         {items.length > 0 && (
-          <span className="badge badge-orange" style={{ position: 'absolute', top: -4, right: -4 }}>
+          <span className="badge badge-accent" style={{ position: 'absolute', top: -4, right: -4 }}>
             {items.length > 99 ? '99+' : items.length}
           </span>
         )}

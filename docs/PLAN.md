@@ -61,7 +61,7 @@
 │   │   └── i18n/            # ru.json, en.json, ky.json
 │   └── public/
 ├── data/materials/          # case data (CSV, Excel shift lists)
-├── docs/                    # SPEC, RULES, PLAN, DATA, case.pdf, brandbook
+├── docs/                    # SPEC, RULES, PLAN, DATA, case.pdf
 ├── docker-compose.yml
 ├── .env.example
 └── README.md

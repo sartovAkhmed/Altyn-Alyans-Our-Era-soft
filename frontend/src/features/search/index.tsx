@@ -71,7 +71,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
           <span className="sp-main">{p.full_name}</span>
           <span className="sp-meta">
             {p.tab_number && <span>{p.tab_number}</span>}
-            {p.type === 'guest' && <Badge tone="orange">{t('housing:person.guest')}</Badge>}
+            {p.type === 'guest' && <Badge tone="accent">{t('housing:person.guest')}</Badge>}
             {p.department && <span>{p.department}</span>}
             <ShiftMark shift={p.shift} />
             <span className="hs-code-badge">{p.bed_code || t('housing:person.noBed')}</span>

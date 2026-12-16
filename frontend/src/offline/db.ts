@@ -27,7 +27,7 @@ interface OfflineDB extends DBSchema {
 let dbPromise: Promise<IDBPDatabase<OfflineDB>> | null = null
 
 export function getDb() {
-  dbPromise ??= openDB<OfflineDB>('altyn-offline', 1, {
+  dbPromise ??= openDB<OfflineDB>('vakhta-offline', 1, {
     upgrade(db) {
       db.createObjectStore('cache', { keyPath: 'key' })
       db.createObjectStore('queue', { keyPath: 'client_id' })

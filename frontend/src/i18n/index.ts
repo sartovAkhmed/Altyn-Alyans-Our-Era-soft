@@ -18,7 +18,7 @@ for (const [path, mod] of Object.entries(modules)) {
   resources[lang][ns] = mod.default
 }
 
-const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('altyn.lang') : null
+const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('vakhta.lang') : null
 
 void i18n.use(initReactI18next).init({
   resources,
@@ -31,7 +31,7 @@ void i18n.use(initReactI18next).init({
 })
 
 export function setLanguage(lang: Lang) {
-  localStorage.setItem('altyn.lang', lang)
+  localStorage.setItem('vakhta.lang', lang)
   void i18n.changeLanguage(lang)
   document.documentElement.lang = lang
 }

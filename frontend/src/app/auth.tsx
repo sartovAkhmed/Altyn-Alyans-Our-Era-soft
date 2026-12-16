@@ -30,7 +30,7 @@ type AuthCtx = {
 
 const Ctx = createContext<AuthCtx | null>(null)
 
-const OFFLINE_ME_KEY = 'altyn.me'
+const OFFLINE_ME_KEY = 'vakhta.me'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient()

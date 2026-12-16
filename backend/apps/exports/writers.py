@@ -49,7 +49,7 @@ def write_xlsx(headers: list[str], rows: list[list], title: str) -> bytes:
     ws.append(headers)
     for cell in ws[1]:
         cell.font = Font(bold=True)
-        cell.fill = PatternFill("solid", fgColor="FCB018")
+        cell.fill = PatternFill("solid", fgColor="DBEAFE")
     for row in rows:
         ws.append([v if isinstance(v, (int, float, date)) and not isinstance(v, bool) else _text(v) for v in row])
     for i, header in enumerate(headers, start=1):
@@ -103,7 +103,7 @@ def write_pdf(headers: list[str], rows: list[list], title: str) -> bytes:
                                                        for v in row] for row in rows]
     table = Table(data, repeatRows=1)
     table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#FCB018")),
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#DBEAFE")),
         ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#A7A7A7")),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]))

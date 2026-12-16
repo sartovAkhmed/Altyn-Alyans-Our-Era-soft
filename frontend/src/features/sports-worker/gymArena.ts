@@ -1,6 +1,6 @@
 // 3D gym for layout_template "gym": every machine stands on its own mat. The mat colour is the
-// state — white free, red taken (someone in a yellow hard hat is training), orange yours,
-// yellow the one you picked. The model comes from the machine kind chosen by the admin. Plain three.js, no React: Gym3D.tsx owns it.
+// state — white free, red taken (someone in a primary hard hat is training), accent yours,
+// primary the one you picked. The model comes from the machine kind chosen by the admin. Plain three.js, no React: Gym3D.tsx owns it.
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { MachineKind } from './types'
@@ -36,7 +36,7 @@ export function createGymArena(canvas: HTMLCanvasElement, { onPick, reduceMotion
   sun.shadow.bias = -0.0005
   scene.add(sun)
 
-  // white sheet with a light grid and orange crosses, as in the team arena
+  // white sheet with a light grid and accent crosses, as in the team arena
   const ground = new THREE.Mesh(keep(new THREE.PlaneGeometry(140, 140)), keep(new THREE.MeshBasicMaterial({ color: 0xfafafa })))
   ground.rotation.x = -Math.PI / 2
   scene.add(ground)
@@ -46,10 +46,10 @@ export function createGymArena(canvas: HTMLCanvasElement, { onPick, reduceMotion
   const lg = keep(new THREE.BufferGeometry()); lg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3))
   scene.add(new THREE.LineSegments(lg, keep(new THREE.LineBasicMaterial({ color: 0xe6e6e6 }))))
   const cg = keep(new THREE.BufferGeometry()); cg.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3))
-  scene.add(new THREE.LineSegments(cg, keep(new THREE.LineBasicMaterial({ color: 0xff760d }))))
+  scene.add(new THREE.LineSegments(cg, keep(new THREE.LineBasicMaterial({ color: 0x0ea5e9 }))))
 
   const mat = (color: number, rough = 0.7, metal = 0) => keep(new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal }))
-  const M = { frame: mat(0x333333, 0.5, 0.3), pad: mat(0x1a1a1a, 0.9), steel: mat(0xa7a7a7, 0.35, 0.8), plate: mat(0x111111, 0.6, 0.2), floor: mat(0x3a3a3a, 0.95), wall: mat(0xffffff, 0.9), mirror: mat(0xdfe3e6, 0.15, 0.6), body: mat(0x333333, 0.8), hat: mat(0xfcb018, 0.5) }
+  const M = { frame: mat(0x333333, 0.5, 0.3), pad: mat(0x1a1a1a, 0.9), steel: mat(0xa7a7a7, 0.35, 0.8), plate: mat(0x111111, 0.6, 0.2), floor: mat(0x3a3a3a, 0.95), wall: mat(0xffffff, 0.9), mirror: mat(0xdfe3e6, 0.15, 0.6), body: mat(0x333333, 0.8), hat: mat(0x2563eb, 0.5) }
   const geo = { box: keep(new THREE.BoxGeometry(1, 1, 1)), cyl: keep(new THREE.CylinderGeometry(1, 1, 1, 20)), sph: keep(new THREE.SphereGeometry(1, 20, 14)) }
   const box = (m: THREE.Material, w: number, h: number, d: number, x: number, y: number, z: number, parent: THREE.Object3D) => {
     const o = new THREE.Mesh(geo.box, m); o.scale.set(w, h, d); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o
@@ -139,7 +139,7 @@ export function createGymArena(canvas: HTMLCanvasElement, { onPick, reduceMotion
     const text = s.name.length > 22 ? s.name.slice(0, 21) + '…' : s.name
     g.font = '600 40px Onest, system-ui, sans-serif'; g.textBaseline = 'middle'
     const w = Math.min(492, g.measureText(text).width + 48), x0 = (512 - w) / 2
-    g.fillStyle = sel ? '#FF760D' : busy ? 'rgba(255,255,255,.75)' : '#ffffff'; g.beginPath(); g.roundRect(x0, 16, w, 80, 40); g.fill()
+    g.fillStyle = sel ? '#0EA5E9' : busy ? 'rgba(255,255,255,.75)' : '#ffffff'; g.beginPath(); g.roundRect(x0, 16, w, 80, 40); g.fill()
     if (!sel) { g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 2; g.stroke() }
     g.fillStyle = sel ? '#fff' : busy ? '#8a8a8a' : '#111'; g.textAlign = 'center'; g.fillText(text, 256, 58)
     s.labT.needsUpdate = true
@@ -196,7 +196,7 @@ export function createGymArena(canvas: HTMLCanvasElement, { onPick, reduceMotion
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('pointermove', onMove)
 
-  const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(0xe22d00), mine: new THREE.Color(0xff760d), pick: new THREE.Color(0xfcb018) }
+  const C = { free: new THREE.Color(0xffffff), busy: new THREE.Color(0xe22d00), mine: new THREE.Color(0x0ea5e9), pick: new THREE.Color(0x2563eb) }
   function update(s: GymState) {
     state = s
     const key = s.machines.map((m) => `${m.code}:${m.name}:${m.kind}`).join('|')

@@ -45,7 +45,7 @@ function Problem({ error }: { error: unknown }) {
   return <ErrorBox error={error} />
 }
 
-/** What the action will do, line by line: green — fine, orange — a consequence, red — not allowed (with the rule). */
+/** What the action will do, line by line: green — fine, accent — a consequence, red — not allowed (with the rule). */
 export function ChecksView({ checks }: { checks: Check[] }) {
   const { t } = useTranslation('dorm3d')
   return (

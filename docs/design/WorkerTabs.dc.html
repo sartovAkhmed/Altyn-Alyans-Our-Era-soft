@@ -22,7 +22,7 @@
 class Component extends DCLogic {
   renderVals() {
     const i = Number(this.props.tab ?? 0);
-    return { tabs: ['Пропуск','Спорт','Профиль'].map((label, k) => ({ label, color: k === i ? '#000000' : '#A7A7A7', bg: k === i ? '#FCB018' : 'transparent', p0: k === 0, i1: k === 1, i2: k === 2 })) };
+    return { tabs: ['Пропуск','Спорт','Профиль'].map((label, k) => ({ label, color: k === i ? '#000000' : '#A7A7A7', bg: k === i ? '#2563EB' : 'transparent', p0: k === 0, i1: k === 1, i2: k === 2 })) };
   }
 }
 </script>

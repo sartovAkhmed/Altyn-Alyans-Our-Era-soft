@@ -1,8 +1,8 @@
-// Brand tokens from the official «Альянс Алтын» design system (colors_and_type.css, Гайдлайн §01).
+// Design tokens of «Вахта»: blue primary and sky accent, neutral grays, «Норма» and «Авария» state colors.
 // Never invent new colors: base palette + the design system's derived state/surface tints only.
 export const colors = {
-  yellow: '#FCB018', // primary
-  orange: '#FF760D', // accent only
+  primary: '#2563EB', // primary
+  accent: '#0EA5E9', // accent only
   white: '#FFFFFF',
   black: '#000000',
   darkGray: '#333333',
@@ -11,10 +11,10 @@ export const colors = {
   norm: '#00948D', // «Норма» - allowed / success
   alarm: '#E22D00', // «Авария» - error / forbidden
   // Derived tokens from the design system (states and surfaces).
-  yellowHover: '#F0990F',
-  yellowPress: '#F08811',
-  yellowSoft: '#FFECC5',
-  orangeHover: '#EE5306',
+  primaryHover: '#1D4ED8',
+  primaryPress: '#1E40AF',
+  primarySoft: '#DBEAFE',
+  accentHover: '#0284C7',
   inverted: '#262626', // dark buttons
   invertedHover: '#010101',
   controls: '#222222', // active tab / dark controls
@@ -31,9 +31,9 @@ export const colors = {
 export const bedColors = {
   free: { fill: colors.bedFree, stroke: colors.lightGray },
   occupied: { fill: colors.darkGray, stroke: colors.darkGray },
-  partnerAway: { fill: colors.yellow, stroke: colors.yellow },
-  guest: { fill: colors.white, stroke: colors.orange },
-  selected: { fill: colors.orange, stroke: colors.orange },
+  partnerAway: { fill: colors.primary, stroke: colors.primary },
+  guest: { fill: colors.white, stroke: colors.accent },
+  selected: { fill: colors.accent, stroke: colors.accent },
   repair: { fill: colors.alarm, stroke: colors.alarm },
 } as const
 
@@ -55,15 +55,15 @@ export const space = { xs: '4px', sm: '8px', md: '16px', lg: '24px', xl: '32px',
 export const worker = { fontSize: '18px', buttonHeight: '56px' } as const
 export const controlHeight = '52px'
 
-/** Writes tokens to CSS custom properties so CSS files use var(--c-yellow) etc. */
+/** Writes tokens to CSS custom properties so CSS files use var(--c-primary) etc. */
 export function applyTokensToCss(root: HTMLElement = document.documentElement) {
   const set = (k: string, v: string) => root.style.setProperty(k, v)
-  set('--c-yellow', colors.yellow)
-  set('--c-yellow-hover', colors.yellowHover)
-  set('--c-yellow-press', colors.yellowPress)
-  set('--c-yellow-soft', colors.yellowSoft)
-  set('--c-orange', colors.orange)
-  set('--c-orange-hover', colors.orangeHover)
+  set('--c-primary', colors.primary)
+  set('--c-primary-hover', colors.primaryHover)
+  set('--c-primary-press', colors.primaryPress)
+  set('--c-primary-soft', colors.primarySoft)
+  set('--c-accent', colors.accent)
+  set('--c-accent-hover', colors.accentHover)
   set('--c-white', colors.white)
   set('--c-black', colors.black)
   set('--c-dark', colors.darkGray)

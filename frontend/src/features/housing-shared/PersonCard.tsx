@@ -21,7 +21,7 @@ export function PersonCard({ person, compact = false }: { person: Person; compac
     <div className="hs-person">
       <div className="row">
         <span className="hs-person-name">{person.full_name}</span>
-        {person.type === 'guest' && <Badge tone="orange">{t('person.guest')}</Badge>}
+        {person.type === 'guest' && <Badge tone="accent">{t('person.guest')}</Badge>}
       </div>
       <div className="hs-person-meta">
         {person.tab_number && (

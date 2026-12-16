@@ -24,7 +24,7 @@ function DraggableRoom({ room, placed, onOpen }: { room: Room; placed: PlacedRoo
         transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
         background: room.status === 'repair' ? colors.alarm : colors.white,
         color: room.status === 'repair' ? colors.white : colors.black,
-        border: `2px solid ${isDragging ? colors.orange : colors.darkGray}`,
+        border: `2px solid ${isDragging ? colors.accent : colors.darkGray}`,
         borderRadius: 8,
         padding: 6,
         cursor: 'grab',

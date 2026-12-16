@@ -80,7 +80,7 @@ export default function ImportList() {
               {list.data.map((b) => (
                 <tr key={b.id}>
                   <td>
-                    <Link className="imp-name" to={`/imports/${b.id}`}><span className="imp-xls" aria-hidden>XLSX</span>{b.file_name}</Link> {b.is_repeat && <Badge tone="yellow">{t('repeat')}</Badge>}
+                    <Link className="imp-name" to={`/imports/${b.id}`}><span className="imp-xls" aria-hidden>XLSX</span>{b.file_name}</Link> {b.is_repeat && <Badge tone="primary">{t('repeat')}</Badge>}
                   </td>
                   <td>{b.shift_date ?? '—'}</td>
                   <td>{new Date(b.uploaded_at).toLocaleString()}</td>

@@ -5,7 +5,7 @@
 .sp-list { overflow: auto; padding: 8px; }
 .sp-group { padding: 8px 8px 4px; }
 .sp-hit { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: var(--r-md); cursor: pointer; }
-.sp-hit.active { background: var(--c-yellow); }
+.sp-hit.active { background: var(--c-primary-soft); }
 .sp-main { font-weight: 500; }
 .sp-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--c-dark); align-items: center; }
 .sp-empty { padding: 16px; color: var(--c-gray); text-align: center; }

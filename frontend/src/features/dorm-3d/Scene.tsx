@@ -137,8 +137,8 @@ function mat(color: string, o: { rough?: number; metal?: number; opacity?: numbe
 
 const M = {
   wall: () => mat(colors.white, { rough: 0.92 }),
-  wallHover: () => mat(colors.yellowSoft, { rough: 0.9 }),
-  wallGold: () => mat(colors.yellow, { rough: 0.35, metal: 0.15, opacity: 0.72, emissive: colors.orange, ei: 0.35 }),
+  wallHover: () => mat(colors.primarySoft, { rough: 0.9 }),
+  wallGold: () => mat(colors.primary, { rough: 0.35, metal: 0.15, opacity: 0.72, emissive: colors.accent, ei: 0.35 }),
   floor: () => mat(colors.gray300, { rough: 0.95 }),
   floorRepair: () => mat(colors.alarm, { rough: 0.9 }),
   corridor: () => mat(colors.gray200, { rough: 0.95 }),
@@ -154,7 +154,7 @@ const M = {
   lockerLine: () => mat(colors.gray, { rough: 0.6 }),
   nightstand: () => mat(colors.gray, { rough: 0.7 }),
   rug: () => mat(colors.gray400, { rough: 1 }),
-  skin: () => mat(tint(colors.orange, 0.3), { rough: 0.8 }),
+  skin: () => mat(tint(colors.accent, 0.3), { rough: 0.8 }),
   hair: () => mat(colors.darkGray, { rough: 0.9 }),
   shirt: () => mat(colors.white, { rough: 0.9 }),
 }
@@ -163,9 +163,9 @@ const M = {
 const tint = (c: string, k: number) => '#' + new THREE.Color(colors.white).lerp(new THREE.Color(c), k).getHexString()
 const ROOM_FLOOR: Record<Room3D['state'], () => THREE.Material> = {
   free: () => mat(tint(colors.norm, 0.42), { rough: 0.95 }),
-  partial: () => mat(tint(colors.yellow, 0.5), { rough: 0.95 }),
+  partial: () => mat(tint(colors.primary, 0.5), { rough: 0.95 }),
   full: () => mat(colors.gray300, { rough: 0.95 }),
-  guest: () => mat(tint(colors.orange, 0.45), { rough: 0.95 }),
+  guest: () => mat(tint(colors.accent, 0.45), { rough: 0.95 }),
   repair: () => mat(colors.alarm, { rough: 0.9 }),
 }
 
@@ -255,7 +255,7 @@ export const DormScene = forwardRef<SceneHandle, Props>(function DormScene(props
         shadow-bias={-0.0005}
         shadow-normalBias={0.02}
       />
-      <directionalLight position={[6, 3, -6]} intensity={0.3} color={colors.yellowSoft} />
+      <directionalLight position={[6, 3, -6]} intensity={0.3} color={colors.primarySoft} />
 
       <ContactShadows position={[0, -0.004, 0]} frames={1} opacity={0.3} scale={model.width * 1.6} blur={2.6} far={5} />
 
@@ -434,7 +434,7 @@ function LookFlyer({ controls, model, look, exploded, busy, onLeave }: { control
   return null
 }
 
-/** Brand modular grid: thin light lines, orange «+» marks every 2 cells. */
+/** Brand modular grid: thin light lines, accent «+» marks every 2 cells. */
 function BrandGrid({ size }: { size: number }) {
   const half = Math.ceil(size / 2)
   const lines = useMemo(() => {
@@ -462,7 +462,7 @@ function BrandGrid({ size }: { size: number }) {
         <lineBasicMaterial color={colors.gray200} />
       </lineSegments>
       <lineSegments geometry={crosses} position={[0, 0.002, 0]}>
-        <lineBasicMaterial color={colors.orange} />
+        <lineBasicMaterial color={colors.accent} />
       </lineSegments>
     </group>
   )
@@ -557,7 +557,7 @@ function FloorGroup({ floor, targetY, ghost, focusRoom, pins, ...p }: FloorProps
       {floor.isFemale && (
         <Line
           points={[[-hw + 0.03, 0.002, -hd + 0.03], [hw - 0.03, 0.002, -hd + 0.03], [hw - 0.03, 0.002, hd - 0.03], [-hw + 0.03, 0.002, hd - 0.03], [-hw + 0.03, 0.002, -hd + 0.03]]}
-          color={colors.orange}
+          color={colors.accent}
           lineWidth={1.5}
         />
       )}
@@ -610,8 +610,8 @@ function FloorTag({ text, hw, hd, tone, onPick }: { text: string; hw: number; hd
   const size = 0.5
   const w = text.length * size * 0.56 + size * 1.8
   const h = size * 1.9
-  const bg = hover && onPick ? colors.yellow : tone === 'female' ? colors.orange : tone === 'ghost' ? colors.gray200 : colors.black
-  const fg = hover && onPick ? colors.black : tone === 'ghost' ? colors.darkGray : colors.white
+  const bg = hover && onPick ? colors.primary : tone === 'female' ? colors.accent : tone === 'ghost' ? colors.gray200 : colors.black
+  const fg = hover && onPick ? colors.white : tone === 'ghost' ? colors.darkGray : colors.white
   return (
     <group ref={anchor}>
       <Billboard>
@@ -718,7 +718,7 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selected
 
   return (
     <group position={[r.x, 0, r.z]} onClick={click} onDoubleClick={(e) => e.stopPropagation()} onPointerOver={over} onPointerOut={out}>
-      {roomPin && <Pin color={colors.orange} />}
+      {roomPin && <Pin color={colors.accent} />}
       {/* Floor */}
       <Block p={[0, 0.006, 0]} s={[W, 0.012, D]} m={repair ? M.floorRepair() : highlight || picking ? M.floor() : ROOM_FLOOR[r.state]()} />
 
@@ -754,20 +754,20 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selected
         <Block p={[doorW - 0.025, doorH * 0.5, 0.008 * o]} s={[0.006, 0.02, 0.006]} m={M.frame()} />
       </group>}
 
-      {/* Selected room: brand yellow line along the wall tops */}
+      {/* Selected room: brand primary line along the wall tops */}
       {selected && !cutaway && (
         <Line
           points={[[-W / 2, capY, -D / 2], [W / 2, capY, -D / 2], [W / 2, capY, D / 2], [-W / 2, capY, D / 2], [-W / 2, capY, -D / 2]]}
-          color={colors.yellow}
+          color={colors.primary}
           lineWidth={3}
         />
       )}
-      {/* Close-up: brand yellow edge along the cut walls */}
+      {/* Close-up: brand primary edge along the cut walls */}
       {cutaway && (
         <Line
           points={[[-W / 2, cutH + 0.005, corrZ], [W / 2, cutH + 0.005, corrZ]].map(([x, y, z]) => [x, y, z] as [number, number, number]).concat([[nearX * (W / 2 - WALL / 2), cutH + 0.005, corrZ], [nearX * (W / 2 - WALL / 2), cutH + 0.005, outerZ]])}
           segments
-          color={colors.yellow}
+          color={colors.primary}
           lineWidth={3}
         />
       )}
@@ -783,7 +783,7 @@ const RoomModel = memo(function RoomModel({ r, mode, selected, cutaway, selected
         fontSize={0.095}
         anchorX="center"
         anchorY="middle"
-        color={selected ? colors.orange : hover ? colors.black : colors.darkGray}
+        color={selected ? colors.accent : hover ? colors.black : colors.darkGray}
       >
         {shortCode(r.room.code)}
       </Label>
@@ -873,19 +873,19 @@ function Locker({ l, facing }: { l: Placed; facing: 1 | -1 }) {
 
 function blanketColor(bed: MapBed, mode: ViewMode): string | null {
   if (bed.state === 'free' || bed.state === 'repair') return null
-  if (bed.state === 'guest') return colors.orange
+  if (bed.state === 'guest') return colors.accent
   if (mode === 'shift') {
     const shift = bed.stay?.person.shift ?? bed.partners[0]?.shift
-    return shift === 'DAY' ? colors.yellow : shift === 'NIGHT' ? colors.darkGray : colors.lightGray
+    return shift === 'DAY' ? colors.primary : shift === 'NIGHT' ? colors.darkGray : colors.lightGray
   }
-  if (bed.state === 'partner_away') return colors.yellow
+  if (bed.state === 'partner_away') return colors.primary
   // Occupied: every sleeper gets their own blanket from the brand palette, so a room reads as lived-in;
   // the state itself stays on the plate under the bed.
   return BLANKETS[bed.id % BLANKETS.length]
 }
 
-// No «Норма» green (free beds), orange (guests) or yellow (owner away on shift): a blanket never mimics a state.
-const BLANKETS = [colors.gray, colors.darkGray, colors.yellowSoft, colors.lightGray]
+// No «Норма» green (free beds), accent (guests) or primary (owner away on shift): a blanket never mimics a state.
+const BLANKETS = [colors.gray, colors.darkGray, colors.primarySoft, colors.lightGray]
 /** How high a hovered bed rises. */
 const LIFT = 0.035
 
@@ -944,13 +944,13 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
     >
       {/* Status plate under the bed: the state is readable from any distance. */}
       <mesh geometry={rounded(w + 0.06, 0.006, l + 0.06, 0.003)} material={mat(status, { rough: 0.7 })} position={[0, 0.003, 0]} receiveShadow />
-      {(selected || mine) && <Beacon w={w} l={l} mine={mine} color={mine ? colors.orange : colors.yellow} />}
-      {selected && overview && <Pin color={colors.orange} />}
+      {(selected || mine) && <Beacon w={w} l={l} mine={mine} color={mine ? colors.accent : colors.primary} />}
+      {selected && overview && <Pin color={colors.accent} />}
       {lit && (
         <>
           <Line points={[[-hw - 0.04, 0.009, -l / 2 - 0.04], [hw + 0.04, 0.009, -l / 2 - 0.04], [hw + 0.04, 0.009, l / 2 + 0.04], [-hw - 0.04, 0.009, l / 2 + 0.04], [-hw - 0.04, 0.009, -l / 2 - 0.04]]} color={colors.black} lineWidth={2} />
-          {pin && !selected && !mine && <Beacon w={w} l={l} color={look === 'pending' ? colors.orange : status} />}
-          {pin && <Pin color={look === 'pending' ? colors.orange : status} />}
+          {pin && !selected && !mine && <Beacon w={w} l={l} color={look === 'pending' ? colors.accent : status} />}
+          {pin && <Pin color={look === 'pending' ? colors.accent : status} />}
         </>
       )}
       {markers && !tag && !hover && !dim && !selected && !mine && !(lit && pin) && (pick ? allowed : MARKED_LOOKS.includes(look)) && <StatusMarker look={pick ? 'free' : look} />}
@@ -958,7 +958,7 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
       {hover && (
         <Line
           points={[[-hw - 0.05, 0.01, -l / 2 - 0.05], [hw + 0.05, 0.01, -l / 2 - 0.05], [hw + 0.05, 0.01, l / 2 + 0.05], [-hw - 0.05, 0.01, l / 2 + 0.05], [-hw - 0.05, 0.01, -l / 2 - 0.05]]}
-          color={colors.orange}
+          color={colors.accent}
           lineWidth={3}
         />
       )}
@@ -1029,7 +1029,7 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
         </>
       )}
 
-      {/* Guests: orange outline around the bed. Proposed stay: dashed orange outline. */}
+      {/* Guests: accent outline around the bed. Proposed stay: dashed accent outline. */}
       {proposed && !guest && (
         <Line
           points={[
@@ -1039,7 +1039,7 @@ function Bed({ s, mode, repair, selected, mine, highlight, pin, tag, onClick }: 
             [-hw - 0.02, y0, l / 2 + 0.02],
             [-hw - 0.02, y0, -l / 2 - 0.02],
           ]}
-          color={colors.orange}
+          color={colors.accent}
           lineWidth={2}
           dashed
           dashSize={0.03}
@@ -1110,7 +1110,7 @@ function Beacon({ w, l, mine = false, color }: { w: number; l: number; mine?: bo
       {mine && (
         <mesh position={[0, 0.42, 0]} rotation-x={Math.PI}>
           <coneGeometry args={[0.035, 0.07, 24]} />
-          <meshStandardMaterial color={colors.orange} emissive={colors.orange} emissiveIntensity={0.4} />
+          <meshStandardMaterial color={colors.accent} emissive={colors.accent} emissiveIntensity={0.4} />
         </mesh>
       )}
     </group>
@@ -1161,7 +1161,7 @@ function BedTag({ text, dot, mine, selected }: { text: string; dot: string; mine
   const size = (mine ? 0.05 : 0.04) * useContext(TagScale)
   const w = text.length * size * 0.56 + size * 2.4
   const h = size * 1.9
-  const bg = mine ? colors.orange : selected ? colors.black : colors.white
+  const bg = mine ? colors.accent : selected ? colors.black : colors.white
   const fg = mine || selected ? colors.white : colors.black
   return (
     <Billboard position={[0, 0.36, 0]}>

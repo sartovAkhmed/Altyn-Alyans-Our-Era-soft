@@ -76,9 +76,9 @@ export default function MyBed() {
         {stay ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span className="caps" style={{ color: 'var(--c-light)', letterSpacing: '0.08em' }}>{t('bed.bed')}</span>
-            <span style={{ fontSize: 54, fontWeight: 300, lineHeight: 1, color: 'var(--c-yellow)', whiteSpace: 'nowrap' }}>{stay.bed.code}</span>
+            <span style={{ fontSize: 54, fontWeight: 300, lineHeight: 1, color: 'var(--c-primary)', whiteSpace: 'nowrap' }}>{stay.bed.code}</span>
             <span style={{ fontSize: 18 }}>{t('pass.building')} {stay.bed.building_code} · {t('pass.room')} {stay.bed.room_code}</span>
-            {stay.status === 'proposed' && <span style={{ color: 'var(--c-orange)', fontSize: 16 }}>{t('bed.proposed')}</span>}
+            {stay.status === 'proposed' && <span style={{ color: 'var(--c-accent)', fontSize: 16 }}>{t('bed.proposed')}</span>}
           </div>
         ) : (
           <div className="sub">{t('bed.none')}</div>

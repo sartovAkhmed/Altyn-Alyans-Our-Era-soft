@@ -26,7 +26,7 @@ const webglOk = () => {
   }
 }
 
-/** "Cards" sessions (free visit) as a row of numbered lockers: red taken, orange yours, yellow picked; tap a free one to pick it. */
+/** "Cards" sessions (free visit) as a row of numbered lockers: red taken, accent yours, primary picked; tap a free one to pick it. */
 export function Lockers3D({ capacity, booked, taken, mine = null, value = null, time, onPick, overlay, tall }: Props) {
   const { t } = useTranslation('worker')
   const ref = useRef<HTMLCanvasElement>(null)

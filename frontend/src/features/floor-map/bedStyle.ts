@@ -47,7 +47,7 @@ export function bedVisual(bed: Pick<MapBed, 'state' | 'stay'>, ctx: BedContext =
     legendKey: bed.state,
   }
   // Proposed stays: dashed outline that contrasts with the fill.
-  if (v.dashed) v.stroke = bed.state === 'occupied' ? colors.lightGray : bed.state === 'guest' ? colors.orange : colors.darkGray
+  if (v.dashed) v.stroke = bed.state === 'occupied' ? colors.lightGray : bed.state === 'guest' ? colors.accent : colors.darkGray
   if (ctx.selected) {
     v.fill = bedColors.selected.fill
     v.stroke = bedColors.selected.stroke
@@ -60,7 +60,7 @@ export function bedVisual(bed: Pick<MapBed, 'state' | 'stay'>, ctx: BedContext =
   }
   if (ctx.filteredOut && !ctx.selected) v.opacity = Math.min(v.opacity, 0.25)
   if (ctx.highlighted) {
-    v.ring = colors.orange
+    v.ring = colors.accent
     v.opacity = 1
   }
   if (ctx.dragHint === 'ok') v.ring = colors.norm

@@ -28,7 +28,7 @@ export default function Profile() {
     <>
       <WorkerTop title={t('profile.title')}>
         <div className="row" style={{ gap: 14 }}>
-          <span style={{ width: 64, height: 64, borderRadius: 999, background: 'var(--c-yellow)', color: 'var(--c-black)', fontSize: 22, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{initials(me?.full_name)}</span>
+          <span style={{ width: 64, height: 64, borderRadius: 999, background: 'var(--c-primary)', color: 'var(--c-white)', fontSize: 22, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{initials(me?.full_name)}</span>
           <div className="grow" style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
             <span style={{ fontSize: 22, fontWeight: 500 }}>{me?.full_name}</span>
             <span style={{ fontSize: 16, color: 'var(--c-light)' }}>{subtitle}</span>
@@ -45,8 +45,8 @@ export default function Profile() {
         <div className="worker-list" style={{ padding: '14px 16px' }}>
           <div className="caps" style={{ marginBottom: 8 }}>{t('profile.sync')}</div>
           <div className="row" style={{ marginBottom: 8 }}>
-            <Badge tone={online ? 'norm' : 'orange'}>{online ? t('profile.online') : t('profile.offline')}</Badge>
-            {pending > 0 && <Badge tone="yellow">{t('profile.pending', { count: pending })}</Badge>}
+            <Badge tone={online ? 'norm' : 'accent'}>{online ? t('profile.online') : t('profile.offline')}</Badge>
+            {pending > 0 && <Badge tone="primary">{t('profile.pending', { count: pending })}</Badge>}
           </div>
           <div className="muted" style={{ fontSize: 16, marginBottom: 12 }}>
             {sync.lastAt ? t('profile.lastSync', { time: new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' }).format(sync.lastAt) }) : t('profile.neverSynced')}
@@ -74,7 +74,7 @@ export default function Profile() {
           {t('profile.logout')}
         </Button>
         <div className="row" style={{ justifyContent: 'center', gap: 8, padding: '4px 0 6px', fontSize: 15, color: 'var(--c-gray)' }}>
-          <span style={{ opacity: 0.5, display: 'flex' }}><Logo variant="onYellow" height={20} /></span>
+          <span style={{ opacity: 0.5, display: 'flex' }}><Logo variant="onPrimary" height={20} /></span>
           {t('appName', { ns: 'common' })}{me?.camp_name ? ` · ${me.camp_name}` : ''}
         </div>
       </div>

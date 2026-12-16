@@ -8,7 +8,7 @@ import { cancelState } from './helpers'
 import { useCancelBooking, useDismissQueued, useMyBookings } from './hooks'
 import type { Booking } from './types'
 
-const TONE: Record<string, 'norm' | 'yellow' | 'alarm' | undefined> = { booked: 'norm', pending: 'yellow', cancelled: undefined, rejected: 'alarm', attended: 'norm', no_show: 'alarm' }
+const TONE: Record<string, 'norm' | 'primary' | 'alarm' | undefined> = { booked: 'norm', pending: 'primary', cancelled: undefined, rejected: 'alarm', attended: 'norm', no_show: 'alarm' }
 
 type Row = { key: string; starts_at: string; title: string; place: string; seat: string | null; status: string; booking?: Booking; queued?: QueueItem }
 
@@ -71,7 +71,7 @@ export default function Bookings({ embedded = false }: { embedded?: boolean }) {
                 ) : (
                   <>
                     <Button variant="secondary" style={{ width: '100%' }} disabled>{t('bookings.cancel')}</Button>
-                    <div style={{ color: 'var(--c-orange)', marginTop: 8 }}>SP8: {t('bookings.tooLate', { min: windowMin, time: formatDateTime(cs.deadline.toISOString(), i18n.language) })}</div>
+                    <div style={{ color: 'var(--c-accent)', marginTop: 8 }}>SP8: {t('bookings.tooLate', { min: windowMin, time: formatDateTime(cs.deadline.toISOString(), i18n.language) })}</div>
                   </>
                 )}
               </div>

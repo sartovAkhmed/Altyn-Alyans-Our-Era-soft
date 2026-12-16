@@ -1,7 +1,7 @@
 .dc-tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--c-bed-free); }
 .dc-tabs button { background: none; border: 0; padding: 10px 16px; cursor: pointer; font-size: 15px; display: inline-flex; gap: 8px; align-items: center;
   border-bottom: 3px solid transparent; color: var(--c-gray); }
-.dc-tabs button.active { color: var(--c-black); border-bottom-color: var(--c-yellow); font-weight: 500; }
+.dc-tabs button.active { color: var(--c-black); border-bottom-color: var(--c-primary); font-weight: 500; }
 .dc-item { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--c-bed-free); align-items: flex-start; flex-wrap: wrap; }
 .dc-actions { justify-content: flex-end; }
 .dc-actions .btn { text-decoration: none; }
@@ -9,9 +9,9 @@
 /* Each case reads left to right: who — what is wrong — what to do. */
 .dc-kind-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--c-gray-300); flex: none; }
 .dc-kind-dot.no_bed, .dc-kind-dot.guest_shortage { background: var(--c-alarm); }
-.dc-kind-dot.own_bed_busy, .dc-kind-dot.conflict { background: var(--c-orange); }
+.dc-kind-dot.own_bed_busy, .dc-kind-dot.conflict { background: var(--c-accent); }
 .dc-kind-dot.repair { background: var(--c-dark); }
-.dc-kind-dot.newcomer { background: var(--c-yellow); }
+.dc-kind-dot.newcomer { background: var(--c-primary); }
 .dc-group-title { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 18px; font-weight: 400; }
 .dc-group-title span { margin-left: auto; font-size: 13px; color: var(--c-gray); }
 .dc-item { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 1.6fr) auto; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--c-gray-100); }

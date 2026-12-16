@@ -342,7 +342,7 @@ export default function FloorMapPage() {
                 {group.map((s, i) => {
                   const b = pairs[personKey(s.person)]
                   return (
-                    <Badge key={personKey(s.person)} tone={b ? 'orange' : undefined}>
+                    <Badge key={personKey(s.person)} tone={b ? 'accent' : undefined}>
                       {i + 1}. {s.person.full_name} → {b ? b.code : '?'}
                     </Badge>
                   )
@@ -363,8 +363,8 @@ export default function FloorMapPage() {
                 <span>{t('floorTaken', { total: floorStats.total, free: floorStats.total - floorStats.taken })}</span>
               </div>
             )}
-            {floor?.is_female && <Badge tone="orange">{t('housing:bedState.femaleFloor')}</Badge>}
-            {proposedOnFloor > 0 && <Badge tone="yellow">{t('proposedOnFloor', { count: proposedOnFloor })}</Badge>}
+            {floor?.is_female && <Badge tone="accent">{t('housing:bedState.femaleFloor')}</Badge>}
+            {proposedOnFloor > 0 && <Badge tone="primary">{t('proposedOnFloor', { count: proposedOnFloor })}</Badge>}
             <span className="grow" />
             <Button
               size="sm"

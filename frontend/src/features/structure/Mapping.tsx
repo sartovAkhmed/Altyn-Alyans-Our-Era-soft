@@ -71,7 +71,7 @@ export default function Mapping() {
                   <div className="map-card-title">{t('whoLives')}</div>
                   <div className="map-card-sub">{list.length ? t('mapRulesN', { count: list.length }) : t('mapNoRules')}</div>
                 </div>
-                {b.is_guest_default && <span className="badge badge-orange">{t('guestDefault')}</span>}
+                {b.is_guest_default && <span className="badge badge-accent">{t('guestDefault')}</span>}
               </header>
               <div className="map-rules">
                 {list.map((r) => (

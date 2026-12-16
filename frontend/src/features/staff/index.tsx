@@ -86,7 +86,7 @@ export default function StaffPage() {
                       sex={e.sex}
                       sub={<><b>№ {e.tab_number}</b>{e.position ? <> · {e.position}</> : null}</>}
                       after={<>
-                        {overriddenFields(e).length > 0 && <> <Badge tone="yellow">{t('manualOverrides')}</Badge></>}
+                        {overriddenFields(e).length > 0 && <> <Badge tone="primary">{t('manualOverrides')}</Badge></>}
                         {!e.is_active && <> <Badge tone="alarm">{t('inactiveShort')}</Badge></>}
                       </>}
                     />

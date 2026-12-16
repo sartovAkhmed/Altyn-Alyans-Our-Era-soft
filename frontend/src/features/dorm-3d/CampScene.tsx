@@ -15,9 +15,9 @@ const tint = (c: string, k: number) => '#' + new THREE.Color(colors.white).lerp(
 /** Room floor by occupancy: green-ish rooms have free beds, so the camp reads at a glance. */
 const OCCUPANCY_TILE: Record<Room3D['state'], string> = {
   free: tint(colors.norm, 0.35),
-  partial: tint(colors.yellow, 0.45),
+  partial: tint(colors.primary, 0.45),
   full: colors.gray200,
-  guest: tint(colors.orange, 0.35),
+  guest: tint(colors.accent, 0.35),
   repair: colors.alarm,
 }
 
@@ -91,7 +91,7 @@ function FirstFrame({ run }: { run: () => void }) {
   return null
 }
 
-/** Brand site plan: thin grid and orange «+» marks every 2 cells. */
+/** Brand site plan: thin grid and accent «+» marks every 2 cells. */
 function SiteGrid({ size }: { size: number }) {
   const half = Math.ceil(size / 2)
   const [lines, crosses] = useMemo(() => {
@@ -115,7 +115,7 @@ function SiteGrid({ size }: { size: number }) {
         <lineBasicMaterial color={colors.gray200} />
       </lineSegments>
       <lineSegments geometry={crosses} position={[0, 0.002, 0]}>
-        <lineBasicMaterial color={colors.orange} />
+        <lineBasicMaterial color={colors.accent} />
       </lineSegments>
     </group>
   )
@@ -183,13 +183,13 @@ function BuildingBlock({ b, mode, hot, caption, onHover, onOpen }: {
       {hot && (
         <Line
           points={[[-w / 2, -SLAB - 0.005, -d / 2], [w / 2, -SLAB - 0.005, -d / 2], [w / 2, -SLAB - 0.005, d / 2], [-w / 2, -SLAB - 0.005, d / 2], [-w / 2, -SLAB - 0.005, -d / 2]]}
-          color={colors.orange}
+          color={colors.accent}
           lineWidth={3}
         />
       )}
       <Suspense fallback={null}>
         <group position={[0, topY + 0.45, -d / 2]}>
-          <Text font={onestUrl} fontSize={0.55} anchorX="center" anchorY="bottom" color={hot ? colors.orange : colors.black} outlineWidth={0.03} outlineColor={colors.white}>
+          <Text font={onestUrl} fontSize={0.55} anchorX="center" anchorY="bottom" color={hot ? colors.accent : colors.black} outlineWidth={0.03} outlineColor={colors.white}>
             {b.code}
           </Text>
           <Text font={onestUrl} fontSize={0.26} anchorX="center" anchorY="top" position={[0, -0.04, 0]} color={colors.gray} outlineWidth={0.02} outlineColor={colors.white}>

@@ -48,7 +48,7 @@ def extract():
         path.parent.mkdir(parents=True, exist_ok=True)
         po = polib.pofile(str(path)) if path.exists() else polib.POFile()
         po.metadata = po.metadata or {
-            "Project-Id-Version": "altyn-alyans", "Language": lang,
+            "Project-Id-Version": "vakhta", "Language": lang,
             "MIME-Version": "1.0", "Content-Type": "text/plain; charset=UTF-8",
             "Content-Transfer-Encoding": "8bit",
         }

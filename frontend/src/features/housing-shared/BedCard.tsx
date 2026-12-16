@@ -13,7 +13,7 @@ type ActionKind = 'checkout' | 'extend' | 'cancel'
 
 export function StayStatusBadge({ status }: { status: string }) {
   const { t } = useTranslation('housing')
-  return <Badge tone={status === 'proposed' ? 'yellow' : status === 'confirmed' ? 'norm' : undefined}>{t(`stayStatus.${status}`, { defaultValue: status })}</Badge>
+  return <Badge tone={status === 'proposed' ? 'primary' : status === 'confirmed' ? 'norm' : undefined}>{t(`stayStatus.${status}`, { defaultValue: status })}</Badge>
 }
 
 /** Actions on one stay: confirm proposal, early checkout, extend, cancel proposal, move. */

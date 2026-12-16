@@ -126,7 +126,7 @@ export default function Schedule() {
                 <span className="worker-session-time">{formatTime(s.starts_at, i18n.language)}–{formatTime(s.ends_at, i18n.language)}</span>
                 {st === 'open' && <span style={{ fontSize: 16, fontWeight: 500, color: 'var(--c-norm)', whiteSpace: 'nowrap' }}>{t('schedule.free', { count: Math.max(0, s.free) })}</span>}
                 {st === 'booked' && <Badge tone="norm">{t('status.booked')}</Badge>}
-                {st === 'pending' && <Badge tone="yellow">{t('status.pending')}</Badge>}
+                {st === 'pending' && <Badge tone="primary">{t('status.pending')}</Badge>}
                 {st === 'full' && <span className="text-alarm" style={{ fontSize: 16, fontWeight: 500, whiteSpace: 'nowrap' }}>{t('sport.noSeats')}</span>}
               </div>
               <div className="worker-session-title">
@@ -146,7 +146,7 @@ export default function Schedule() {
                 <div className="worker-note"><b>SP8</b><span>{t('bookings.tooLate', { min: windowOf(s), time: formatTime(cs.deadline.toISOString(), i18n.language) })}</span></div>
               ))}
               {st === 'full' && (s.interested || (interest.isSuccess && interest.variables === s.id) ? (
-                <Badge tone="yellow">{t('interestedDone')}</Badge>
+                <Badge tone="primary">{t('interestedDone')}</Badge>
               ) : (
                 <Button variant="secondary" loading={interest.isPending && interest.variables === s.id} onClick={() => interest.mutate(s.id)}>{t('sport.queue')}</Button>
               ))}

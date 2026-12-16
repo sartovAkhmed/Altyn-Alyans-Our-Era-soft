@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Вахта без хаоса. Альянс Алтын</title>
-<meta name="description" content="Расселение и спортзал для вахтовых лагерей «Альянс Алтын»: комендант подтверждает, система расселяет по правилам за секунду.">
-<meta name="theme-color" content="#FCB018">
-<meta property="og:title" content="Вахта без хаоса. Альянс Алтын">
+<title>Вахта без хаоса. Вахта</title>
+<meta name="description" content="Расселение и спортзал для вахтовых лагерей «Вахта»: комендант подтверждает, система расселяет по правилам за секунду.">
+<meta name="theme-color" content="#2563EB">
+<meta property="og:title" content="Вахта без хаоса. Вахта">
 <meta property="og:description" content="137 человек на заезд, койки готовы. Расселение и спортзал вахтового лагеря.">
 <meta property="og:image" content="https://aa.kuma.codes/assets/og.jpg?v=3">
 <meta property="og:type" content="website">
@@ -26,8 +26,8 @@
 @font-face{font-family:Onest;font-weight:600;font-display:swap;src:url(assets/onest-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2116,U+2190-21FF}
 
 :root{
-  --y:#FCB018;--o:#FF760D;--k:#000;--g3:#333;--g6:#646464;--ga:#A7A7A7;--gl:#EDEDED;--bg:#F4F4F4;
-  --n:#00948D;--r:#E22D00;--grad:linear-gradient(135deg,#FCB018 0%,#FF760D 100%);
+  --y:#2563EB;--o:#0EA5E9;--k:#000;--g3:#333;--g6:#646464;--ga:#A7A7A7;--gl:#EDEDED;--bg:#F4F4F4;
+  --n:#00948D;--r:#E22D00;--grad:linear-gradient(135deg,#2563EB 0%,#0EA5E9 100%);
   --pad:clamp(20px,5vw,64px);--max:1180px;--rad:24px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -109,7 +109,7 @@ h2 + p.sub{margin-top:22px;max-width:620px;font-size:clamp(17px,2.1vw,22px);colo
 .vs .c{border-radius:var(--rad);padding:26px;background:#fff}
 .vs .c.bad{background:#fff;border:1px dashed #d6d6d6}
 .vs .c.good{background:#000;color:#fff;position:relative;overflow:hidden}
-.vs .c.good::after{content:"";position:absolute;right:-60px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,118,13,.7),transparent 65%)}
+.vs .c.good::after{content:"";position:absolute;right:-60px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(14,165,233,.7),transparent 65%)}
 .vs h3{font-weight:500;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:16px;color:var(--ga)}
 .vs .good h3{color:var(--y)}
 .vs li{list-style:none;font-size:clamp(16px,2vw,20px);padding:9px 0;border-top:1px solid rgba(0,0,0,.07);display:flex;gap:10px;align-items:baseline}
@@ -227,7 +227,7 @@ h2 + p.sub{margin-top:22px;max-width:620px;font-size:clamp(17px,2.1vw,22px);colo
 .stamp.fit{color:var(--n);border-color:var(--n)}
 /* the scan sweep */
 .sweep{position:absolute;top:0;bottom:0;left:0;width:90px;z-index:4;pointer-events:none;opacity:0;
-  background:linear-gradient(90deg,rgba(255,118,13,0),rgba(255,118,13,.18) 70%,rgba(255,118,13,.9) 98%,rgba(255,118,13,0));transform:translateX(-100px)}
+  background:linear-gradient(90deg,rgba(14,165,233,0),rgba(14,165,233,.18) 70%,rgba(14,165,233,.9) 98%,rgba(14,165,233,0));transform:translateX(-100px)}
 .sweep.run{animation:sweep .9s cubic-bezier(.45,0,.2,1) forwards}
 @keyframes sweep{0%{opacity:1;transform:translateX(-100px)}88%{opacity:1}100%{opacity:0;transform:translateX(var(--sw))}}
 .acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
@@ -243,7 +243,7 @@ h2 + p.sub{margin-top:22px;max-width:620px;font-size:clamp(17px,2.1vw,22px);colo
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--g6)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1.5px solid #cfcfcf;background:#fff}
 .legend .l1{background:#232323;border-color:#232323}.legend .l2{background:var(--y);border-color:var(--y)}.legend .l3{border-color:var(--n);background:#dff5f3}.legend .l4{background:var(--o);border-color:var(--o)}
-.fly{position:fixed;z-index:80;width:34px;height:34px;border-radius:11px;background:var(--grad);pointer-events:none;box-shadow:0 8px 24px rgba(255,118,13,.5);transition:transform .7s cubic-bezier(.5,-.2,.3,1.2),opacity .2s}
+.fly{position:fixed;z-index:80;width:34px;height:34px;border-radius:11px;background:var(--grad);pointer-events:none;box-shadow:0 8px 24px rgba(14,165,233,.5);transition:transform .7s cubic-bezier(.5,-.2,.3,1.2),opacity .2s}
 
 /* ---------- pass ---------- */
 .pass-wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-top:20px}
@@ -251,8 +251,8 @@ h2 + p.sub{margin-top:22px;max-width:620px;font-size:clamp(17px,2.1vw,22px);colo
 .card{--rx:0deg;--ry:0deg;width:min(360px,86vw);aspect-ratio:.66;position:relative;transform-style:preserve-3d;transform:rotateY(var(--ry)) rotateX(var(--rx));transition:transform .8s cubic-bezier(.3,1.2,.4,1);cursor:pointer}
 .card.flip{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:28px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;padding:26px;display:flex;flex-direction:column}
-.front{background:#0b0b0b;color:#fff;box-shadow:0 40px 80px -20px rgba(255,118,13,.45),0 0 0 1px #222 inset}
-.front::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(252,176,24,.18) 80%,transparent 90%);animation:spin 6s linear infinite}
+.front{background:#0b0b0b;color:#fff;box-shadow:0 40px 80px -20px rgba(14,165,233,.45),0 0 0 1px #222 inset}
+.front::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(37,99,235,.18) 80%,transparent 90%);animation:spin 6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .front .shine{position:absolute;inset:0;background:radial-gradient(circle at var(--mx,30%) var(--my,20%),rgba(255,255,255,.16),transparent 45%);pointer-events:none}
 .front > *{position:relative}
@@ -308,7 +308,7 @@ h2 + p.sub{margin-top:22px;max-width:620px;font-size:clamp(17px,2.1vw,22px);colo
 .seats3{position:absolute;left:50%;top:26px;transform:translateX(-50%);display:flex;gap:12px}
 .seat{width:58px;height:58px;border-radius:16px;border:2px dashed #3a3a3a;display:grid;place-items:center;font-size:11px;color:#555;transition:background .3s,border-color .3s}
 .seat.full{background:var(--n);border:2px solid var(--n);color:#fff;font-weight:500;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
-.door{position:absolute;left:50%;top:96px;width:2px;height:24px;background:var(--y);box-shadow:0 0 18px 4px rgba(252,176,24,.6);margin-left:-1px;opacity:0;transition:opacity .3s}
+.door{position:absolute;left:50%;top:96px;width:2px;height:24px;background:var(--y);box-shadow:0 0 18px 4px rgba(37,99,235,.6);margin-left:-1px;opacity:0;transition:opacity .3s}
 .arena.go .door{opacity:1}
 .dotp{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--y);transition:transform .9s cubic-bezier(.4,0,.2,1),background .4s,opacity .4s}
 .dotp.q{background:#6b6b6b}
@@ -487,7 +487,7 @@ footer img{height:26px;opacity:.8}
 <body>
 
 <header class="top" id="top">
-  <img class="lb" src="assets/logo-ink.svg" alt="Альянс Алтын"><img class="lw" src="assets/logo-white.svg" alt="">
+  <img class="lb" src="assets/logo-ink.svg" alt="Вахта"><img class="lw" src="assets/logo-white.svg" alt="">
   <a class="cta" href="#floor">Попробовать</a>
 </header>
 
@@ -674,7 +674,7 @@ footer img{height:26px;opacity:.8}
         <span class="st" id="i3s">1 койка свободна</span>
         <div class="bl" id="i3b"></div>
         <div class="leg">
-          <span><i style="background:#d9efed"></i>Свободна</span><span><i style="background:#FCB018"></i>Сменщик на отдыхе</span><span><i style="background:#2b2b2b"></i>Занята</span><span><i style="background:#E22D00"></i>Ремонт</span>
+          <span><i style="background:#d9efed"></i>Свободна</span><span><i style="background:#2563EB"></i>Сменщик на отдыхе</span><span><i style="background:#2b2b2b"></i>Занята</span><span><i style="background:#E22D00"></i>Ремонт</span>
         </div>
       </div>
     </div>
@@ -722,7 +722,7 @@ footer img{height:26px;opacity:.8}
     </div>
   </div>
 </section>
-<footer><img src="assets/logo-white.svg" alt="Альянс Алтын"><span>Кейс-чемпионат «Альянс Алтын» · 2026</span></footer>
+<footer><img src="assets/logo-white.svg" alt="Вахта"><span>Вахта · 2026</span></footer>
 
 <div class="toast" id="toast"></div>
 <div class="zoom" id="zoom" role="dialog" aria-label="Скриншот"><img alt=""><button aria-label="Закрыть">×</button></div>
@@ -742,7 +742,7 @@ function toast(html) { const t = $('#toast'); t.innerHTML = html; t.classList.ad
 /* burst */
 function burst(x, y, n = 26) {
   if (reduce) return;
-  const cols = ['#FCB018', '#FF760D', '#fff', '#00948D'];
+  const cols = ['#2563EB', '#0EA5E9', '#fff', '#00948D'];
   for (let i = 0; i < n; i++) {
     const s = document.createElement('i'); s.className = 'spark'; s.style.background = cols[i % 4];
     s.style.left = x + 'px'; s.style.top = y + 'px'; document.body.appendChild(s);
@@ -863,7 +863,7 @@ const PEOPLE = [
   { id: 'b', name: 'Жолдошева Айпери', ini: 'ЖА', g: 'ж', s: 'день', dep: 'Медслужба · день' },
   { id: 'c', name: 'Бекова Айгуль', ini: 'БА', g: 'ж', s: 'ночь', dep: 'Лаборатория · ночь' },
 ];
-const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="#FF760D" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
 const MOON = '<svg viewBox="0 0 24 24" fill="#2f3a8f"><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6z"/></svg>';
 const STAMP = { rep: 'ремонт', g: { м: 'мужская', ж: 'женская' }, s: { ночь: 'ночная смена', день: 'дневная смена' } };
 let rooms, placed, sel, busy = false;
@@ -1146,7 +1146,7 @@ $('#go').addEventListener('click', () => {
 /* ---------------- STORY: 137 from chaos to order ---------------- */
 (() => {
   const sec = $('#story'), cv = $('#chaos'), g = cv.getContext('2d');
-  const N = 137, DEPT = ['#FCB018', '#FF760D', '#ffffff', '#00948D', '#A7A7A7'];
+  const N = 137, DEPT = ['#2563EB', '#0EA5E9', '#ffffff', '#00948D', '#A7A7A7'];
   const dots = [...Array(N)].map((_, i) => ({ d: i % 5, x: Math.random(), y: Math.random(), ph: Math.random() * 6.28, sp: .4 + Math.random() * .8, delay: Math.random() * .35 }));
   // sort by department so each building fills with colleagues
   const order = dots.map((d, i) => i).sort((a, b) => dots[a].d - dots[b].d || a - b);
@@ -1190,7 +1190,7 @@ $('#go').addEventListener('click', () => {
       const a = Math.min(1, k * 3 - i * .25); if (a <= 0) return;
       g.globalAlpha = Math.max(0, a); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1;
       g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, 14); g.stroke();
-      g.fillStyle = '#FCB018'; g.font = '500 13px Onest, sans-serif'; g.fillText(b.name, b.x + 12, b.y + 18);
+      g.fillStyle = '#2563EB'; g.font = '500 13px Onest, sans-serif'; g.fillText(b.name, b.x + 12, b.y + 18);
       g.globalAlpha = 1;
     });
     slots.forEach((s, i) => { g.fillStyle = 'rgba(255,255,255,' + (.05 * k) + ')'; g.fillRect(s.x - s.s / 2, s.y - s.s / 2, s.s, s.s); });
@@ -1230,7 +1230,7 @@ const gl = (() => { try { const c = document.createElement('canvas'); return !!(
 const still = document.documentElement.classList.contains('still');
 if (gl && !still) {
 
-  const ST = { free: ['Свободна', '#d9efed', '#000'], half: ['1 койка свободна', '#FCB018', '#000'], occ: ['Занята', '#111', '#fff'], rep: ['Ремонт', '#E22D00', '#fff'] };
+  const ST = { free: ['Свободна', '#d9efed', '#000'], half: ['1 койка свободна', '#2563EB', '#000'], occ: ['Занята', '#111', '#fff'], rep: ['Ремонт', '#E22D00', '#fff'] };
   const info = room => {
     $('#i3k').textContent = `Этаж ${room.f + 1}`;
     $('#i3n').textContent = room.num;

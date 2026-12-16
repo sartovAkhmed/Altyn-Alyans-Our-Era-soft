@@ -49,7 +49,7 @@ export default function Sessions() {
           {list.data?.map((s) => (
             <tr key={s.id}>
               <td>{formatDateTime(s.starts_at, i18n.language)} – {formatDateTime(s.ends_at, i18n.language).split(' ').pop()}</td>
-              <td><Badge tone={s.booked >= s.capacity ? 'alarm' : s.booked > 0 ? 'yellow' : undefined}>{s.booked} / {s.capacity}</Badge></td>
+              <td><Badge tone={s.booked >= s.capacity ? 'alarm' : s.booked > 0 ? 'primary' : undefined}>{s.booked} / {s.capacity}</Badge></td>
               <td className="row" style={{ justifyContent: 'flex-end' }}>
                 <Button variant="secondary" size="sm" onClick={() => setRosterId(s.id)}>{t('sessions.roster')}</Button>
                 <Button variant="secondary" size="sm" onClick={() => setLayoutId(s.id)}>{t('sessions.layout')}</Button>

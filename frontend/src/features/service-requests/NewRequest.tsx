@@ -63,7 +63,7 @@ export default function NewRequest() {
                 role="radio"
                 aria-checked={on}
                 onClick={() => setCategory(c)}
-                style={{ minHeight: 72, borderRadius: 20, padding: '12px 16px', border: 0, textAlign: 'left', fontFamily: 'inherit', fontSize: 18, fontWeight: 500, lineHeight: 1.2, cursor: 'pointer', background: on ? 'var(--c-black)' : 'var(--c-white)', color: on ? 'var(--c-yellow)' : 'var(--c-black)' }}
+                style={{ minHeight: 72, borderRadius: 20, padding: '12px 16px', border: 0, textAlign: 'left', fontFamily: 'inherit', fontSize: 18, fontWeight: 500, lineHeight: 1.2, cursor: 'pointer', background: on ? 'var(--c-black)' : 'var(--c-white)', color: on ? 'var(--c-primary)' : 'var(--c-black)' }}
               >
                 {t(`category.${c}`)}
               </button>

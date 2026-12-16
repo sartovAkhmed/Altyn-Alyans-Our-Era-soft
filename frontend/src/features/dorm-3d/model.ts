@@ -115,7 +115,7 @@ export type RoomLook = { fill: string; edge: string; label: string }
 export function roomLook(r: Pick<Room3D, 'state' | 'room'>, mode: ViewMode): RoomLook {
   if (mode === 'shift') {
     if (r.state === 'repair') return { fill: colors.alarm, edge: colors.alarm, label: colors.white }
-    if (r.room.shift === 'DAY') return { fill: colors.yellow, edge: colors.yellowPress, label: colors.black }
+    if (r.room.shift === 'DAY') return { fill: colors.primary, edge: colors.primaryPress, label: colors.black }
     if (r.room.shift === 'NIGHT') return { fill: colors.darkGray, edge: colors.black, label: colors.white }
     return { fill: colors.bedFree, edge: colors.lightGray, label: colors.gray }
   }
@@ -123,9 +123,9 @@ export function roomLook(r: Pick<Room3D, 'state' | 'room'>, mode: ViewMode): Roo
     case 'full':
       return { fill: colors.darkGray, edge: colors.black, label: colors.white }
     case 'partial':
-      return { fill: colors.yellow, edge: colors.yellowPress, label: colors.black }
+      return { fill: colors.primary, edge: colors.primaryPress, label: colors.black }
     case 'guest':
-      return { fill: colors.white, edge: colors.orange, label: colors.black }
+      return { fill: colors.white, edge: colors.accent, label: colors.black }
     case 'repair':
       return { fill: colors.alarm, edge: colors.alarm, label: colors.white }
     default:
@@ -137,7 +137,7 @@ export const BED_FILL: Record<MapBed['state'], string> = {
   free: bedColors.free.fill,
   occupied: bedColors.occupied.fill,
   partner_away: bedColors.partnerAway.fill,
-  guest: colors.orange,
+  guest: colors.accent,
   repair: bedColors.repair.fill,
 }
 
@@ -223,9 +223,9 @@ export const BED_STATUS: Record<BedLook, string> = {
   free: colors.norm,
   booked: colors.lightGray,
   occupied: colors.darkGray,
-  pending: colors.yellowSoft,
-  partner_away: colors.yellow,
-  guest: colors.orange,
+  pending: colors.primarySoft,
+  partner_away: colors.primary,
+  guest: colors.accent,
   repair: colors.alarm,
   broken: colors.alarm,
 }

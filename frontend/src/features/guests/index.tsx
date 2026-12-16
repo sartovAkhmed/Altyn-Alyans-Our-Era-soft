@@ -13,7 +13,7 @@ const dm = (iso: string) => iso.split('-').reverse().join('.')
 const DAY = 86_400_000
 const dayNo = (iso: string) => Math.round(Date.parse(iso + 'T00:00:00Z') / DAY)
 
-/** Stay on a 5-week ruler: a week back, four ahead; the orange tick is today. */
+/** Stay on a 5-week ruler: a week back, four ahead; the accent tick is today. */
 function SpanBar({ from, to, status }: { from: string; to: string; status: string }) {
   const start = dayNo(todayIso()) - 7
   const len = 35
@@ -87,7 +87,7 @@ export default function GuestsPage() {
           return (
             <button key={k || 'all'} type="button" aria-pressed={status === k} className={`counter ${status === k ? 'on' : ''} ${k === 'blocked' && n > 0 ? 'alarm' : ''}`} onClick={() => setStatus(k)}>
               <b>{all.data ? n : '—'}</b>
-              <span>{k && <i style={{ background: k === 'assigned' ? 'var(--c-norm)' : k === 'blocked' ? 'var(--c-alarm)' : k === 'pending' ? 'var(--c-yellow)' : undefined }} />}{k ? t(`statuses.${k}`) : t('allBookings')}</span>
+              <span>{k && <i style={{ background: k === 'assigned' ? 'var(--c-norm)' : k === 'blocked' ? 'var(--c-alarm)' : k === 'pending' ? 'var(--c-primary)' : undefined }} />}{k ? t(`statuses.${k}`) : t('allBookings')}</span>
             </button>
           )
         })}
@@ -113,7 +113,7 @@ export default function GuestsPage() {
                   <td><Who guest name={b.full_name} sex={b.sex} sub={<><b>{b.external_id}</b> · {b.organization}</>} /></td>
                   <td><SpanBar from={b.date_from} to={b.date_to} status={b.status} /></td>
                   <td>
-                    <Badge tone={b.status === 'assigned' ? 'norm' : b.status === 'blocked' ? 'alarm' : b.status === 'pending' ? 'yellow' : undefined}>{t(`statuses.${b.status}`)}</Badge>
+                    <Badge tone={b.status === 'assigned' ? 'norm' : b.status === 'blocked' ? 'alarm' : b.status === 'pending' ? 'primary' : undefined}>{t(`statuses.${b.status}`)}</Badge>
                     {b.status === 'blocked' && b.block_reason?.text && <div className="text-alarm" style={{ fontSize: 12 }}>{b.block_reason.text}</div>}
                   </td>
                   <td><BedChip code={b.stay?.bed?.code} personKey={`guest:${b.id}`} /></td>

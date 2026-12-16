@@ -189,7 +189,7 @@ export default function DashboardPage() {
                   <Tooltip cursor={{ fill: colors.gray100 }} contentStyle={{ borderRadius: 12, border: `1px solid ${colors.gray200}`, boxShadow: 'none', fontSize: 13 }} />
                   <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 13, paddingTop: 8 }} />
                   <Area type="monotone" dataKey="total" name={t('beds')} stroke={colors.lightGray} fill={colors.bedFree} />
-                  <Area type="monotone" dataKey="occupied" name={t('occupiedLabel')} stroke={colors.orange} strokeWidth={2} fill={colors.yellow} fillOpacity={0.35} />
+                  <Area type="monotone" dataKey="occupied" name={t('occupiedLabel')} stroke={colors.accent} strokeWidth={2} fill={colors.primary} fillOpacity={0.35} />
                 </AreaChart>
               </ResponsiveContainer>
             </Card>
@@ -202,7 +202,7 @@ export default function DashboardPage() {
                   <YAxis stroke={colors.gray} fontSize={11} axisLine={false} tickLine={false} />
                   <Tooltip cursor={{ fill: colors.gray100 }} contentStyle={{ borderRadius: 12, border: `1px solid ${colors.gray200}`, boxShadow: 'none', fontSize: 13 }} />
                   <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 13, paddingTop: 8 }} />
-                  <Bar dataKey="arrivals" name={t('arrivals')} fill={colors.yellow} radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="arrivals" name={t('arrivals')} fill={colors.primary} radius={[4, 4, 0, 0]} />
                   <Bar dataKey="departures" name={t('departures')} fill={colors.darkGray} radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -249,7 +249,7 @@ export default function DashboardPage() {
                   <XAxis type="number" stroke={colors.gray} fontSize={11} axisLine={false} tickLine={false} />
                   <YAxis type="category" dataKey="name" stroke={colors.gray} fontSize={12} axisLine={false} tickLine={false} width={110} />
                   <Tooltip cursor={{ fill: colors.gray100 }} contentStyle={{ borderRadius: 12, border: `1px solid ${colors.gray200}`, boxShadow: 'none', fontSize: 13 }} />
-                  <Bar dataKey="value" fill={colors.orange} radius={[0, 4, 4, 0]} barSize={18} />
+                  <Bar dataKey="value" fill={colors.accent} radius={[0, 4, 4, 0]} barSize={18} />
                 </BarChart>
               </ResponsiveContainer>}
             </Card>

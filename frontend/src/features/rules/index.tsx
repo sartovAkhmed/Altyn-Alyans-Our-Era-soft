@@ -13,7 +13,7 @@ function RuleRow({ rule }: { rule: RuleConfig }) {
   return (
     <>
       <tr style={{ opacity: rule.enabled ? 1 : 0.55 }}>
-        <td><Badge tone="yellow">{rule.code}</Badge></td>
+        <td><Badge tone="primary">{rule.code}</Badge></td>
         <td>
           {t(`common:rules.${rule.code}`, { defaultValue: rule.code })}
           {rule.code === 'S1' && <div><Link to="/structure/mapping">{t('mappingLink')}</Link></div>}

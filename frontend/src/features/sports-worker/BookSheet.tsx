@@ -54,7 +54,7 @@ export function BookSheet({ session, onClose }: { session: SessionItem; onClose:
 
   const pick = (code: string) => dispatch({ type: 'pick', seat: code })
   const d = detail.data
-  /** The 3D scheme of the session. Without onPick it is only shown (after booking: your place is orange). */
+  /** The 3D scheme of the session. Without onPick it is only shown (after booking: your place is accent). */
   const scheme = (mine: string | null, value: string | null, onPick?: (code: string) => void) => {
     const extra = mine && d?.taken_seats && !d.taken_seats.includes(mine) ? [mine] : [] // queued offline: not on the server yet
     const taken = [...(d?.taken_seats ?? []), ...extra]
@@ -99,7 +99,7 @@ export function BookSheet({ session, onClose }: { session: SessionItem; onClose:
       <div className="col" style={{ gap: 12 }}>
         <div>{when}</div>
         <div className="muted">{session.object.name}</div>
-        {session.warning && <div className="alert" style={{ borderLeftColor: 'var(--c-orange)', color: 'var(--c-orange)' }}>{session.warning.rule_code}: {session.warning.text || t('warnSp7')}</div>}
+        {session.warning && <div className="alert" style={{ borderLeftColor: 'var(--c-accent)', color: 'var(--c-accent)' }}>{session.warning.rule_code}: {session.warning.text || t('warnSp7')}</div>}
         {tpl === 'cards' && scheme(session.my_booking?.seat_code || null, seat, session.can_book && flow.step !== 'submitting' ? pick : undefined)}
         {needsPicker(tpl) && (
           <>
@@ -130,7 +130,7 @@ export function BookSheet({ session, onClose }: { session: SessionItem; onClose:
             {flow.ruleCode === 'SP3' && (
               <div style={{ marginTop: 12 }}>
                 {interest.isSuccess ? (
-                  <Badge tone="yellow">{t('interestedDone')}</Badge>
+                  <Badge tone="primary">{t('interestedDone')}</Badge>
                 ) : (
                   <Button variant="accent" size="lg" loading={interest.isPending} onClick={() => interest.mutate(session.id)}>{t('wantToJoin')}</Button>
                 )}

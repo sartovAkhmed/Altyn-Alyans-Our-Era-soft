@@ -14,13 +14,13 @@ describe('bedVisual — legend colors (SPEC 7, Q49)', () => {
   it('maps every bed state to its brand color', () => {
     expect(bedVisual(bed('free'))).toMatchObject({ fill: bedColors.free.fill, stroke: bedColors.free.stroke })
     expect(bedVisual(bed('occupied', 'confirmed'))).toMatchObject({ fill: colors.darkGray, dashed: false })
-    expect(bedVisual(bed('partner_away')).fill).toBe(colors.yellow)
-    expect(bedVisual(bed('guest', 'confirmed'))).toMatchObject({ fill: colors.white, stroke: colors.orange })
+    expect(bedVisual(bed('partner_away')).fill).toBe(colors.primary)
+    expect(bedVisual(bed('guest', 'confirmed'))).toMatchObject({ fill: colors.white, stroke: colors.accent })
     expect(bedVisual(bed('repair'))).toMatchObject({ fill: colors.alarm, crossed: true })
   })
 
-  it('selected bed is orange', () => {
-    expect(bedVisual(bed('free'), { selected: true })).toMatchObject({ fill: colors.orange, legendKey: 'selected' })
+  it('selected bed is accent', () => {
+    expect(bedVisual(bed('free'), { selected: true })).toMatchObject({ fill: colors.accent, legendKey: 'selected' })
   })
 
   it('proposed stays are dashed with a contrasting outline', () => {

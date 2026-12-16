@@ -41,7 +41,7 @@ function SessionsList() {
             <Card className={`card-link ${dayKey(s.starts_at) === from ? 'is-today' : ''}`}>
               <div className="caps">{dayKey(s.starts_at) === from ? `${t('today')} · ${sessionDay(s.starts_at, i18n.language)}` : sessionDay(s.starts_at, i18n.language)}</div>
               <div style={{ fontSize: 22, fontWeight: 300 }}>{formatTime(s.starts_at, i18n.language)}–{formatTime(s.ends_at, i18n.language)}</div>
-              <Badge tone={s.booked > 0 ? 'yellow' : undefined}>{t('booked', { booked: s.booked, capacity: s.capacity })}</Badge>
+              <Badge tone={s.booked > 0 ? 'primary' : undefined}>{t('booked', { booked: s.booked, capacity: s.capacity })}</Badge>
             </Card>
           </Link>
         ))}
@@ -89,7 +89,7 @@ function RosterPage() {
       <Link to={pathname.replace(/\/session\/.*$/, '')}>← {t('back')}</Link>
       <PageHeader title={typeof session.section === 'object' ? session.section.name : t('roster')} subtitle={`${formatDateTime(session.starts_at, i18n.language)} – ${formatTime(session.ends_at, i18n.language)}`} />
       {outside && (
-        <div className="alert" style={{ marginBottom: 16, borderLeftColor: 'var(--c-orange)' }}>
+        <div className="alert" style={{ marginBottom: 16, borderLeftColor: 'var(--c-accent)' }}>
           SP13: {win === 'before' ? t('sp13Before') : t('sp13After')} {locked ? t('sp13Locked') : t('sp13Admin')}
         </div>
       )}

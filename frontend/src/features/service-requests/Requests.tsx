@@ -24,7 +24,7 @@ function StatusPill({ status }: { status: ServiceRequest['status'] }) {
   const { t } = useTranslation('requests')
   const inWork = status === 'in_progress'
   return (
-    <span style={{ fontSize: 15, fontWeight: 500, padding: '4px 12px', borderRadius: 999, whiteSpace: 'nowrap', background: inWork ? 'var(--c-yellow)' : 'var(--c-surface)', color: 'var(--c-black)' }}>
+    <span style={{ fontSize: 15, fontWeight: 500, padding: '4px 12px', borderRadius: 999, whiteSpace: 'nowrap', background: inWork ? 'var(--c-primary)' : 'var(--c-surface)', color: inWork ? 'var(--c-white)' : 'var(--c-black)' }}>
       {t(`status.${status}`)}
     </span>
   )
@@ -45,7 +45,7 @@ function ActiveCard({ r, onCancel }: { r: ServiceRequest; onCancel: () => void }
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }} role="progressbar" aria-valuemin={0} aria-valuemax={3} aria-valuenow={steps}>
         {[0, 1, 2].map((k) => (
-          <span key={k} style={{ height: 5, borderRadius: 999, background: k < steps ? 'var(--c-yellow)' : 'var(--c-bed-free)' }} />
+          <span key={k} style={{ height: 5, borderRadius: 999, background: k < steps ? 'var(--c-primary)' : 'var(--c-bed-free)' }} />
         ))}
       </div>
       {r.resolution_comment && <div className="muted" style={{ fontSize: 16 }}>{r.resolution_comment}</div>}
