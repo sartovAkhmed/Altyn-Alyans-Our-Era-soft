@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Loading, Logo } from '@/brand/components'
 import { usePendingDecisions } from '@/features/housing-shared/api'
+import { Assistant } from '@/features/assistant'
 import { LangSwitcher } from './LangSwitcher'
 import { useAuth, type Role } from './auth'
 
@@ -161,6 +162,7 @@ export function AdminLayout() {
           <CommandPalette onClose={() => setPaletteOpen(false)} />
         </Suspense>
       )}
+      <Assistant variant="admin" />
     </div>
   )
 }

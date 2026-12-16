@@ -918,3 +918,19 @@ msgstr ""
 #: sports/services.py
 msgid "Unknown sport for the field"
 msgstr "Неизвестный вид спорта для поля"
+
+#: apps/assistant/services.py
+msgid "Write a question"
+msgstr "Напишите вопрос"
+
+#: apps/assistant/services.py
+msgid "Invalid message"
+msgstr "Неверное сообщение"
+
+#: apps/assistant/services.py
+msgid "The assistant is not configured"
+msgstr "Помощник не настроен"
+
+#: apps/assistant/services.py
+msgid "The assistant is unavailable right now, try again later"
+msgstr "Помощник сейчас недоступен, попробуйте позже"

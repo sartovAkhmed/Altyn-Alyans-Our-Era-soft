@@ -1,0 +1,20 @@
+{
+  "open": "AI assistant",
+  "close": "Close",
+  "title": "AI assistant",
+  "subtitle": "Knows where things are and how to do them",
+  "hello": "Hello. Ask anything about the system: where to find it, how to do it, why it is not allowed.",
+  "placeholder": "Your question…",
+  "send": "Send",
+  "clear": "Start over",
+  "thinking": "Assistant is typing",
+  "error": "Could not get an answer.",
+  "tooMany": "Too many questions in a row, wait a minute.",
+  "retry": "Retry",
+  "note": "The assistant can make mistakes. It never changes anything itself.",
+  "suggest": {
+    "worker": ["Where is my bed?", "How do I sign up for sport?", "How do I report a breakdown?", "How do I cancel a booking?"],
+    "sport": ["How do I change a session layout?", "When can I mark attendance?", "What happens after no-shows?"],
+    "admin": ["Why was a person not housed automatically?", "How do I add a room in 3D?", "How do I upload an arrival list?", "What do the bed colors mean?"]
+  }
+}

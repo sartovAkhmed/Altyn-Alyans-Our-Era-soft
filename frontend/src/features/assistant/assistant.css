@@ -1,0 +1,57 @@
+/* AI assistant: round button in the corner, chat panel above it. Colors only via tokens. */
+.asst { position: fixed; z-index: 60; right: 24px; bottom: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: none; }
+.asst > * { pointer-events: auto; }
+/* Worker: above the tab bar, inside the 640px column. */
+.asst-worker { right: max(16px, calc((100vw - 640px) / 2 + 16px)); bottom: 100px; }
+
+.asst-fab { width: 56px; height: 56px; border-radius: 999px; border: 0; cursor: pointer; color: var(--c-white);
+  background: linear-gradient(135deg, var(--c-primary), var(--c-accent)); box-shadow: 0 10px 28px #2563eb55;
+  display: inline-flex; align-items: center; justify-content: center; transition: transform .15s, box-shadow .15s; }
+.asst-fab:hover { transform: translateY(-2px); box-shadow: 0 14px 32px #2563eb66; }
+.asst-worker .asst-fab { width: 60px; height: 60px; }
+
+.asst-panel { width: min(400px, calc(100vw - 32px)); height: min(600px, calc(100vh - 140px)); background: var(--c-white);
+  border-radius: var(--r-card); box-shadow: 0 24px 60px #0000002e, 0 0 0 1px var(--c-gray-200); display: flex; flex-direction: column; overflow: hidden; }
+.asst-worker .asst-panel { height: min(620px, calc(100vh - 200px)); }
+.asst-head { display: flex; align-items: center; gap: 12px; padding: 14px 12px 14px 16px; background: var(--c-black); color: var(--c-white); }
+.asst-title { font-weight: 500; font-size: 16px; }
+.asst-sub { font-size: 12px; color: var(--c-light); }
+.asst-worker .asst-title { font-size: 20px; }
+.asst-worker .asst-sub { font-size: 14px; }
+.asst-icon { width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; color: var(--c-light); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.asst-icon:hover { background: #ffffff1a; color: var(--c-white); }
+
+.asst-list { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--c-surface); }
+.asst-msg { max-width: 88%; padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 1.45; word-wrap: break-word; }
+.asst-msg.user { align-self: flex-end; background: var(--c-primary); color: var(--c-white); border-bottom-right-radius: 6px; white-space: pre-wrap; }
+.asst-msg.assistant { align-self: flex-start; background: var(--c-white); color: var(--c-black); border-bottom-left-radius: 6px; box-shadow: 0 0 0 1px var(--c-gray-200); }
+.asst-worker .asst-msg { font-size: 18px; }
+.asst-empty p { margin: 4px 0 12px; color: var(--c-dark); font-size: 15px; }
+.asst-worker .asst-empty p { font-size: 18px; }
+.asst-chips { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.asst-chip { border: 0; background: var(--c-white); box-shadow: inset 0 0 0 1px var(--c-gray-300); border-radius: 14px; padding: 9px 14px; font: inherit; font-size: 14px; text-align: left; cursor: pointer; color: var(--c-black); }
+.asst-chip:hover { background: var(--c-primary-soft); box-shadow: inset 0 0 0 1px var(--c-primary); }
+.asst-worker .asst-chip { font-size: 17px; min-height: 56px; padding: 12px 16px; }
+.asst-typing { display: inline-flex; gap: 5px; padding: 14px 16px; }
+.asst-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--c-light); animation: asst-dot 1s infinite ease-in-out; }
+.asst-typing i:nth-child(2) { animation-delay: .15s; }
+.asst-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes asst-dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.asst-error { align-self: stretch; color: var(--c-alarm); font-size: 14px; }
+.asst-error button { border: 0; background: none; color: var(--c-primary); font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
+
+.asst-form { display: flex; gap: 8px; align-items: flex-end; padding: 12px; border-top: 1px solid var(--c-gray-200); background: var(--c-white); }
+.asst-form textarea { flex: 1; resize: none; max-height: 120px; min-height: 44px; border: 0; border-radius: 14px; padding: 11px 14px; background: var(--c-gray-100); font: inherit; font-size: 15px; outline: none; }
+.asst-form textarea:focus { box-shadow: inset 0 0 0 1.5px var(--c-primary); }
+.asst-send { width: 44px; height: 44px; flex: none; border: 0; border-radius: 14px; background: var(--c-primary); color: var(--c-white); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.asst-send:disabled { background: var(--c-disabled); cursor: default; }
+.asst-worker .asst-form textarea { font-size: 18px; min-height: 56px; padding: 15px 16px; }
+.asst-worker .asst-send { width: 56px; height: 56px; }
+.asst-note { font-size: 11px; color: var(--c-gray); padding: 0 14px 10px; background: var(--c-white); }
+.asst-worker .asst-note { font-size: 13px; }
+
+@media (max-width: 560px) {
+  .asst.open { left: 8px; right: 8px; }
+  .asst-panel { width: 100%; }
+}
+@media print { .asst { display: none; } }
